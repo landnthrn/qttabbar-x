@@ -21,7 +21,7 @@ using System.Windows.Controls;
 namespace QTTabBarLib {
     internal partial class Options03_Tweaks : OptionsDialogTab {
         public Options03_Tweaks() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options03_tweaks.xaml");
         }
 
         public static bool IsXP { get { return QTUtility.IsXP; } }

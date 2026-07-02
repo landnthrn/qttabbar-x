@@ -38,7 +38,7 @@ namespace QTTabBarLib {
         private ObservableCollection<ButtonEntry> CurrentButtons;
 
         public Options11_ButtonBar() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options11_buttonbar.xaml");
         }
 
 

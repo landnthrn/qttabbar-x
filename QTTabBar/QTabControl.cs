@@ -19,6 +19,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
 using QTTabBarLib.Interop;
@@ -32,6 +33,7 @@ namespace QTTabBarLib {
         private Bitmap bmpCloseBtn_Pressed;
         private Bitmap bmpFolIconBG;
         private Bitmap bmpLocked;
+        private Bitmap plusButtonImage;
         private SolidBrush brshActive;
         private SolidBrush brshInactv;
         private Color[] colorSet;
@@ -522,6 +524,9 @@ namespace QTTabBarLib {
             if(bmpLocked != null) {
                 bmpLocked.Dispose();
                 bmpLocked = null;
+            }            if(plusButtonImage != null) {
+                plusButtonImage.Dispose();
+                plusButtonImage = null;
             }
             if(bmpCloseBtn_Cold != null) {
                 bmpCloseBtn_Cold.Dispose();
@@ -570,9 +575,31 @@ namespace QTTabBarLib {
             base.Dispose(disposing);
         }
 
+        private static void DrawFluentGlassTabOutline(Graphics g, bool selected, bool hot, Rectangle item) {
+            if(item.Width < 4 || item.Height < 4) {
+                return;
+            }
+
+            Rectangle outline = new Rectangle(item.X, item.Y, item.Width - 1, item.Height - 1);
+            int highlightAlpha = selected ? 210 : (hot ? 155 : 95);
+            int shadowAlpha = selected ? 115 : (hot ? 85 : 55);
+            using(Pen highlight = new Pen(Color.FromArgb(highlightAlpha, Color.White)))
+            using(Pen shadow = new Pen(Color.FromArgb(shadowAlpha, Color.Black))) {
+                g.DrawLine(highlight, outline.Left + 2, outline.Top, outline.Right - 2, outline.Top);
+                g.DrawLine(highlight, outline.Left, outline.Top + 2, outline.Left, outline.Bottom - 1);
+                g.DrawLine(shadow, outline.Right, outline.Top + 2, outline.Right, outline.Bottom);
+                g.DrawLine(shadow, outline.Left + 1, outline.Bottom, outline.Right - 1, outline.Bottom);
+            }
+        }
+
         private void DrawBackground(Graphics g, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
+            if(FluentGlassManager.SuppressManagedBackground && !Config.Skin.UseTabSkin) {
+                DrawFluentGlassTabOutline(g, bSelected, fHot || iPseudoHotIndex == index, rctItem);
+                return;
+            }
             // add by indiff for dark mode
             Brush rectBrush = null;
+            if(!FluentGlassManager.SuppressManagedBackground) {
             if (QTUtility.InNightMode)
             {
                 // QTUtility2.log("QTabControl DrawBackground InNightMode ");
@@ -600,6 +627,7 @@ namespace QTTabBarLib {
                 QTUtility2.log("QTabControl DrawBackground NormanMode ");
                 rectBrush = SystemBrushes.Control;
                 g.FillRectangle(rectBrush, rctItem);
+            }
             }
 
             if(!fVisualStyle) {
@@ -1453,6 +1481,14 @@ namespace QTTabBarLib {
             return false;
         }
 
+        protected override void OnPaintBackground(PaintEventArgs e) {
+            if(FluentGlassManager.SuppressManagedBackground) {
+                return;
+            }
+
+            base.OnPaintBackground(e);
+        }
+
         protected override void OnPaint(PaintEventArgs e) {
             fOncePainted = true;
             if(iMultipleType != 0) {
@@ -1474,7 +1510,7 @@ namespace QTTabBarLib {
                     if((tabPages.Count > 0) && (iSelectedIndex > -1)) {
                         DrawTab(e.Graphics, GetItemRectangle(iSelectedIndex), iSelectedIndex, tabMouseOn, fVisualStyle);
                     }
-                    if((fNeedToDrawUpDown && (iSelectedIndex < tabPages.Count)) && ((iSelectedIndex > -1) && (GetItemRectangle(iSelectedIndex).X != 0))) {
+                    if(!FluentGlassManager.SuppressManagedBackground && (fNeedToDrawUpDown && (iSelectedIndex < tabPages.Count)) && ((iSelectedIndex > -1) && (GetItemRectangle(iSelectedIndex).X != 0))) {
                         e.Graphics.FillRectangle(SystemBrushes.Control, new Rectangle(0, 0, 2, e.ClipRectangle.Height));
                     }
 
@@ -1493,40 +1529,86 @@ namespace QTTabBarLib {
 
         private RectangleF newRect;
         /**
-         * »æÖÆÀ¶É«°´Å¥
+         * Draws the new-tab button.
          */
-        private void DrawPlusButton(Graphics g,Rectangle drawRect)
-        {
-            // Create string to draw.
-            String drawString = "+";
-
-            // Create font and brush.
-            Font drawFont = new Font("Arial", 16, FontStyle.Bold);
-
-            Color color = Color.Blue;
-            if (QTUtility.InNightMode)
-            {
-                color = Color.White;
+        private void RefreshPlusButtonImage() {
+            if(plusButtonImage != null) {
+                plusButtonImage.Dispose();
+                plusButtonImage = null;
             }
-            SolidBrush drawBrush = new SolidBrush(color);
 
-            // Create rectangle for drawing.
-            // int defaultDpi = DpiManager.DefaultDpi;
-            //  new PointF((float)defaultDpi / 96f, (float)defaultDpi / 96f);
-            newRect = new RectangleF(
-                drawRect.X + drawRect.Width + 3 , 
-                drawRect.Y + drawRect.Height / 2 - 13, 
-                drawRect.Width / 2, 
-                drawRect.Height );
-            // QTUtility2.MakeErrorLog( "x:" + (drawRect.X + drawRect.Width) + ",y:" + (drawRect.Y + drawRect.Height / 2 - 10) + ",width:" + (drawRect.Width / 2) + ",height:" + (drawRect.Height));
-            //  new Rectangle(num, 0, PLUSBUTTON_WIDTH, ScaledTabHeight).TranslateClient(num2, IsRightToLeft);
-            // Draw rectangle to screen.
-            // Pen blackPen = new Pen(Color.Blue);
-            //g.DrawRectangle(blackPen, x, y, width, height);
-            // Draw string to screen.
-            g.DrawString(drawString, drawFont, drawBrush, newRect );
+            string path = Config.Skin.PlusButtonImageFile;
+            if(!Config.Skin.UsePlusButtonImage || string.IsNullOrEmpty(path) || !File.Exists(path)) {
+                return;
+            }
+
+            try {
+                using(Bitmap source = new Bitmap(path)) {
+                    plusButtonImage = new Bitmap(source);
+                }
+                if(Path.GetExtension(path).PathEquals(".bmp")) {
+                    plusButtonImage.MakeTransparent(Color.Magenta);
+                }
+            }
+            catch(Exception ex) {
+                if(plusButtonImage != null) {
+                    plusButtonImage.Dispose();
+                    plusButtonImage = null;
+                }
+                QTUtility2.MakeErrorLog(ex, "QTabControl.RefreshPlusButtonImage");
+            }
         }
 
+        private void DrawPlusButton(Graphics g, Rectangle drawRect) {
+            int buttonSize = Math.Max(8, Math.Min(24, drawRect.Height - 4));
+            int x = drawRect.Right + 4;
+            int y = drawRect.Y + Math.Max(0, (drawRect.Height - buttonSize) / 2);
+            Rectangle buttonRect = new Rectangle(x, y, buttonSize, buttonSize);
+            newRect = buttonRect;
+
+            if(plusButtonImage != null && plusButtonImage.Width > 0 && plusButtonImage.Height > 0) {
+                float scale = Math.Min(1f, Math.Min(
+                        (float)buttonSize / plusButtonImage.Width,
+                        (float)buttonSize / plusButtonImage.Height));
+                int width = Math.Max(1, (int)Math.Round(plusButtonImage.Width * scale));
+                int height = Math.Max(1, (int)Math.Round(plusButtonImage.Height * scale));
+                Rectangle imageRect = new Rectangle(
+                        buttonRect.X + (buttonRect.Width - width) / 2,
+                        buttonRect.Y + (buttonRect.Height - height) / 2,
+                        width,
+                        height);
+                System.Drawing.Drawing2D.InterpolationMode oldInterpolation = g.InterpolationMode;
+                System.Drawing.Drawing2D.PixelOffsetMode oldPixelOffset = g.PixelOffsetMode;
+                try {
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+                    g.DrawImage(plusButtonImage, imageRect);
+                }
+                finally {
+                    g.InterpolationMode = oldInterpolation;
+                    g.PixelOffsetMode = oldPixelOffset;
+                }
+                return;
+            }
+
+            Color color = QTUtility.InNightMode ? Color.White : Color.FromArgb(220, Color.Black);
+            float centerX = buttonRect.Left + buttonRect.Width / 2f;
+            float centerY = buttonRect.Top + buttonRect.Height / 2f;
+            float arm = Math.Max(3f, buttonRect.Width / 5f);
+            System.Drawing.Drawing2D.SmoothingMode oldSmoothing = g.SmoothingMode;
+            try {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using(Pen pen = new Pen(color, 2f)) {
+                    pen.StartCap = System.Drawing.Drawing2D.LineCap.Round;
+                    pen.EndCap = System.Drawing.Drawing2D.LineCap.Round;
+                    g.DrawLine(pen, centerX - arm, centerY, centerX + arm, centerY);
+                    g.DrawLine(pen, centerX, centerY - arm, centerX, centerY + arm);
+                }
+            }
+            finally {
+                g.SmoothingMode = oldSmoothing;
+            }
+        }
         private void OnPaint_MultipleRow(PaintEventArgs e) {
             CalculateItemRectangle_MultiRows();
             try {
@@ -1679,6 +1761,8 @@ namespace QTTabBarLib {
                 minAllowedTabWidth = Config.Skin.TabMinWidth;
             }
             itemSize = new Size(maxAllowedTabWidth, Config.Skin.TabHeight);
+            fNeedPlusButton = Config.Tabs.NeedPlusButton;
+            RefreshPlusButtonImage();
             fActiveTxtBold = Config.Skin.ActiveTabInBold;
             fForceClassic = Config.Skin.UseTabSkin;
             SetFont(Config.Skin.TabTextFont);
@@ -1979,6 +2063,10 @@ namespace QTTabBarLib {
                     }
 
                 case WM.ERASEBKGND:
+                    if(FluentGlassManager.SuppressManagedBackground) {
+                        m.Result = (IntPtr)1;
+                        return;
+                    }
                     if(!fRedrawSuspended) {
                         break;
                     }

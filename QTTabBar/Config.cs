@@ -1,8 +1,8 @@
-ï»¿/* File Info 
+/* File Info 
  * Author:      indiff
- * CreateTime:  2021/1/5ä¸‹åˆ1:58:08 
+ * CreateTime:  2021/1/5ÏÂÎç1:58:08 
  * LastEditor:  indiff
- * ModifyTime:  2021/8/28ä¸‹åˆ7:47:22 
+ * ModifyTime:  2021/8/28ÏÂÎç7:47:22 
  * Description: 
 */
 //    This file is part of QTTabBar, a shell extension for Microsoft
@@ -53,15 +53,20 @@ namespace QTTabBarLib {
         }
 
         public static Font ToFont(XmlSerializableFont xmlSerializableFont) {
-            return new Font(
-                    xmlSerializableFont.FontName,
-                    xmlSerializableFont.FontSize,
-                    xmlSerializableFont.FontStyle);
+            try {
+                return new Font(
+                        xmlSerializableFont.FontName,
+                        xmlSerializableFont.FontSize,
+                        xmlSerializableFont.FontStyle);
+            }
+            catch(ArgumentException) {
+                return (Font)Control.DefaultFont.Clone();
+            }
         }
     }
 
    /* 
-    * @æè¿°: æ ‡ç­¾ä½ç½®
+    * @ÃèÊö: ±êÇ©Î»ÖÃ
     */     
     public enum TabPos {
         Rightmost,
@@ -72,7 +77,7 @@ namespace QTTabBarLib {
     }
 
    /* 
-    * @æè¿°: æ‹‰ä¼¸æ¨¡å¼
+    * @ÃèÊö: À­ÉìÄ£Ê½
     */   
     public enum StretchMode {
         Full,
@@ -81,7 +86,7 @@ namespace QTTabBarLib {
     }
 
    /* 
-    * @æè¿°: é¼ æ ‡çš„ç›®æ ‡
+    * @ÃèÊö: Êó±êµÄÄ¿±ê
     */   
     public enum MouseTarget {
         Anywhere,
@@ -93,7 +98,7 @@ namespace QTTabBarLib {
     }
 
    /* 
-    * @æè¿°: é¼ æ ‡å¼¦
+    * @ÃèÊö: Êó±êÏÒ
     */  
     [Flags]
     public enum MouseChord {
@@ -110,7 +115,7 @@ namespace QTTabBarLib {
     }
 
     /* 
-    * @æè¿°: ç»‘å®šåŠ¨ä½œ
+    * @ÃèÊö: °ó¶¨¶¯×÷
     */  
     // WARNING
     // reordering these will break existing settings.
@@ -141,7 +146,7 @@ namespace QTTabBarLib {
         BrowseFolder,
         CreateNewGroup,
         /***** add by indiff end *****/
-       // AddToGroup,  // æ–°å¢åˆ°æ ‡ç­¾ç»„ ï¼Œ æ·»åŠ ä¸€ä¸ªæ–°æ“ä½œæœ‰é—®é¢˜
+       // AddToGroup,  // ĞÂÔöµ½±êÇ©×é £¬ Ìí¼ÓÒ»¸öĞÂ²Ù×÷ÓĞÎÊÌâ
         ShowOptions,
         ShowToolbarMenu,
         ShowTabMenuCurrent,
@@ -223,18 +228,18 @@ namespace QTTabBarLib {
     [Serializable]
     public class Config {
 		// Shortcuts to the loaded config, for convenience.
-        public static _Window Window    { get { return ConfigManager.LoadedConfig.window; } }	/*çª—å£è¡Œä¸º*/
-        public static _Tabs Tabs        { get { return ConfigManager.LoadedConfig.tabs; } }		/*æ ‡ç­¾è¡Œä¸º*/
-        public static _Tweaks Tweaks    { get { return ConfigManager.LoadedConfig.tweaks; } }	/*è°ƒæ•´å·¥å…·*/
-        public static _Tips Tips        { get { return ConfigManager.LoadedConfig.tips; } }		/*é¢„è§ˆæç¤º*/
-        public static _Misc Misc        { get { return ConfigManager.LoadedConfig.misc; } }		/*å¸¸è§„é€‰é¡¹*/
-        public static _Skin Skin        { get { return ConfigManager.LoadedConfig.skin; } }		/*æ ‡ç­¾å¤–è§‚*/
-        public static _BBar BBar        { get { return ConfigManager.LoadedConfig.bbar; } }		/*æŒ‰é’®é€‰é¡¹*/
-        public static _Mouse Mouse      { get { return ConfigManager.LoadedConfig.mouse; } }	/*é¼ æ ‡æ“ä½œ*/
-        public static _Keys Keys        { get { return ConfigManager.LoadedConfig.keys; } }		/*å¿«æ·æ“ä½œ*/
-        public static _Plugin Plugin    { get { return ConfigManager.LoadedConfig.plugin; } }	/*æ’ä»¶ç®¡ç†*/
-        public static _Lang Lang        { get { return ConfigManager.LoadedConfig.lang; } }		/*è¯­è¨€é…ç½®*/
-        public static _Desktop Desktop { get { return ConfigManager.LoadedConfig.desktop; } }   /*å…³äºä¿¡æ¯*/
+        public static _Window Window    { get { return ConfigManager.LoadedConfig.window; } }	/*´°¿ÚĞĞÎª*/
+        public static _Tabs Tabs        { get { return ConfigManager.LoadedConfig.tabs; } }		/*±êÇ©ĞĞÎª*/
+        public static _Tweaks Tweaks    { get { return ConfigManager.LoadedConfig.tweaks; } }	/*µ÷Õû¹¤¾ß*/
+        public static _Tips Tips        { get { return ConfigManager.LoadedConfig.tips; } }		/*Ô¤ÀÀÌáÊ¾*/
+        public static _Misc Misc        { get { return ConfigManager.LoadedConfig.misc; } }		/*³£¹æÑ¡Ïî*/
+        public static _Skin Skin        { get { return ConfigManager.LoadedConfig.skin; } }		/*±êÇ©Íâ¹Û*/
+        public static _BBar BBar        { get { return ConfigManager.LoadedConfig.bbar; } }		/*°´Å¥Ñ¡Ïî*/
+        public static _Mouse Mouse      { get { return ConfigManager.LoadedConfig.mouse; } }	/*Êó±ê²Ù×÷*/
+        public static _Keys Keys        { get { return ConfigManager.LoadedConfig.keys; } }		/*¿ì½İ²Ù×÷*/
+        public static _Plugin Plugin    { get { return ConfigManager.LoadedConfig.plugin; } }	/*²å¼ş¹ÜÀí*/
+        public static _Lang Lang        { get { return ConfigManager.LoadedConfig.lang; } }		/*ÓïÑÔÅäÖÃ*/
+        public static _Desktop Desktop { get { return ConfigManager.LoadedConfig.desktop; } }   /*¹ØÓÚĞÅÏ¢*/
 
         public _Window window   { get; set; }
         public _Tabs tabs       { get; set; }
@@ -267,7 +272,7 @@ namespace QTTabBarLib {
         [Serializable]
         public class _Window {
             public bool CaptureNewWindows        { get; set; }
-            public bool CaptureWeChatSelection   { get; set; } // æ˜¯å¦æ•è·å¾®ä¿¡ã€qqã€é’‰é’‰çš„æ‰“å¼€æ–‡ä»¶é€‰ä¸­çŠ¶æ€
+            public bool CaptureWeChatSelection   { get; set; } // ÊÇ·ñ²¶»ñÎ¢ĞÅ¡¢qq¡¢¶¤¶¤µÄ´ò¿ªÎÄ¼şÑ¡ÖĞ×´Ì¬
             public bool RestoreSession           { get; set; }
             public bool RestoreOnlyLocked        { get; set; }
             public bool CloseBtnClosesUnlocked   { get; set; }
@@ -305,16 +310,16 @@ namespace QTTabBarLib {
                 CloseBtnClosesSingleTab = true;
                 TrayOnClose = false;
                 TrayOnMinimize = false;
-                // é»˜è®¤å…³é—­è‡ªåŠ¨å¯åŠ¨hook
+                // Ä¬ÈÏ¹Ø±Õ×Ô¶¯Æô¶¯hook
                 AutoHookWindow = false;
   //              string idl = Environment.OSVersion.Version >= new Version(6, 1)
   //                       ? "::{031E4825-7B94-4DC3-B131-E946B44C8DD5}"  // Libraries
   //                     : "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"; // Computer
-                string idl = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"; // æˆ‘çš„ç”µè„‘ï¼Œ é»˜è®¤æ‰“å¼€
+                string idl = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"; // ÎÒµÄµçÄÔ£¬ Ä¬ÈÏ´ò¿ª
                 using(IDLWrapper w = new IDLWrapper(idl)) {
                     DefaultLocation = w.IDL;
                 }
-                // ä¸æ˜¾ç¤ºå¯¼èˆªå¤±è´¥çš„æç¤ºæ¡†
+                // ²»ÏÔÊ¾µ¼º½Ê§°ÜµÄÌáÊ¾¿ò
                 ShowFailNavMsg = false;
             }
         }
@@ -357,23 +362,23 @@ namespace QTTabBarLib {
                 ActiveTabOnBottomRow = true;*/
 
                 /* qwop's default's value.*/
-                NewTabPosition = TabPos.Rightmost;  // æ–°æ ‡ç­¾åœ¨æœ€å³ä¾§
-                NextAfterClosed = TabPos.LastActive; // å…³é—­æ ‡ç­¾æ—¶å€™åˆ‡æ¢å¯¼
-                ActivateNewTab = true;  // æ˜¯å¦ç«‹å³åˆ‡æ¢åˆ°æ–°æ ‡ç­¾
-                NeverOpenSame = true;   //  é‡ç”¨æ–°æ ‡ç­¾
-                RenameAmbTabs = true;  // æ¨¡ç³Šé‡å‘½åæ ‡ç­¾
-                DragOverTabOpensSDT = false; // æ‹–æ‹½æ ‡ç­¾åçš„æ“ä½œ
-                ShowFolderIcon = true;  // æ˜¾ç¤ºé©±åŠ¨å™¨å›¾æ ‡
-                ShowSubDirTipOnTab = false;  // åœ¨æ–‡ä»¶å¤¹æ˜¾ç¤ºå­æ ‡ç­¾
-                ShowDriveLetters = false; // æ˜¾ç¤ºé©±åŠ¨å™¨å­—ç¬¦
-                ShowCloseButtons = true;  // æ˜¾ç¤ºå…³é—­æŒ‰é’®
-                CloseBtnsWithAlt = false; // åªæœ‰altæŒ‰ä½è¿›è¡Œå…³é—­
-                CloseBtnsOnHover = false;  // ä»…é¼ æ ‡æ‚¬æµ®å…³é—­
-                ShowNavButtons = false;  // åœ¨æ ‡ç­¾æ˜¾ç¤ºå¯¼èˆªæŒ‰é’® (	(é»˜è®¤é…ç½®å…³é—­æŒ‰é’®æ˜¾ç¤º)æ ‡ç­¾æ å³ä¾§çš„ä¸¤ä¸ªæŒ‰é’®èƒ½å¦æ·»åŠ ä¸€ä¸ªé€‰é¡¹ä»¥æ§åˆ¶æ˜¯å¦å»æ‰å‘¢ã€‚#28ï¼‰
-                NavButtonsOnRight = true; // åœ¨æœ€å³è¾¹
-                MultipleTabRows = true; // å…è®¸å¤šè¡Œæ ‡ç­¾
-                ActiveTabOnBottomRow = false; // å§‹ç»ˆå°†æ´»åŠ¨æ ‡ç­¾ç½®äºåº•éƒ¨è¡Œ
-                NeedPlusButton = true; // æ˜¯å¦æ˜¾ç¤ºè“è‰²æ–°å¢æ ‡ç­¾æŒ‰é’®
+                NewTabPosition = TabPos.Rightmost;  // ĞÂ±êÇ©ÔÚ×îÓÒ²à
+                NextAfterClosed = TabPos.LastActive; // ¹Ø±Õ±êÇ©Ê±ºòÇĞ»»µ¼
+                ActivateNewTab = true;  // ÊÇ·ñÁ¢¼´ÇĞ»»µ½ĞÂ±êÇ©
+                NeverOpenSame = true;   //  ÖØÓÃĞÂ±êÇ©
+                RenameAmbTabs = true;  // Ä£ºıÖØÃüÃû±êÇ©
+                DragOverTabOpensSDT = false; // ÍÏ×§±êÇ©ºóµÄ²Ù×÷
+                ShowFolderIcon = true;  // ÏÔÊ¾Çı¶¯Æ÷Í¼±ê
+                ShowSubDirTipOnTab = false;  // ÔÚÎÄ¼ş¼ĞÏÔÊ¾×Ó±êÇ©
+                ShowDriveLetters = false; // ÏÔÊ¾Çı¶¯Æ÷×Ö·û
+                ShowCloseButtons = true;  // ÏÔÊ¾¹Ø±Õ°´Å¥
+                CloseBtnsWithAlt = false; // Ö»ÓĞalt°´×¡½øĞĞ¹Ø±Õ
+                CloseBtnsOnHover = false;  // ½öÊó±êĞü¸¡¹Ø±Õ
+                ShowNavButtons = false;  // ÔÚ±êÇ©ÏÔÊ¾µ¼º½°´Å¥ (	(Ä¬ÈÏÅäÖÃ¹Ø±Õ°´Å¥ÏÔÊ¾)±êÇ©À¸ÓÒ²àµÄÁ½¸ö°´Å¥ÄÜ·ñÌí¼ÓÒ»¸öÑ¡ÏîÒÔ¿ØÖÆÊÇ·ñÈ¥µôÄØ¡£#28£©
+                NavButtonsOnRight = true; // ÔÚ×îÓÒ±ß
+                MultipleTabRows = true; // ÔÊĞí¶àĞĞ±êÇ©
+                ActiveTabOnBottomRow = false; // Ê¼ÖÕ½«»î¶¯±êÇ©ÖÃÓÚµ×²¿ĞĞ
+                NeedPlusButton = true; // ÊÇ·ñÏÔÊ¾À¶É«ĞÂÔö±êÇ©°´Å¥
             }
         }
 
@@ -411,24 +416,24 @@ namespace QTTabBarLib {
                 /* qwop's default value.*/
                 if (QTUtility.IsWin7)
                 {
-                    AlwaysShowHeaders = true;  // æ˜¾ç¤ºåˆ—æ ‡é¢˜
+                    AlwaysShowHeaders = true;  // ÏÔÊ¾ÁĞ±êÌâ
                 }
                 else {
-                    AlwaysShowHeaders = false;  // æ˜¾ç¤ºåˆ—æ ‡é¢˜
+                    AlwaysShowHeaders = false;  // ÏÔÊ¾ÁĞ±êÌâ
                 }
                 
-                RedirectLibraryFolders = false; // ä½¿ç”¨åº“æ–‡ä»¶å¤¹
-                KillExtWhileRenaming = true;  // é‡å‘½åæ—¶å€™ï¼Œä¸ä½¿ç”¨æ‰©å±•å
-                F2Selection = false; // ç¦ç”¨F2é‡å‘½åå‘¨æœŸé€‰æ‹©
-                WrapArrowKeySelection = true; // ä½¿ç”¨ç®­å¤´é”®æ—¶å€™ç¯ç»•é€‰æ‹©æ–‡ä»¶å¤¹
-                BackspaceUpLevel = true;  // backupspace é”®å›åˆ°ä¸Šä¸€çº§ç›®å½•
-                HorizontalScroll = true;  // åŒæ—¶æŒ‰ä½shiftæ»šè½®æ°´å¹³æ»šåŠ¨
-                ForceSysListView = false; // å¯ç”¨æ—§ç‰ˆåˆ—è¡¨è§†å›¾æ§ä»¶
-                ToggleFullRowSelect = QTUtility.IsXP; // è¯¦ç»†è§†å›¾é€‰ä¸­æ•´è¡Œ
-                DetailsGridLines = false;  // ç½‘æ ¼çº¿
-                AlternateRowColors = false;// äº¤æ›¿è¡Œé¢œè‰²
-                AltRowForegroundColor = SystemColors.WindowText; // å‰æ™¯è‰²
-                AltRowBackgroundColor = QTUtility2.MakeColor(0xfaf5f1); // èƒŒæ™¯è‰²
+                RedirectLibraryFolders = false; // Ê¹ÓÃ¿âÎÄ¼ş¼Ğ
+                KillExtWhileRenaming = true;  // ÖØÃüÃûÊ±ºò£¬²»Ê¹ÓÃÀ©Õ¹Ãû
+                F2Selection = false; // ½ûÓÃF2ÖØÃüÃûÖÜÆÚÑ¡Ôñ
+                WrapArrowKeySelection = true; // Ê¹ÓÃ¼ıÍ·¼üÊ±ºò»·ÈÆÑ¡ÔñÎÄ¼ş¼Ğ
+                BackspaceUpLevel = true;  // backupspace ¼ü»Øµ½ÉÏÒ»¼¶Ä¿Â¼
+                HorizontalScroll = true;  // Í¬Ê±°´×¡shift¹öÂÖË®Æ½¹ö¶¯
+                ForceSysListView = false; // ÆôÓÃ¾É°æÁĞ±íÊÓÍ¼¿Ø¼ş
+                ToggleFullRowSelect = QTUtility.IsXP; // ÏêÏ¸ÊÓÍ¼Ñ¡ÖĞÕûĞĞ
+                DetailsGridLines = false;  // Íø¸ñÏß
+                AlternateRowColors = false;// ½»ÌæĞĞÑÕÉ«
+                AltRowForegroundColor = SystemColors.WindowText; // Ç°¾°É«
+                AltRowBackgroundColor = QTUtility2.MakeColor(0xfaf5f1); // ±³¾°É«
             }
         }
 
@@ -461,23 +466,23 @@ namespace QTTabBarLib {
                  TextExt = new List<string> {".txt", ".ini", ".inf" ,".cs", ".log", ".js", ".vbs"};
                  ImageExt = ThumbnailTooltipForm.MakeDefaultImgExts();*/
 
-                ShowSubDirTips = true;  // æ˜¯å¦æ˜¾ç¤ºå­ç›®å½•æç¤º
-                SubDirTipsPreview = true;  // å­ç›®å½•æç¤ºé¢„è§ˆ
-                SubDirTipsFiles = true;  // å­ç›®å½•æç¤ºæ–‡ä»¶
-                SubDirTipsWithShift = false ; // ä»…å½“shifté”®æŒ‰ä¸‹æ˜¾ç¤ºå­ç›®å½•
+                ShowSubDirTips = true;  // ÊÇ·ñÏÔÊ¾×ÓÄ¿Â¼ÌáÊ¾
+                SubDirTipsPreview = true;  // ×ÓÄ¿Â¼ÌáÊ¾Ô¤ÀÀ
+                SubDirTipsFiles = true;  // ×ÓÄ¿Â¼ÌáÊ¾ÎÄ¼ş
+                SubDirTipsWithShift = false ; // ½öµ±shift¼ü°´ÏÂÏÔÊ¾×ÓÄ¿Â¼
                 ShowTooltipPreviews = true;  
-                ShowPreviewInfo = true; // å¯ç”¨æ–‡ä»¶é¢„è§ˆ
-                ShowPreviewsWithShift = true; // ä»…å½“shiftå¥æŒ‰ä¸‹, å¯ç”¨æ–‡ä»¶é¢„è§ˆ
+                ShowPreviewInfo = true; // ÆôÓÃÎÄ¼şÔ¤ÀÀ
+                ShowPreviewsWithShift = true; // ½öµ±shift½¡°´ÏÂ, ÆôÓÃÎÄ¼şÔ¤ÀÀ
                 
-                // é¢„è§ˆçš„å®½é«˜
+                // Ô¤ÀÀµÄ¿í¸ß
                 PreviewMaxWidth = 600;
                 PreviewMaxHeight = 400;
                 //  PreviewMaxWidth = 512;
                 // PreviewMaxHeight = 256;
-                //  å­—ä½“é…ç½®
+                //  ×ÖÌåÅäÖÃ
                 PreviewFont = Control.DefaultFont;
-                PreviewFont = new Font(new FontFamily("å¾®è½¯é›…é»‘"), 9f);
-                // æ–‡æœ¬ç±»å‹æ‰©å±•å æ·»åŠ  yml yaml æ–‡ä»¶æ”¯æŒ
+                PreviewFont = new Font(Control.DefaultFont.FontFamily, 9f);
+                // ÎÄ±¾ÀàĞÍÀ©Õ¹Ãû Ìí¼Ó yml yaml ÎÄ¼şÖ§³Ö
                 TextExt = new List<string> { 
                     ".txt",".rtf"
                     ,".ini", ".inf",".properties", ".ruleset", ".settings"
@@ -503,7 +508,7 @@ namespace QTTabBarLib {
                     ,".jsp", ".asp", ".php",".aspx"
                     ,".resx",".xaml",  ".config", ".manifest", ".csproj", ".vbproj"
                 };
-                // é…ç½®é»˜è®¤çš„å›¾åƒæ‰©å±•å
+                // ÅäÖÃÄ¬ÈÏµÄÍ¼ÏñÀ©Õ¹Ãû
                 ImageExt = ThumbnailTooltipForm.MakeDefaultImgExts();
             }
         }
@@ -528,9 +533,9 @@ namespace QTTabBarLib {
                 FileHistoryCount = 15;
                 NetworkTimeout = 0;
                 AutoUpdate = true;
-                // é»˜è®¤å…³é—­å£°éŸ³æ’­æ”¾
+                // Ä¬ÈÏ¹Ø±ÕÉùÒô²¥·Å
                 SoundBox = false;
-                // é»˜è®¤ä¸å¯ç”¨æ—¥å¿—åŠŸèƒ½ 
+                // Ä¬ÈÏ²»ÆôÓÃÈÕÖ¾¹¦ÄÜ 
                 EnableLog = false;
             }
         }
@@ -539,6 +544,8 @@ namespace QTTabBarLib {
         public class _Skin {
             public bool UseTabSkin               { get; set; }
             public string TabImageFile           { get; set; }
+            public bool UsePlusButtonImage        { get; set; }
+            public string PlusButtonImageFile     { get; set; }
             public Padding TabSizeMargin         { get; set; }
             public Padding TabContentMargin      { get; set; }
             public int OverlapPixels             { get; set; }
@@ -564,6 +571,13 @@ namespace QTTabBarLib {
             public string RebarImageFile         { get; set; }
             public bool RebarImageSeperateBars   { get; set; }
             public Padding RebarSizeMargin       { get; set; }
+            public bool UseFluentExplorerGlass   { get; set; }
+            public int FluentGlassAddressMode    { get; set; }
+            public int FluentGlassAddressExtraPixels { get; set; }
+            public Color FluentGlassInactiveColor { get; set; }
+            public bool FluentGlassApplyCaptionColor { get; set; }
+            public bool FluentGlassApplyBorderColor { get; set; }
+            public bool FluentGlassSuppressQtChildErase { get; set; }
             public bool ActiveTabInBold          { get; set; }
             public bool SkinAutoColorChangeClose              { get; set; }
             public bool DrawHorizontalExplorerBarBgColor { get; set; }
@@ -599,18 +613,20 @@ namespace QTTabBarLib {
                  ActiveTabInBold = false;*/
 
                 /* qwop's default value. */
-                UseTabSkin = false;  // æ ‡ç­¾èƒŒæ™¯
-                TabImageFile = "";  // æ ‡ç­¾èƒŒæ™¯æ–‡ä»¶
-                TabSizeMargin = Padding.Empty;  // è®¾ç½®è¾¹ç¼˜
-                TabContentMargin = Padding.Empty; // å†…å®¹è¾¹ç¼˜
+                UseTabSkin = false;  // ±êÇ©±³¾°
+                TabImageFile = "";  // ±êÇ©±³¾°ÎÄ¼ş
+                UsePlusButtonImage = false;
+                PlusButtonImageFile = "";
+                TabSizeMargin = Padding.Empty;  // ÉèÖÃ±ßÔµ
+                TabContentMargin = Padding.Empty; // ÄÚÈİ±ßÔµ
                 OverlapPixels = 0;  // 
                 HitTestTransparent = false;
-                TabHeight = 30;  // é«˜åº¦
-                TabMinWidth = 100;  // æœ€å°å®½åº¦
-                TabMaxWidth = 200;  // æœ€å¤§å®½åº¦
+                TabHeight = 30;  // ¸ß¶È
+                TabMinWidth = 100;  // ×îĞ¡¿í¶È
+                TabMaxWidth = 200;  // ×î´ó¿í¶È
                 FixedWidthTabs = false;
-                TabTextFont = new Font(new FontFamily("å¾®è½¯é›…é»‘"), 9f);
-                ToolBarTextColor = Color.Black;  // å·¥å…·æ æ–‡æœ¬é¢œè‰²
+                TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
+                ToolBarTextColor = Color.Black;  // ¹¤¾ßÀ¸ÎÄ±¾ÑÕÉ«
                 TabTextActiveColor = Color.Black;
                 TabTextInactiveColor = Color.Black;
                 TabTextHotColor = Color.Black;
@@ -620,23 +636,30 @@ namespace QTTabBarLib {
                 TabShadHotColor = Color.WhiteSmoke;
                 RebarColor = Color.WhiteSmoke;
                 // RebarColor = Color.FromArgb(230,230,230);
-                // è®¾ç½®æ ‡ç­¾èƒŒæ™¯è‰²
+                // ÉèÖÃ±êÇ©±³¾°É«
                 // RebarColor = Color.FromArgb(245, 246, 247);
-                TabTitleShadows = false;  // æ ‡ç­¾æ–‡æœ¬é˜´å½±æ˜¯å¦å¯ç”¨
-                TabTextCentered = true; // æ ‡ç­¾æ–‡æœ¬æ˜¯å¦å±…ä¸­
-                UseRebarBGColor = true;  // æ˜¯å¦å¯ç”¨é…ç½®èƒŒæ™¯é¢œè‰²
-                UseRebarImage = false;  // æ˜¯å¦å·¥å…·æ è‡ªå®šä¹‰å›¾ç‰‡,å¯ç”¨è‡ªå®šä¹‰å›¾ç‰‡
-                RebarStretchMode = StretchMode.Tile;  // å¸ƒå±€æ–¹å¼
-                RebarImageFile = "";  // å·¥å…·æ è‡ªå®šä¹‰å›¾ç‰‡
+                TabTitleShadows = false;  // ±êÇ©ÎÄ±¾ÒõÓ°ÊÇ·ñÆôÓÃ
+                TabTextCentered = true; // ±êÇ©ÎÄ±¾ÊÇ·ñ¾ÓÖĞ
+                UseRebarBGColor = true;  // ÊÇ·ñÆôÓÃÅäÖÃ±³¾°ÑÕÉ«
+                UseRebarImage = false;  // ÊÇ·ñ¹¤¾ßÀ¸×Ô¶¨ÒåÍ¼Æ¬,ÆôÓÃ×Ô¶¨ÒåÍ¼Æ¬
+                RebarStretchMode = StretchMode.Tile;  // ²¼¾Ö·½Ê½
+                RebarImageFile = "";  // ¹¤¾ßÀ¸×Ô¶¨ÒåÍ¼Æ¬
                 RebarImageSeperateBars = false;
                 RebarSizeMargin = Padding.Empty;
+                UseFluentExplorerGlass = true;
+                FluentGlassAddressMode = 1;
+                FluentGlassAddressExtraPixels = 40;
+                FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
+                FluentGlassApplyCaptionColor = true;
+                FluentGlassApplyBorderColor = true;
+                FluentGlassSuppressQtChildErase = true;
                 ActiveTabInBold = true;
-                SkinAutoColorChangeClose = false;  // æ˜¯å¦å…³é—­è‡ªåŠ¨å˜è‰²ï¼Ÿ
+                SkinAutoColorChangeClose = false;  // ÊÇ·ñ¹Ø±Õ×Ô¶¯±äÉ«£¿
                 DrawHorizontalExplorerBarBgColor = false; // 
                 DrawVerticalExplorerBarBgColor = false; // 
             }
 			
-			// åˆ‡æ¢æš—è‰²ä¸»é¢˜æ¨¡å¼æ—¶å€™åˆ‡æ¢é¢œè‰²
+			// ÇĞ»»°µÉ«Ö÷ÌâÄ£Ê½Ê±ºòÇĞ»»ÑÕÉ«
             internal void SwitchNighMode(bool isNighMode)
             {
                 if (this.SkinAutoColorChangeClose)
@@ -647,17 +670,17 @@ namespace QTTabBarLib {
                 if (isNighMode)
                 {
                     QTUtility2.log("change nightMode white skinChanged " + this.SkinAutoColorChangeClose);
-                    // UseTabSkin = false;  // æ ‡ç­¾èƒŒæ™¯
-                    // TabImageFile = "";  // æ ‡ç­¾èƒŒæ™¯æ–‡ä»¶
-                    // TabSizeMargin = Padding.Empty;  // è®¾ç½®è¾¹ç¼˜
-                    // TabContentMargin = Padding.Empty; // å†…å®¹è¾¹ç¼˜
+                    // UseTabSkin = false;  // ±êÇ©±³¾°
+                    // TabImageFile = "";  // ±êÇ©±³¾°ÎÄ¼ş
+                    // TabSizeMargin = Padding.Empty;  // ÉèÖÃ±ßÔµ
+                    // TabContentMargin = Padding.Empty; // ÄÚÈİ±ßÔµ
                     // OverlapPixels = 0;  // 
                     // HitTestTransparent = false;
                     // TabHeight = 24;
                     // TabMinWidth = 50;
                     // TabMaxWidth = 200;
                     // FixedWidthTabs = false;
-                    // TabTextFont = new Font(new FontFamily("å¾®è½¯é›…é»‘"), 9f );
+                    // TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
                     ToolBarTextColor = Color.White;
                     TabTextActiveColor = Color.White;
                     TabTextInactiveColor = Color.White;
@@ -671,28 +694,28 @@ namespace QTTabBarLib {
                     // TabTextCentered = false;
                     // UseRebarBGColor = false;
                     // RebarColor = Color.FromArgb(230,230,230);
-                    // è®¾ç½®æ ‡ç­¾èƒŒæ™¯è‰²
+                    // ÉèÖÃ±êÇ©±³¾°É«
                     
-                    // UseRebarImage = false;  // æ˜¯å¦å·¥å…·æ è‡ªå®šä¹‰å›¾ç‰‡,å¯ç”¨è‡ªå®šä¹‰å›¾ç‰‡
+                    // UseRebarImage = false;  // ÊÇ·ñ¹¤¾ßÀ¸×Ô¶¨ÒåÍ¼Æ¬,ÆôÓÃ×Ô¶¨ÒåÍ¼Æ¬
                     // RebarStretchMode = StretchMode.Tile;
-                    // RebarImageFile = "";  // å·¥å…·æ è‡ªå®šä¹‰å›¾ç‰‡
+                    // RebarImageFile = "";  // ¹¤¾ßÀ¸×Ô¶¨ÒåÍ¼Æ¬
                     // RebarImageSeperateBars = false;
                     // RebarSizeMargin = Padding.Empty;
                     // ActiveTabInBold = true;
                 }
                 else
                 {
-                    // UseTabSkin = false;  // æ ‡ç­¾èƒŒæ™¯
-                    // TabImageFile = "";  // æ ‡ç­¾èƒŒæ™¯æ–‡ä»¶
-                    // TabSizeMargin = Padding.Empty;  // è®¾ç½®è¾¹ç¼˜
-                    // TabContentMargin = Padding.Empty; // å†…å®¹è¾¹ç¼˜
+                    // UseTabSkin = false;  // ±êÇ©±³¾°
+                    // TabImageFile = "";  // ±êÇ©±³¾°ÎÄ¼ş
+                    // TabSizeMargin = Padding.Empty;  // ÉèÖÃ±ßÔµ
+                    // TabContentMargin = Padding.Empty; // ÄÚÈİ±ßÔµ
                     // OverlapPixels = 0;  // 
                     // HitTestTransparent = false;
                     // TabHeight = 24;
                     // TabMinWidth = 50;
                     // TabMaxWidth = 200;
                     // FixedWidthTabs = false;
-                    // TabTextFont = new Font(new FontFamily("å¾®è½¯é›…é»‘"), 9f);
+                    // TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
                     QTUtility2.log("change nightMode black skinChanged " + this.SkinAutoColorChangeClose);
                     ToolBarTextColor = Color.Black;
                     TabTextActiveColor = Color.Black;
@@ -708,10 +731,10 @@ namespace QTTabBarLib {
                     // TabTextCentered = false;
                     UseRebarBGColor = true;
                     // // RebarColor = Color.FromArgb(230,230,230);
-                    // // è®¾ç½®æ ‡ç­¾èƒŒæ™¯è‰²
-                    // UseRebarImage = false;  // æ˜¯å¦å·¥å…·æ è‡ªå®šä¹‰å›¾ç‰‡,å¯ç”¨è‡ªå®šä¹‰å›¾ç‰‡
+                    // // ÉèÖÃ±êÇ©±³¾°É«
+                    // UseRebarImage = false;  // ÊÇ·ñ¹¤¾ßÀ¸×Ô¶¨ÒåÍ¼Æ¬,ÆôÓÃ×Ô¶¨ÒåÍ¼Æ¬
                     // RebarStretchMode = StretchMode.Tile;
-                    // RebarImageFile = "";  // å·¥å…·æ è‡ªå®šä¹‰å›¾ç‰‡
+                    // RebarImageFile = "";  // ¹¤¾ßÀ¸×Ô¶¨ÒåÍ¼Æ¬
                     // RebarImageSeperateBars = false;
                     // RebarSizeMargin = Padding.Empty;
                     // ActiveTabInBold = true;
@@ -746,15 +769,15 @@ namespace QTTabBarLib {
                 ButtonIndexes	=	QTUtility.IsXP
                         // ? new int[] { 1, 2, 0, 3, 4, 5, 0, 6, 7, 0, 11, 13, 12, 14, 15, 0, 21, 9, 20  }
                         // : new System.Int32[] { 3, 4, 5, 0, 6, 7, 0, 17, 11, 12, 14, 15, 13, 0, 21, 9, 19, 10 };
-                // å»æ‰åˆ†å‰²çº¿
+                // È¥µô·Ö¸îÏß
                         ? new int[] { 1, 2,  3, 4, 5,  6, 7,  11, 13, 12, 14, 15,  21, 9, 20  }
                         : new System.Int32[] { 3, 4, 5, 6, 7,  17, 11, 12, 14, 15, 13,  21, 9, 19, 10 };
                 ActivePluginIDs = new string[0];
-                LargeButtons	= true;  // æ˜¯å¦æ˜¾ç¤ºå¤§æŒ‰é’®
-                LockSearchBarWidth	=	true;  // é”å®šæœç´¢æ¡†å¤§å°
-                LockDropDownButtons	=	true;  // é”å®šä¸‹æ‹‰æŒ‰é’®èœå•é¡ºåº
-                ShowButtonLabels	=	true; // æ˜¯å¦æ˜¾ç¤ºæŒ‰é’®æ ‡ç­¾
-                ImageStripPath	=	"";  // è‡ªå®šä¹‰å›¾ç‰‡è·¯å¾„
+                LargeButtons	= true;  // ÊÇ·ñÏÔÊ¾´ó°´Å¥
+                LockSearchBarWidth	=	true;  // Ëø¶¨ËÑË÷¿ò´óĞ¡
+                LockDropDownButtons	=	true;  // Ëø¶¨ÏÂÀ­°´Å¥²Ëµ¥Ë³Ğò
+                ShowButtonLabels	=	true; // ÊÇ·ñÏÔÊ¾°´Å¥±êÇ©
+                ImageStripPath	=	"";  // ×Ô¶¨ÒåÍ¼Æ¬Â·¾¶
             }
         }
 
@@ -799,43 +822,43 @@ namespace QTTabBarLib {
 
                 /* qwop's default value. */
                 MouseScrollsHotWnd = false;
-                // å…¨å±€é¼ æ ‡åŠ¨ä½œ
+                // È«¾ÖÊó±ê¶¯×÷
                 GlobalMouseActions = new Dictionary<MouseChord, BindAction> {
                     {MouseChord.X1, BindAction.GoBack},
                     {MouseChord.X2, BindAction.GoForward},
                     {MouseChord.X1 | MouseChord.Ctrl, BindAction.GoFirst},
                     {MouseChord.X2 | MouseChord.Ctrl, BindAction.GoLast}
                 };
-               // æ ‡ç­¾åŠ¨ä½œ
+               // ±êÇ©¶¯×÷
                 TabActions = new Dictionary<MouseChord, BindAction> { 
                     {MouseChord.Middle, BindAction.CloseTab},
                     {MouseChord.Ctrl | MouseChord.Left, BindAction.LockTab},
                     {MouseChord.Double, BindAction.UpOneLevelTab},
                 };
-                // æ ‡ç­¾Barå¤„åŠ¨ä½œ
+                // ±êÇ©Bar´¦¶¯×÷
                BarActions = new Dictionary<MouseChord, BindAction> {
                     {MouseChord.Double, BindAction.NewTab},
                     {MouseChord.Middle, BindAction.RestoreLastClosed},
                     {MouseChord.Ctrl | MouseChord.Middle, BindAction.TearOffCurrent}
                 };
-                // æ–‡ä»¶å¤¹é“¾æ¥åŠ¨ä½œ
+                // ÎÄ¼ş¼ĞÁ´½Ó¶¯×÷
                 LinkActions = new Dictionary<MouseChord, BindAction> {
                     {MouseChord.None, BindAction.ItemsOpenInNewTabNoSel},
                     {MouseChord.Middle, BindAction.ItemOpenInNewTab},
                     {MouseChord.Ctrl | MouseChord.Middle, BindAction.ItemOpenInNewWindow}
                 };
-                // èµ„æºç®¡ç†å™¨é¡¹ç›®ç©ºç™½å¤„
+                // ×ÊÔ´¹ÜÀíÆ÷ÏîÄ¿¿Õ°×´¦
                ItemActions = new Dictionary<MouseChord, BindAction> {
                     {MouseChord.Middle, BindAction.ItemOpenInNewTab},
                     {MouseChord.Ctrl | MouseChord.Middle, BindAction.ItemOpenInNewTabNoSel}                        
                 };
 
-               // èµ„æºç®¡ç†å™¨ç©ºç™½å¤„
+               // ×ÊÔ´¹ÜÀíÆ÷¿Õ°×´¦
                MarginActions = new Dictionary<MouseChord, BindAction> {
                     { MouseChord.Double, BindAction.UpOneLevel}
                     // add by qwop //
                     ,{ MouseChord.Middle, BindAction.BrowseFolder}
-                    // ctrl + åŒå‡» æ‰“å¼€å‘½ä»¤æç¤ºç¬¦
+                    // ctrl + Ë«»÷ ´ò¿ªÃüÁîÌáÊ¾·û
                     ,{ ( MouseChord) 66, BindAction.OpenCmd } // ===  {MouseChord.Ctrl | MouseChord.Double, BindAction.OpenCmd}
                     ,{ MouseChord.Ctrl | MouseChord.Middle, BindAction.ItemsOpenInNewTabNoSel}
                     // add by qwop //
@@ -850,75 +873,75 @@ namespace QTTabBarLib {
             public bool UseTabSwitcher           { get; set; }
 
             public _Keys() {
-                // åˆå§‹åŒ–é»˜è®¤çš„å¿«æ·é”®å­—å…¸é¡¹
+                // ³õÊ¼»¯Ä¬ÈÏµÄ¿ì½İ¼ü×ÖµäÏî
                 var dict = new Dictionary<BindAction, Keys> {
-                    // åé€€æ“ä½œ
+                    // ºóÍË²Ù×÷
                     {BindAction.GoBack,             Key.Left  | Key.Alt},
-                    // å‰è¿›æ“ä½œ
+                    // Ç°½ø²Ù×÷
                     {BindAction.GoForward,          Key.Right | Key.Alt},
-                    // è·³è½¬ç¬¬ä¸€ä¸ª
+                    // Ìø×ªµÚÒ»¸ö
                     {BindAction.GoFirst,            Key.Left  | Key.Control | Key.Alt},
-                    // è·³è½¬æœ€åä¸€ä¸ª
+                    // Ìø×ª×îºóÒ»¸ö
                     {BindAction.GoLast,             Key.Right | Key.Control | Key.Alt},
-                    // ä¸‹ä¸€ä¸ªæ ‡ç­¾
+                    // ÏÂÒ»¸ö±êÇ©
                     {BindAction.NextTab,            Key.Tab   | Key.Control},
-                    // ä¸Šä¸€ä¸ªæ ‡ç­¾
+                    // ÉÏÒ»¸ö±êÇ©
                     {BindAction.PreviousTab,        Key.Tab   | Key.Control | Key.Shift},
-                    //  æ–°å»ºæ ‡ç­¾
+                    //  ĞÂ½¨±êÇ©
                     {BindAction.NewTab,             Key.T     | Key.Control},
-                    // æ–°çª—å£
+                    // ĞÂ´°¿Ú
                     {BindAction.NewWindow,          Key.T     | Key.Control | Key.Shift},
-                    // å…³é—­æ ‡ç­¾
+                    // ¹Ø±Õ±êÇ©
                     {BindAction.CloseCurrent,       Key.W     | Key.Control},
-                    // å…³é—­å…¶ä»–æ ‡ç­¾
+                    // ¹Ø±ÕÆäËû±êÇ©
                     {BindAction.CloseAllButCurrent, Key.W     | Key.Control | Key.Shift},
-                    // æ¢å¤å…³é—­çš„æ ‡ç­¾
+                    // »Ö¸´¹Ø±ÕµÄ±êÇ©
                     {BindAction.RestoreLastClosed,  Key.Z     | Key.Control | Key.Shift},
-                    // å–æ¶ˆé”å®šé”®ç›˜å¿«æ·é”®
+                    // È¡ÏûËø¶¨¼üÅÌ¿ì½İ¼ü
                    // {BindAction.LockCurrent,        Key.L     | Key.Control},
                    // {BindAction.LockAll,            Key.L     | Key.Control | Key.Shift},
                     {BindAction.BrowseFolder,       Key.O     | Key.Control},
-                    // æ‰“å¼€é€‰é¡¹
+                    // ´ò¿ªÑ¡Ïî
                     {BindAction.ShowOptions,        Key.O     | Key.Alt},
-                    // æ˜¾ç¤ºå·¥å…·æ èœå•
+                    // ÏÔÊ¾¹¤¾ßÀ¸²Ëµ¥
                     {BindAction.ShowToolbarMenu,    Key.Oemcomma  | Key.Alt},
-                    // æ˜¾ç¤ºæ ‡ç­¾èœå•
+                    // ÏÔÊ¾±êÇ©²Ëµ¥
                     {BindAction.ShowTabMenuCurrent, Key.OemPeriod | Key.Alt},
-                    // æ˜¾ç¤ºæ ‡ç­¾ç»„èœå•
+                    // ÏÔÊ¾±êÇ©×é²Ëµ¥
                     {BindAction.ShowGroupMenu,      Key.G     | Key.Alt},
-                    // æ˜¾ç¤ºç”¨æˆ·åº”ç”¨ç¨‹åºèœå•
+                    // ÏÔÊ¾ÓÃ»§Ó¦ÓÃ³ÌĞò²Ëµ¥
                     {BindAction.ShowUserAppsMenu,   Key.H     | Key.Alt},
-                    // æ˜¾ç¤ºæœ€è¿‘æ ‡ç­¾èœå•
+                    // ÏÔÊ¾×î½ü±êÇ©²Ëµ¥
                     {BindAction.ShowRecentTabsMenu, Key.U     | Key.Alt},
-                    // æ˜¾ç¤ºæœ€è¿‘æ–‡ä»¶èœå•
+                    // ÏÔÊ¾×î½üÎÄ¼ş²Ëµ¥
                     {BindAction.ShowRecentFilesMenu,Key.F     | Key.Alt},
-                    // Bug fix çƒ­é”®å†²çªï¼Œ è°ƒæ•´ by indiff 
+                    // Bug fix ÈÈ¼ü³åÍ»£¬ µ÷Õû by indiff 
                     // {BindAction.NewFile,            Key.N     | Key.Control},
                     {BindAction.NewFile,            Key.N     | Key.Control | Key.Alt},
                     // {BindAction.NewFolder,          Key.N     | Key.Control | Key.Shift},
-                   //  {BindAction.NewFolder,          Key.N     | Key.Shift }, // ç³»ç»Ÿé»˜è®¤è‡ªå¸¦
-                   // åˆ›å»ºæ ‡ç­¾ç»„
+                   //  {BindAction.NewFolder,          Key.N     | Key.Shift }, // ÏµÍ³Ä¬ÈÏ×Ô´ø
+                   // ´´½¨±êÇ©×é
                    {BindAction.CreateNewGroup,     Key.D    | Key.Control},
-                   // æ·»åŠ åˆ°æ ‡ç­¾ç»„
+                   // Ìí¼Óµ½±êÇ©×é
                  //  {BindAction.AddToGroup,         Key.D    | Key.Control  },
                    // {BindAction.AddToGroup,         Key.G    | Key.Control | Key.Alt },
                 };
-                // ä¿®å¤æ•°ç»„è¶Šç•Œé—®é¢˜ by indiff
+                // ĞŞ¸´Êı×éÔ½½çÎÊÌâ by indiff
                 var keyboardActionCount = (int)BindAction.KEYBOARD_ACTION_COUNT;
                 Shortcuts = new int[keyboardActionCount];
-                // æ’ä»¶å¿«æ·é”®
+                // ²å¼ş¿ì½İ¼ü
                 PluginShortcuts = new Dictionary<string, int[]>();
                 foreach(var pair in dict)
                 {
                     var pairKey = (int)pair.Key;
-                    // ä¿®å¤æ•°ç»„è¶Šç•Œé—®é¢˜ by indiff
+                    // ĞŞ¸´Êı×éÔ½½çÎÊÌâ by indiff
                     if (pairKey > keyboardActionCount - 1)
                     {
                         continue;
                     }
                     Shortcuts[pairKey] = (int)pair.Value | QTUtility.FLAG_KEYENABLED;
                 }
-                // å¯ç”¨æ ‡ç­¾åˆ‡æ¢å™¨
+                // ÆôÓÃ±êÇ©ÇĞ»»Æ÷
                 UseTabSwitcher = true;
             }
         }
@@ -950,7 +973,7 @@ namespace QTTabBarLib {
                 if (uiCulture.Equals("zh-CN") || lUiCulture.Equals("zh") || lUiCulture.Equals("cn"))
                 {
                     BuiltInLangSelectedIndex = 1;
-                    BuiltInLang = "ç®€ä½“ä¸­æ–‡";
+                    BuiltInLang = "¼òÌåÖĞÎÄ";
                 }
                 else if (uiCulture.Equals("de_DE") || lUiCulture.Equals("de"))
                 {
@@ -978,7 +1001,7 @@ namespace QTTabBarLib {
                     BuiltInLang = "Turkish";
                 }
                 else if (uiCulture.Equals("ru_RU") || lUiCulture.Equals("ru"))
-                {  // å°å†™åˆ¤æ–­ä¿„ç½—æ–¯
+                {  // Ğ¡Ğ´ÅĞ¶Ï¶íÂŞË¹
                     BuiltInLangSelectedIndex = 7;
                     BuiltInLang = "Russian";
                 }
@@ -1011,7 +1034,7 @@ namespace QTTabBarLib {
             public bool OneClickMenu             { get; set; }
             public bool EnableAppShortcuts       { get; set; }
             public int Width                     { get; set; }
-            public int lstSelectedIndex          { get; set; } /*æœ€åé€‰ä¸­çš„èœå•é¡¹.*/
+            public int lstSelectedIndex          { get; set; } /*×îºóÑ¡ÖĞµÄ²Ëµ¥Ïî.*/
             public _Desktop() {
                 FirstItem = 0;
                 SecondItem = 1;
@@ -1036,7 +1059,7 @@ namespace QTTabBarLib {
                 // qwop's default value.
                 Width = 12;
 
-                // æœ€åé€‰ä¸­çš„èœå•ç´¢å¼•ï¼Œé»˜è®¤ä¸º0. ä¸‹æ¬¡æ‰“å¼€çš„æ—¶å€™è‡ªåŠ¨å®šä½åˆ°è¯¥ç´¢å¼•
+                // ×îºóÑ¡ÖĞµÄ²Ëµ¥Ë÷Òı£¬Ä¬ÈÏÎª0. ÏÂ´Î´ò¿ªµÄÊ±ºò×Ô¶¯¶¨Î»µ½¸ÃË÷Òı
                 lstSelectedIndex = 0;
             }
         }
@@ -1047,9 +1070,9 @@ namespace QTTabBarLib {
 
         public static void Initialize() {
             LoadedConfig = new Config();
-            QTUtility2.log("åˆå§‹åŒ–é…ç½®ä¿¡æ¯æˆåŠŸ");
+            QTUtility2.log("³õÊ¼»¯ÅäÖÃĞÅÏ¢³É¹¦");
             ReadConfig();
-            QTUtility2.log("æ³¨å†Œè¡¨è¯»å–é…ç½®ä¿¡æ¯æˆåŠŸ");
+            QTUtility2.log("×¢²á±í¶ÁÈ¡ÅäÖÃĞÅÏ¢³É¹¦");
         }
 
         public static void UpdateConfig(bool fBroadcast = true) {
@@ -1061,7 +1084,10 @@ namespace QTTabBarLib {
             StaticReg.ExecutedPathsList.MaxCapacity = Config.Misc.FileHistoryCount;
             DropDownMenuBase.InitializeMenuRenderer();
             ContextMenuStripEx.InitializeMenuRenderer();
-            PluginManager.RefreshPlugins();
+            // Options run on their own STA thread. Reloading managed plugins here can
+            // dispose Explorer-owned objects while their UI thread is still using
+            // them. Persist the selection now and load it on the next Explorer start.
+            QTUtility2.flog("Plugin refresh deferred until Explorer restart");
             InstanceManager.LocalTabBroadcast(tabbar => tabbar.RefreshOptions());
             if(fBroadcast) {
                 // SyncTaskBarMenu(); todo
@@ -1151,11 +1177,16 @@ namespace QTTabBarLib {
                 Config.Misc.FileHistoryCount = QTUtility.ValidateMinMax(Config.Misc.FileHistoryCount, 1, 30);
                 Config.Misc.NetworkTimeout = QTUtility.ValidateMinMax(Config.Misc.NetworkTimeout, 0, 120);
                 Config.Skin.TabHeight = QTUtility.ValidateMinMax(Config.Skin.TabHeight, 10, 50);
-                // è°ƒæ•´æ ‡ç­¾æœ€å°å®½åº¦
-				Config.Skin.TabMinWidth = QTUtility.ValidateMinMax(Config.Skin.TabMinWidth, 10, 100);
+                // µ÷Õû±êÇ©×îĞ¡¿í¶È
+				Config.Skin.TabMinWidth = QTUtility.ValidateMinMax(Config.Skin.TabMinWidth, 10, 999);
                 Config.Skin.TabMaxWidth = QTUtility.ValidateMinMax(Config.Skin.TabMaxWidth, 50, 999);
                 Config.Skin.OverlapPixels = QTUtility.ValidateMinMax(Config.Skin.TabHeight, 0, 20);
                 Config.Skin.TabTextFont = Config.Skin.TabTextFont ?? Control.DefaultFont;
+                Config.Skin.FluentGlassAddressMode = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressMode, 0, 2);
+                Config.Skin.FluentGlassAddressExtraPixels = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressExtraPixels, 0, 400);
+                if(Config.Skin.FluentGlassInactiveColor == Color.Empty) {
+                    Config.Skin.FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
+                }
                 Func<Padding, Padding> validatePadding = p => {
                     p.Left   = QTUtility.ValidateMinMax(p.Left,   0, 99);
                     p.Top    = QTUtility.ValidateMinMax(p.Top,    0, 99);
@@ -1169,8 +1200,20 @@ namespace QTTabBarLib {
                 using(IDLWrapper wrapper = new IDLWrapper(Config.Skin.TabImageFile)) {
                     if(!wrapper.Available) Config.Skin.TabImageFile = "";
                 }
+                if(string.IsNullOrEmpty(Config.Skin.PlusButtonImageFile) || !File.Exists(Config.Skin.PlusButtonImageFile)) {
+                    Config.Skin.PlusButtonImageFile = "";
+                }
                 using(IDLWrapper wrapper = new IDLWrapper(Config.Skin.RebarImageFile)) {
                     if(!wrapper.Available) Config.Skin.RebarImageFile = "";
+                }
+                if(Config.BBar.ButtonIndexes == null) {
+                    Config.BBar.ButtonIndexes = new int[0];
+                }
+                if(Config.BBar.ActivePluginIDs == null) {
+                    Config.BBar.ActivePluginIDs = new string[0];
+                }
+                if(Config.BBar.ImageStripPath == null) {
+                    Config.BBar.ImageStripPath = "";
                 }
                 using(IDLWrapper wrapper = new IDLWrapper(Config.BBar.ImageStripPath)) {
                     // todo: check dimensions

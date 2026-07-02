@@ -21,7 +21,7 @@ using System.Diagnostics;
 namespace QTTabBarLib {
     internal partial class Options14_About : OptionsDialogTab {
         public Options14_About() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options14_about.xaml");
         }
 
         public override void InitializeConfig() {

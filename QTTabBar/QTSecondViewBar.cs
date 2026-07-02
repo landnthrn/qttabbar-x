@@ -34,7 +34,7 @@ using IShellFolder = QTTabBarLib.Interop.IShellFolder;
 
 namespace QTTabBarLib
 {
-    [ComVisible(true), Guid("d2bf470e-ed1c-487f-a888-2bd8835eb6ce")]
+    [ComVisible(true), Guid("d2bf470e-ed1c-487f-a88a-2bd8835eb6ce")]
     // public sealed class QTSecondViewBar : TabBarBase
     public sealed class QTSecondViewBar : TabBarBase
     {

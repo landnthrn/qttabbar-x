@@ -30,7 +30,7 @@ namespace QTTabBarLib {
     internal partial class Options06_Appearance : OptionsDialogTab {
 
         public Options06_Appearance() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options06_appearance.xaml");
 
             // Took me forever to figure out that this was necessary.  Why isn't this the default?!!
             // Bindings in context menus won't work without this.

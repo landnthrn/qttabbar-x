@@ -51,7 +51,7 @@
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
     <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -116,6 +116,7 @@
     <Compile Include="AutoLoader.cs" />
     <Compile Include="AutomationClasses.cs" />
     <Compile Include="BreadcrumbBar.cs" />
+    <Compile Include="TaskbarTabPreviewManager.cs" />
     <Compile Include="AbstractListView.cs" />
     <Compile Include="Common\Blob.cs" />
     <Compile Include="Common\CoreErrorHelper.cs" />
@@ -221,6 +222,7 @@
       <DependentUpon>FileRenameDialog.cs</DependentUpon>
     </Compile>
     <Compile Include="FreeBitmap.cs" />
+    <Compile Include="FluentGlassManager.cs" />
     <Compile Include="Graphic.cs" />
     <Compile Include="ICommandInvokerWindow.cs" />
     <Compile Include="Interop\CoreErrorHelper.cs" />
@@ -370,6 +372,7 @@
       <DependentUpon>OptionsDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="RebarController.cs" />
+    <Compile Include="WpfResourceLoader.cs" />
     <Compile Include="MiscClasses.cs" />
     <Compile Include="Config.cs" />
     <Compile Include="Spinner.xaml.cs">
@@ -514,9 +517,13 @@
     <Compile Include="QTButtonBar.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="QTCommandBarVertical.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="QTDesktopTool.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="QTTabBarClass.Focus.cs" />
     <Compile Include="QTTabBarClass.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -945,6 +952,9 @@
   <Target Name="AfterBuild">
   </Target>
   -->
+  <PropertyGroup>
+    <SolutionDir Condition="'$(SolutionDir)' == '' Or '$(SolutionDir)' == '*Undefined*'">..\</SolutionDir>
+  </PropertyGroup>
   <UsingTask TaskName="NotifyPropertyWeaverMsBuildTask.WeavingTask" AssemblyFile="$(SolutionDir)\Tools\NotifyPropertyWeaverMsBuildTask.dll" />
   <Target Name="AfterBuild">
     <NotifyPropertyWeaverMsBuildTask.WeavingTask TargetPath="$(TargetPath)" References="@(ReferencePath)" />

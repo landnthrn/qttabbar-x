@@ -166,7 +166,7 @@ namespace QTTabBarLib {
         }
 
         public FileFolderEntryBox() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "filefolderentrybox.xaml");
             ShowIcon = false;
             Update();
         }

@@ -35,7 +35,7 @@ namespace QTTabBarLib {
         private TextBox txtMargin;
         private MarginEntry[] entries;
         public MarginCombo() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "margincombo.xaml");
             ItemsSource = entries = new MarginEntry[] {
                 new MarginEntry(this, 0),
                 new MarginEntry(this, 1),

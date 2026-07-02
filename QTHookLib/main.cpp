@@ -51,63 +51,9 @@ const GUID CLSID_ExplorerFactoryServer = { 0x93A56381, 0xE0CD, 0x485A, {0xB6, 0x
 const GUID CLSID_ExplorerFactory = { 0x78428474, 0x473B, 0x4660, {0x90, 0x68, 0xF2, 0xAA, 0x7F, 0x6C, 0xB2, 0x27} };
 
 
-void Log(std::wstring log)
-{
-	OutputDebugStringW((L"\n[Debug]: " + log).c_str());
-}
-
 int round_int( double r ) {
-    return (r > 0.0) ? (r + 0.5) : (r - 0.5);
+    return static_cast<int>((r > 0.0) ? (r + 0.5) : (r - 0.5));
 }
-
-
-void Box(LPCWSTR lpText)
-{
-	// std::round_indeterminate
-	 // MessageBoxW(0, lpText, L"Box", MB_ICONERROR);
-}
-
-
-#define Box2(content) {                                                            \
-    MessageBoxW(0, content, L"Box2", MB_ICONERROR); \
-}
-
-void Box1(LPCWSTR lpText)
-{
-	MessageBoxW(0, lpText, L"Box1", MB_ICONERROR);
-}
-
-void Log1(std::wstring log)
-{
-	//CString strTempPath;
-    //::GetTempPath(MAX_PATH, strTempPath.GetBuffer(MAX_PATH));
-    LPCWSTR strLogFile = L"c:/Log.txt";
-    HANDLE hFile = INVALID_HANDLE_VALUE;
-    DWORD dwBytesWritten = 0;
-    BOOL bErrorFlag = FALSE;
-    OVERLAPPED strOverlapped = {};
-    strOverlapped.Offset = 0xFFFFFFFF;
-    strOverlapped.OffsetHigh= 0xFFFFFFFF;
-    hFile = CreateFile(strLogFile, GENERIC_READ| GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile== INVALID_HANDLE_VALUE)
-    {
-        return ;
-    }
-    char TimeMessage[MAX_PATH] = { 0 };
-    SYSTEMTIME st;
-    ::GetLocalTime(&st);
-    char szTime[26] = { 0 };
-    sprintf_s(szTime, "%04d-%02d-%02d %02d:%02d:%02d %d ", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
-    sprintf_s(TimeMessage, "%s: %s\n", szTime,log);
-    DWORD dwBytesToWrite = (DWORD)strlen(TimeMessage);
-    bErrorFlag = WriteFile(hFile, TimeMessage, dwBytesToWrite, NULL, &strOverlapped);
-    if (bErrorFlag==FALSE)
-    {
-        return ;
-    }
-    CloseHandle(hFile);
-}
-
 
 // Hook declaration macro
 #define DECLARE_HOOK(id, ret, name, params)                                         \
@@ -120,7 +66,6 @@ void Log1(std::wstring log)
 #define CREATE_HOOK(address, name) {                                                            \
     MH_STATUS ret = MH_CreateHook(address, &Detour##name, reinterpret_cast<void**>(&fp##name)); \
     if(ret == MH_OK) ret = MH_EnableHook(address);                                              \
-	if(ret != MH_OK) {  Box(L"MH_CreateHook fail"); }  \
     callbacks.fpHookResult(hook##name, ret);                                                    \
 }
 #define CREATE_COM_HOOK(punk, idx, name) \
@@ -307,6 +252,14 @@ struct Config
     std::vector<BitmapGDI*> imageList;  //背景图列表 background image list
 } m_config;                             //配置信息 config
 
+void ClearBackgroundImages()
+{
+    for (BitmapGDI* image : m_config.imageList) {
+        delete image;
+    }
+    m_config.imageList.clear();
+}
+
 #pragma endregion
 
 // 获取 DLL 文件的目录
@@ -336,19 +289,10 @@ bool FileIsExist(std::wstring FilePath)
 std::wstring GetIniString(std::wstring FilePath, std::wstring AppName, std::wstring KeyName)
 {
 	if (FileIsExist(FilePath)) {
-		HANDLE pFile = CreateFileW(FilePath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-		LARGE_INTEGER fileSize;
-		GetFileSizeEx(pFile, &fileSize);
-
-		wchar_t* data = new wchar_t[fileSize.QuadPart];
-		ZeroMemory(data, sizeof(wchar_t) * fileSize.QuadPart);
-		GetPrivateProfileStringW(AppName.c_str(), KeyName.c_str(), NULL, data, (DWORD)fileSize.QuadPart, FilePath.c_str());
-
-		std::wstring ret = data;
-		delete[] data;
-
-		CloseHandle(pFile);
-		return ret;
+		std::vector<wchar_t> data(32768, L'\0');
+		DWORD length = GetPrivateProfileStringW(AppName.c_str(), KeyName.c_str(), NULL,
+				data.data(), static_cast<DWORD>(data.size()), FilePath.c_str());
+		return std::wstring(data.data(), length);
 	}
 	return std::wstring();
 }
@@ -369,29 +313,18 @@ void EnumFiles(std::wstring path, std::wstring append, std::vector<std::wstring>
 	WIN32_FIND_DATA fileinfo2;
 	//文件句柄
 	HANDLE myHandle = INVALID_HANDLE_VALUE;
-	// if ((hFile = _findfirst(lp_text, &fileinfo)) != -1)
 	if ((myHandle = FindFirstFile(lp_text, &fileinfo2)) != INVALID_HANDLE_VALUE)
 	{
-		// Box1(L"FOUND");
 		do
 		{
-			// if (!(fileinfo.attrib ))
 			if (myHandle != INVALID_HANDLE_VALUE)
 			{
-				/*std::wstring path_ = path + L"\\";
-				path_ += fileinfo.name;
-				Box1( path_.c_str() );
-				fileList.push_back(path_);*/
-
 				std::wstring path_ = path + L"\\";
 				path_ += fileinfo2.cFileName;
-				// Box1( path_.c_str() );
 				fileList.push_back(path_);
 			}
-		// } while (_wfindnext(hFile, &fileinfo) == 0);
 		} while (FindNextFile(myHandle, &fileinfo2));
 		FindClose(myHandle);
-		// _findclose(hFile);
 	}
 }
 
@@ -399,11 +332,7 @@ void LoadSettings(bool loadimg)
 {
     //释放旧资源
     if (loadimg) {
-		/*for (auto image_list : m_config.imageList)
-		{
-			delete &image_list;
-		}*/
-        m_config.imageList.clear();
+        ClearBackgroundImages();
     }
 
     //加载配置 Load config
@@ -411,12 +340,13 @@ void LoadSettings(bool loadimg)
 
 	m_config.isRandom = false;
 
-	Box(cfgPath.c_str() );
+    std::wstring enabled = GetIniString(cfgPath, L"image", L"enabled");
+    if (enabled == L"false" || enabled == L"0") {
+        return;
+    }
 
     m_config.isRandom = GetIniString(cfgPath, L"image", L"random") == L"true" ? true : false;
 	// m_config.isRandom = false;
-
-    Box(L"Load random ");
 
     //图片定位方式
     /* 0 = Left top
@@ -451,18 +381,24 @@ void LoadSettings(bool loadimg)
         m_config.imgAlpha = (BYTE)alpha;
     }
 	// m_config.imgAlpha = 255;
-	Box(L"shit");
     //加载图像 Load Image
     if (loadimg) {
         std::wstring imgDir = GetCurDllDir() + L"\\Image";
         // std::wstring imgPath = L"C:\\ProgramData\\QTTabBar\\Image";
-
-        Box(imgDir.c_str());
-
 		// 图片列表
 		std::vector<std::wstring> fileList;
 
 		std::wstring imgPath = GetIniString(cfgPath, L"image", L"imgPath");
+        if (!imgPath.empty()) {
+            wchar_t expanded[MAX_PATH] = {};
+            DWORD expandedLength = ExpandEnvironmentStringsW(imgPath.c_str(), expanded, ARRAYSIZE(expanded));
+            if (expandedLength > 0 && expandedLength < ARRAYSIZE(expanded)) {
+                imgPath.assign(expanded);
+            }
+            if (PathIsRelativeW(imgPath.c_str())) {
+                imgPath = GetCurDllDir() + L"\\" + imgPath;
+            }
+        }
 		if (FileIsExist(imgPath)) { // 如果指定了文件存在 则加载指定的文件，关闭随机
 			fileList.push_back(imgPath);
 			// 自定义图片则关闭随机
@@ -487,8 +423,6 @@ void LoadSettings(bool loadimg)
 					imgDir.c_str(), 
 					MB_ICONERROR);*/
                 return;
-            } else {
-	            Box(L"enum files right");
 			}
 
 			/*BitmapGDI* bmp = new BitmapGDI(L"C:\\ProgramData\\QTTabBar\\Image\\bgImage.png");
@@ -514,8 +448,7 @@ void LoadSettings(bool loadimg)
 		{
 			for (size_t i = 0; i < fileList.size(); i++)
 	        {
-	            BitmapGDI* bmp = new BitmapGDI(fileList[i]);
-				Box(L"BitmapGDI new success ");
+			BitmapGDI* bmp = new BitmapGDI(fileList[i]);
 	            if (bmp->src)
 	                m_config.imageList.push_back(bmp);
 	            else
@@ -534,6 +467,7 @@ void LoadSettings(bool loadimg)
 
 // 图片构造函数
 BitmapGDI::BitmapGDI(std::wstring path)
+    : pMem(nullptr), pBmp(nullptr), Size{}, src(nullptr)
 {
 	//这样加载是为了防止文件被占用
 	FILE* file = nullptr;
@@ -559,7 +493,7 @@ BitmapGDI::BitmapGDI(std::wstring path)
 		if ( true )
 		{
 			// src = Gdiplus::Bitmap::FromStream(stream);
-			if (src) {
+			if (src && src->GetLastStatus() == Gdiplus::Ok) {
 				// Box1(L"src right");
 				pMem = CreateCompatibleDC(0);
 				// Size = new Size();
@@ -567,13 +501,17 @@ BitmapGDI::BitmapGDI(std::wstring path)
 				Size.cy = src->GetHeight();
 
 				// Size = { (LONG)src->GetWidth(), (LONG)src->GetHeight() };
-				src->GetHBITMAP(0, &pBmp);
-				SelectObject(pMem, pBmp);
+				if (src->GetHBITMAP(0, &pBmp) == Gdiplus::Ok && pMem && pBmp) {
+					SelectObject(pMem, pBmp);
+				}
 				stream->Release();
 				// Log(L"BitmapGDI load suc" );
 			}
-			else if (stream)
-				stream->Release();
+			else {
+                delete src;
+                src = nullptr;
+                if (stream) stream->Release();
+            }
 		}
 	}
 }
@@ -593,8 +531,10 @@ BitmapGDI::~BitmapGDI()
 
 
 extern "C" __declspec(dllexport) int Initialize(CallbackStruct* cb);
+extern "C" __declspec(dllexport) int InitializeBackground(CallbackStruct* cb);
 extern "C" __declspec(dllexport) int Dispose();
 extern "C" __declspec(dllexport) int InitShellBrowserHook(IShellBrowser* psb);
+extern "C" __declspec(dllexport) int RegisterBackgroundWindow(HWND hwnd);
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReserved) {
     switch (ul_reason_for_call) {
@@ -622,23 +562,6 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 
         // if (name == L"explorer.exe") InjectionEntryPoint();
     }
-    else if (ul_reason_for_call == DLL_PROCESS_DETACH)
-    {
-        /*for (auto& bmp : m_config.imageList)
-        {
-            delete bmp;
-        }*/
-
-
-		std::vector<BitmapGDI*>::iterator it;
-		for(it=m_config.imageList.begin();it!=m_config.imageList.end();it++)
-		{
-			delete &it;
-		}
-   
-        m_config.imageList.clear();
-        m_duiList.clear();
-    }
     return true;
 }
 
@@ -657,13 +580,20 @@ int Initialize(CallbackStruct* cb) {
     //设置随机数种子
     srand((int)time(0));
 	
-	Box(L"MH_Initialize");
     // Initialize MinHook.
     MH_STATUS ret = MH_Initialize();
     if(ret != MH_OK && ret != MH_ERROR_ALREADY_INITIALIZED) return ret;
 
     // Store the callback struct
     callbacks = *cb;
+
+    if (m_gdiplusToken == 0) {
+        Gdiplus::GdiplusStartupInput startupInput;
+        if (Gdiplus::GdiplusStartup(&m_gdiplusToken, &startupInput, nullptr) != Gdiplus::Ok) {
+            m_gdiplusToken = 0;
+            return ERROR_DLL_INIT_FAILED;
+        }
+    }
 
     // Register the messages.
     WM_REGISTERDRAGDROP = RegisterWindowMessageA("QTTabBar_RegisterDragDrop");
@@ -678,7 +608,6 @@ int Initialize(CallbackStruct* cb) {
     WM_SELECTFILE       = RegisterWindowMessageA("QTTabBar_SelectFile");
 
     // Create and enable the CoCreateInstance, RegisterDragDrop, and SHCreateShellFolderView hooks.
-	Box(L"CREATE_HOOK start");
     CREATE_HOOK(&CoCreateInstance, CoCreateInstance)
     CREATE_HOOK(&RegisterDragDrop, RegisterDragDrop)
 	// 创建默认 Shell 文件夹视图对象的新实例。
@@ -693,9 +622,7 @@ int Initialize(CallbackStruct* cb) {
     CREATE_HOOK(&BeginPaint, BeginPaint)
     CREATE_HOOK(&FillRect, FillRect)
     CREATE_HOOK(&CreateCompatibleDC, CreateCompatibleDC)
-	Box(L"CREATE_HOOK end");
 	LoadSettings(true);
-	Box(L"LoadSettings end");
 
 #if 0   
     // Create and enable the UiaReturnRawElementProvider hook (maybe)
@@ -742,6 +669,41 @@ int Initialize(CallbackStruct* cb) {
 }
 
 
+int InitializeBackground(CallbackStruct* cb) {
+    volatile static long initialized;
+    if (InterlockedIncrement(&initialized) != 1) {
+        initialized = 1;
+        return MH_OK;
+    }
+
+    if (!cb) return E_INVALIDARG;
+
+    srand((int)time(0));
+    MH_STATUS ret = MH_Initialize();
+    if (ret != MH_OK && ret != MH_ERROR_ALREADY_INITIALIZED) return ret;
+
+    callbacks = *cb;
+    if (m_gdiplusToken == 0) {
+        Gdiplus::GdiplusStartupInput startupInput;
+        if (Gdiplus::GdiplusStartup(&m_gdiplusToken, &startupInput, nullptr) != Gdiplus::Ok) {
+            m_gdiplusToken = 0;
+            return ERROR_DLL_INIT_FAILED;
+        }
+    }
+
+    // Background-only mode intentionally avoids the legacy Shell, window capture,
+    // navigation and drag/drop hooks. These four hooks are the complete drawing
+    // path used by a DirectUIHWND registered through RegisterBackgroundWindow.
+    CREATE_HOOK(&DestroyWindow, DestroyWindow)
+    CREATE_HOOK(&BeginPaint, BeginPaint)
+    CREATE_HOOK(&FillRect, FillRect)
+    CREATE_HOOK(&CreateCompatibleDC, CreateCompatibleDC)
+    LoadSettings(true);
+
+    return MH_OK;
+}
+
+
 int InitShellBrowserHook(IShellBrowser* psb) {
     volatile static long initialized;
     if(InterlockedIncrement(&initialized) != 1) {
@@ -777,6 +739,26 @@ int InitShellBrowserHook(IShellBrowser* psb) {
     return MH_OK;
 }
 
+int RegisterBackgroundWindow(HWND hwnd) {
+    if (!IsWindow(hwnd)) return E_INVALIDARG;
+
+    wchar_t className[64] = {};
+    GetClassNameW(hwnd, className, ARRAYSIZE(className));
+    if (wcscmp(className, L"DirectUIHWND") != 0) return E_INVALIDARG;
+
+    DWORD threadId = GetWindowThreadProcessId(hwnd, nullptr);
+    if (threadId == 0) return E_FAIL;
+
+    MyData data = {};
+    data.hWnd = hwnd;
+    if (m_config.isRandom && !m_config.imageList.empty()) {
+        data.ImgIndex = rand() % m_config.imageList.size();
+    }
+    m_duiList[threadId] = data;
+    InvalidateRect(hwnd, nullptr, TRUE);
+    return S_OK;
+}
+
 int Dispose() {
     // Uninitialize MinHook.
     MH_Uninitialize();
@@ -784,6 +766,14 @@ int Dispose() {
     // Free the Automation library
     if(hModAutomation != NULL) {
         FreeLibrary(hModAutomation);
+        hModAutomation = NULL;
+    }
+
+    ClearBackgroundImages();
+    m_duiList.clear();
+    if (m_gdiplusToken != 0) {
+        Gdiplus::GdiplusShutdown(m_gdiplusToken);
+        m_gdiplusToken = 0;
     }
 
     return S_OK;
@@ -840,8 +830,8 @@ HWND WINAPI DetourCreateWindowExW(
 
     if (hWnd)
     {
-        GetClassName(hWnd, cn_chars, sizeof(cn_chars));
-        GetClassName(hWndParent, pcn_chars, sizeof(pcn_chars));
+		GetClassName(hWnd, cn_chars, ARRAYSIZE(cn_chars));
+		GetClassName(hWndParent, pcn_chars, ARRAYSIZE(pcn_chars));
         // ClassName = GetWindowClassName(hWnd);
 		classname = std::wstring(cn_chars);
 	    parentClassName = std::wstring(pcn_chars);
@@ -855,13 +845,13 @@ HWND WINAPI DetourCreateWindowExW(
     {
         //继续查找父级 Continue to find parent
         HWND parent = GetParent(hWndParent);
-		GetClassName(parent, cn_chars, sizeof(classname));
+		GetClassName(parent, cn_chars, ARRAYSIZE(cn_chars));
         classname = std::wstring(cn_chars);
 
 		if (classname == L"ShellTabWindowClass")
         {
             //记录到列表中 Add to list
-            MyData data;
+            MyData data = {};
             data.hWnd = hWnd;
             auto imgSize = m_config.imageList.size();
             if (m_config.isRandom && imgSize)
@@ -928,12 +918,7 @@ int WINAPI DetourFillRect(HDC hDC, const RECT* lprc, HBRUSH hbr)
 
 
 	// Box1(L"DetourFillRect in ");
-    auto iter = m_duiList.find(GetCurrentThreadId());
-
-	if (iter->second.hDC == hDC )
-	{
-		// Box1(L" resolve hdc suc" );
-	}
+	auto iter = m_duiList.find(GetCurrentThreadId());
     if (iter != m_duiList.end()) {
         if (iter->second.hDC == hDC && m_config.imageList.size())
         {
@@ -953,11 +938,20 @@ int WINAPI DetourFillRect(HDC hDC, const RECT* lprc, HBRUSH hbr)
 			// Box1(L"InvalidateRect suc ");
 
             //裁剪矩形 Clip rect
-            SaveDC(hDC);
+            int savedDC = SaveDC(hDC);
+            if (savedDC == 0) return ret;
             IntersectClipRect(hDC, lprc->left, lprc->top, lprc->right, lprc->bottom);
 
 			// Box1(L"SaveDC IntersectClipRect suc ");
+            if (iter->second.ImgIndex < 0 ||
+                    static_cast<size_t>(iter->second.ImgIndex) >= m_config.imageList.size()) {
+                iter->second.ImgIndex = 0;
+            }
             BitmapGDI* pBgBmp = m_config.imageList[iter->second.ImgIndex];
+            if (!pBgBmp || !pBgBmp->pMem || pBgBmp->Size.cx <= 0 || pBgBmp->Size.cy <= 0) {
+                RestoreDC(hDC, savedDC);
+                return ret;
+            }
 
             //计算图片位置 Calculate picture position
             POINT pos;
@@ -1063,7 +1057,7 @@ int WINAPI DetourFillRect(HDC hDC, const RECT* lprc, HBRUSH hbr)
                 pBgBmp->Size.cy, 
 				bf);
 			// Box1(L"AlphaBlend suc");
-            RestoreDC(hDC, -1);
+            RestoreDC(hDC, savedDC);
 			// Box1(L"RestoreDC suc");
             iter->second.size = wndSize;
             // Log(L"DrawImage");
@@ -1398,7 +1392,7 @@ HRESULT WINAPI DetourUpdateWindowList(/* IShellBrowserService */ IUnknown* _this
                 CComPtr<IShellWindows> psw;
                 if(psw.Create(CLSID_ShellWindows, CLSCTX_ALL)) {
                     long cookie;
-                    if(SUCCEEDED(psw->Register(pdisp, (long)hwnd, SWC_EXPLORER, &cookie))) {
+                    if(SUCCEEDED(psw->Register(pdisp, HandleToLong(hwnd), SWC_EXPLORER, &cookie))) {
                         psw->Revoke(cookie);
                     }
                 }

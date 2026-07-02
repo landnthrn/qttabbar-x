@@ -463,8 +463,13 @@ namespace BandObjectLib {
                     OnExplorerAttached();
                     Util2.bandLog("OnExplorerAttached");
                 }
-                catch  (COMException exception) { // exception
+                catch(COMException exception) {
                     Util2.MakeErrorLog(exception, "QueryService CreateWrapperOfType");
+                }
+                catch(Exception exception) {
+                    // IObjectWithSite is a COM callback boundary.  Never let a
+                    // managed setup failure terminate Explorer.
+                    Util2.MakeErrorLog(exception, "BandObject SetSite attach");
                 }
             }
             try {

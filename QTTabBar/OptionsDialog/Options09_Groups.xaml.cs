@@ -33,7 +33,7 @@ namespace QTTabBarLib {
         public event NewHotkeyRequestedHandler NewHotkeyRequested;
 
         public Options09_Groups() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options09_groups.xaml");
         }
 
         public override void InitializeConfig() {

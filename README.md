@@ -1,75 +1,98 @@
-# QTTabBar
+# QTTabBar Native Enhanced
 
-[![GitHub all releases](https://img.shields.io/github/downloads/niklas2233/qttabbar/total)](https://github.com/niklas2233/qttabbar/releases)
-[![Github Stars](https://img.shields.io/github/stars/niklas2233/qttabbar?logo=github)](https://github.com/niklas2233/qttabbar)
-[![.NET Framework 4.8](https://img.shields.io/badge/.NET-4.8-blue.svg)](https://dotnet.microsoft.com/download/dotnet-framework/net48)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.txt)
+[![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet-framework/net48)
+[![Release](https://img.shields.io/github/v/release/akaydev-coder/qttabbar_native_enhanced)](https://github.com/akaydev-coder/qttabbar_native_enhanced/releases/latest)
 
-QTTabBar adds tabbed browsing and other enhancements to Windows Explorer. This is a fork of [indiff/qttabbar](https://github.com/indiff/qttabbar), updated for .NET 4.8 and modern Windows.
+An enhanced native/managed QTTabBar fork for the classic Windows Explorer interface. This project consolidates work from several QTTabBar code lines and adds a stability-focused native integration for Windows 10.
 
-![qttabbar2](https://user-images.githubusercontent.com/501276/131287626-fe8f1fdd-a894-43f8-9620-b7145d70936d.gif)
+## Stable release
 
-## Changes
+Current version: **1.5.62.0 Stable**
 
-- [1.5.6.2 (2026)](https://github.com/niklas2233/qttabbar/releases/tag/v1.5.6.2) Upgrade to .NET 4.8; fix options dialog crash and empty window; bars disabled by default; installer restarts Explorer correctly
-- [1.5.6.1-beta (2024)](https://github.com/indiff/qttabbar/releases/tag/v1.5.6.-beta.1) Fix auto select
-- [1.5.5.9-beta (2023)](https://github.com/indiff/qttabbar/releases/tag/v1.5.5-beta.9) Capture to select, fix preview text encoding
-- [1.5.5.8-beta (2022)](https://github.com/indiff/qttabbar/releases/tag/v1.5.5-beta.8) No Plugins Mini Version
-- [1.5.5.7-beta (2022)](https://github.com/indiff/qttabbar/releases/tag/v1.5.5-beta.7) Dark mode support, background image support
-- [1.5.5.6-beta (2022)](https://github.com/indiff/qttabbar/releases/tag/v1.5.5-beta.6) Added Brazilian, Spanish, French, Turkish languages
-- [1.5.5.5-beta (2022)](https://github.com/indiff/qttabbar/releases/tag/v1.5.5.5-beta) Debug log, DPI adjustment
-- [1.5.5.4-beta (2022)](https://github.com/indiff/qttabbar/releases/tag/1.5.5.4-beta) Ignore control panel capture
-- [1.5.5.3-beta (2021)](https://github.com/indiff/qttabbar/releases/tag/v1.5.5.3) SetHome tool, Portuguese (Brazil)
-- [1.5.5.2-beta (2021)](https://github.com/indiff/qttabbar/releases/tag/1.5.5.2-beta) Built-in German, fix version number
-- [1.5.5 (2021)](https://github.com/indiff/qttabbar/releases/tag/1.5.5.1-beta) Fix Explorer crash on options open, mouse hover activation plugin
-- [1.5.4 (2021)](https://github.com/indiff/qttabbar/releases/tag/1.5.4-beta) All plugins built-in, fix lock function bug
-- [1.5.3 (2020)](https://github.com/indiff/qttabbar/releases/tag/1.5.3-beta) Custom button images, clipboard path in new tab, video preview
-- [1.5.2 (2020)](https://github.com/indiff/qttabbar/releases/tag/1.5.2) Fix command prompt exception, exception log improvements
-- [1.4 (2020)](https://github.com/indiff/qttabbar/releases/tag/1.4) Fix hotkey conflicts, create empty file
-- [1.3](https://github.com/indiff/qttabbar/releases/tag/1.3) Plugin deduplication and sorting
-- [1.2](https://github.com/indiff/qttabbar/releases/tag/1.2) Windows 10 support, fix link failures
-- [1.1](https://github.com/indiff/qttabbar/releases/tag/1.1) Localized installer UI
-- [1.0](https://github.com/indiff/qttabbar/releases/tag/1.0) Built-in Chinese language
+Download the installer from [GitHub Releases](https://github.com/akaydev-coder/qttabbar_native_enhanced/releases/latest).
 
-## Download
+## Highlights
 
-* [Latest release](https://github.com/niklas2233/qttabbar/releases)
+- Native/managed hybrid Explorer integration on .NET Framework 4.8
+- Fluent Glass rendering for the tab bar and vertical command bar
+- Custom tab skin and custom new-tab button images
+- Restored and stabilized **QT Command Bar (vertical)** / Versatile Bar
+- Fixed-width vertical bar with application shortcuts and separators
+- Per-tab taskbar thumbnails and full-size DWM live previews
+- Taskbar thumbnail activation and close-button support
+- Explorer background images configured through `C:\ProgramData\QTTabBar\config.ini`
+- Isolated background renderer that leaves legacy Shell hooks disabled by default
+- Stable options dialog lifecycle and runtime settings refresh
+- Explorer registration, toolbar persistence, focus and Win+E capture fixes
+
+## Supported environment
+
+- Windows 10 x64 with the classic Explorer command-bar interface
+- .NET Framework 4.8
+
+Windows 11 may require a classic Explorer restoration solution. Test changes in a VM before installing them on a primary workstation.
 
 ## Installation
 
-1. Run `QTTabBar Setup.exe` — it will install .NET Framework 4.8 automatically if not present
-2. After installation, open a File Explorer window
-3. Enable the toolbars: **View → Options** (Windows 10/11) or right-click the toolbar area and check **QTTabBar** and **QT ButtonBar**
+1. Download `QTTabBar Setup - 1.5.62.0 Stable.exe` from the latest release.
+2. Run the installer as an administrator.
+3. Restart Windows when requested.
+4. In Explorer, enable **QTTabBar** under **View > Toolbars**.
+5. Optionally enable **QT Command Bar (vertical)** under **View > Explorer Bar**.
 
 Error logs are written to `%APPDATA%\QTTabBar\QTTabBarException.log`.
 
-## Build
+## Explorer background
 
-**Requirements:**
-- Visual Studio 2022
-- [WiX Toolset v3.14](https://github.com/wixtoolset/wix3/releases) (command-line tools)
-- [NotifyPropertyWeaver](https://github.com/SimonCropp/NotifyPropertyWeaver) (included in `Tools\`)
+The installer creates `C:\ProgramData\QTTabBar\config.ini` and a default `libai.png` image. The background renderer is independent from the disabled legacy Shell hooks.
 
-**Steps:**
+```ini
+[hook]
+enabled=false
 
-```powershell
-# Build the main DLL
-msbuild QTTabBar\QTTabBar.csproj /p:Configuration=Release /p:SolutionDir="$pwd\\"
-
-# Build the MSI (run from the Installer\ directory)
-cd Installer
-$wix = "C:\Program Files (x86)\WiX Toolset v3.14\bin"
-& "$wix\candle.exe" -ext "$wix\WixNetFxExtension.dll" -ext "$wix\WixUIExtension.dll" -ext "$wix\WixUtilExtension.dll" -out obj\Release\ Installer.wxs CustomWelcomeEulaDlg.wxs CustomWixUI_Minimal.wxs
-& "$wix\light.exe"  -ext "$wix\WixNetFxExtension.dll" -ext "$wix\WixUIExtension.dll" -ext "$wix\WixUtilExtension.dll" -cultures:en-US -loc lang.wxl -sice:ICE80 -sice:ICE61 -out "bin\Release\en-US\QTTabBar Setup.msi" obj\Release\Installer.wixobj obj\Release\CustomWelcomeEulaDlg.wixobj obj\Release\CustomWixUI_Minimal.wixobj
-
-# Build the bootstrapper EXE
-& "$wix\candle.exe" -ext "$wix\WixBalExtension.dll" -ext "$wix\WixNetFxExtension.dll" -out obj\Release\Bundle\Bundle.wixobj Bundle.wxs
-& "$wix\light.exe"  -ext "$wix\WixBalExtension.dll" -ext "$wix\WixNetFxExtension.dll" -out "bin\Release\QTTabBar Setup.exe" obj\Release\Bundle\Bundle.wixobj
+[image]
+enabled=true
+random=false
+posType=3
+imgAlpha=255
+imgPath=%ProgramData%\QTTabBar\libai.png
 ```
 
-Output: `Installer\bin\Release\QTTabBar Setup.exe` (bootstrapper with embedded MSI)
+`posType` values: `0` top-left, `1` top-right, `2` bottom-left, `3` bottom-right, `4` centered, `5` stretch, `6` zoom-fill.
 
-## Thanks
+## Building
 
-* [Original author Quizo](https://twitter.com/QTTabBar)
-* [indiff](https://github.com/indiff/qttabbar) — upstream fork maintainer
-* [SF Version Author](https://sourceforge.net/u/masamunexgp/profile)
+Requirements:
+
+- Visual Studio 2022 Build Tools
+- MSVC/ATL and a Windows SDK
+- .NET Framework 4.8 SDK and targeting pack
+- WiX Toolset 3.14
+
+The repository includes `build_with_clean_env.ps1`, which initializes the requested Visual Studio environment before invoking MSBuild.
+
+```powershell
+# Background hook libraries
+.\build_with_clean_env.ps1 -Project 'QTHookLib\QTHookLib.vcxproj' -Configuration Release -Platform Win32 -Arch x86
+.\build_with_clean_env.ps1 -Project 'QTHookLib\QTHookLib.vcxproj' -Configuration Release -Platform x64 -Arch x64
+
+# Native bridge and managed shell extension
+.\build_with_clean_env.ps1 -Project 'native\QTTabBarNative\QTTabBarNative.vcxproj' -Configuration Release -Platform x64 -Arch x64 -ExtraMSBuildArgs @('/p:SolutionDir=' + $PWD + '\')
+.\build_with_clean_env.ps1 -Project 'QTTabBar\QTTabBar.csproj' -Configuration Release -Platform AnyCPU -Arch x86
+
+# MSI and bootstrapper
+.\build_with_clean_env.ps1 -Project 'Installer\Installer.wixproj' -Configuration Release -Platform x86 -Arch x86 -ExtraMSBuildArgs @('/p:SuppressValidation=True')
+.\build_with_clean_env.ps1 -Project 'Installer\Bundle.wixproj' -Configuration Release -Platform x86 -Arch x86
+```
+
+## Project lineage and credits
+
+QTTabBar Native Enhanced exists because of the work of QTTabBar's original creator and later open-source maintainers. See [CREDITS.md](CREDITS.md) for the current attribution list and upstream links.
+
+Major integration, debugging and implementation assistance for this enhanced edition was provided by **OpenAI Codex**, directed and extensively tested by **Akay Devel Coder**.
+
+## License
+
+This project is distributed under the [GNU General Public License v3.0](LICENSE.txt). Existing copyright and attribution notices in inherited source files remain in effect.
+

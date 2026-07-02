@@ -256,4 +256,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
   <data name="Version_LangFile" xml:space="preserve">
     <value>1.0</value>
   </data>
+  <data name="Options_PlusButton" xml:space="preserve">
+    <value>Botón de nueva pestaña;Usar imagen personalizada:</value>
+  </data>
 </root>

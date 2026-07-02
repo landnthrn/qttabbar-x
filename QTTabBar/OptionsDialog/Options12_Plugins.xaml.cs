@@ -33,7 +33,7 @@ namespace QTTabBarLib {
         private ObservableCollection<PluginEntry> CurrentPlugins;
 
         public Options12_Plugins() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options12_plugins.xaml");
         }
 
         public override void InitializeConfig() {
@@ -92,6 +92,7 @@ namespace QTTabBarLib {
                     if(entry.Enabled) enabled.Add(entry.PluginID);
                 }
                 WorkingConfig.plugin.Enabled = enabled.ToArray();
+                PluginManager.ApplyNativeEnablement(WorkingConfig.plugin.Enabled);
                 foreach(PluginAssembly asm in toDispose) {
                     asm.Dispose();
                 }

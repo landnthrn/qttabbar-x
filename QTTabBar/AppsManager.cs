@@ -64,17 +64,24 @@ namespace QTTabBarLib {
 
         private static List<UserApp> appList;
 
+        internal static event EventHandler UserAppsChanged;
+
         public static IEnumerable<UserApp> UserApps {
-            get { return appList; }
+            get { return appList ?? Enumerable.Empty<UserApp>(); }
             set {
-                appList = value.ToList();
+                appList = value == null ? new List<UserApp>() : value.ToList();
                 SaveApps();
+                EventHandler handler = UserAppsChanged;
+                if(handler != null) handler(null, EventArgs.Empty);
             }
         }
 
         // These functions convert the app list between a sequential list (convenient for storage and iteration) 
         // and a nested structure (required for interface).
         public static IEnumerable<T> BuildNestedStructure<T>(Converter<UserApp, T> makeAppNode, Func<string, T[], T> makeFolderNode) where T : class {
+            if(appList == null) {
+                appList = new List<UserApp>();
+            }
             return BuildNestedStructure(new RefInt(), int.MaxValue, makeAppNode, makeFolderNode);
         }
         
@@ -102,7 +109,9 @@ namespace QTTabBarLib {
         public static void SetUserAppsFromNestedStructure<T>(IEnumerable<T> root, Converter<T, UserApp> appConvert, Converter<T, IEnumerable<T>> getChildren) {
             int dummy;
             List<UserApp> apps = new List<UserApp>();
-            ListFromNestedStructure(apps, out dummy, root, appConvert, getChildren);
+            if(root != null) {
+                ListFromNestedStructure(apps, out dummy, root, appConvert, getChildren);
+            }
             UserApps = apps;
         }
 
@@ -150,8 +159,11 @@ namespace QTTabBarLib {
         }
 
         public static void SaveApps() {
-            Registry.CurrentUser.DeleteSubKeyTree(RegConst.Root + RegConst.Apps);
+            Registry.CurrentUser.DeleteSubKeyTree(RegConst.Root + RegConst.Apps, false);
             using(RegistryKey key = Registry.CurrentUser.CreateSubKey(RegConst.Root + RegConst.Apps)) {
+                if(appList == null) {
+                    appList = new List<UserApp>();
+                }
                 for(int i = 0; i < appList.Count; i++) {
                     UserApp a = appList[i];
                     using(RegistryKey akey = key.CreateSubKey("" + i)) {

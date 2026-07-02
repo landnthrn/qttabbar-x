@@ -128,6 +128,27 @@
                 />
         </Grid>
         <Label
+            Content="{qt:Resx Key=Options_PlusButton, Index=0}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <Grid Margin="13,1,0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <CheckBox x:Name="chkUsePlusButtonImage"
+                Content="{qt:Resx Key=Options_PlusButton, Index=1}"
+                IsChecked="{Binding Path=UsePlusButtonImage}"
+                Margin="0,0,15,0"
+                VerticalAlignment="Center"/>
+            <qt:FileFolderEntryBox
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.png;*.bmp;*.gif;*.jpg"
+                Grid.Column="1"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUsePlusButtonImage}"
+                Margin="0,2"
+                SelectedPath="{Binding Path=PlusButtonImageFile}"/>
+        </Grid>
+        <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=7}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <Grid
@@ -161,7 +182,7 @@
                     Padding="0"/>
                 <qt:Spinner 
                     Min="10"
-                    Max="100"
+                    Max="999"
                     Value="{Binding Path=TabMinWidth}"/>
                 <Label
                     Content="{qt:Resx Key=Options_Page06_Appearance, Index=10}"

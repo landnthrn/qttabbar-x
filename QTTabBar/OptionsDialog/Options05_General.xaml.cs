@@ -26,7 +26,7 @@ using SaveFileDialog = System.Windows.Forms.SaveFileDialog;
 namespace QTTabBarLib {
     internal partial class Options05_General : OptionsDialogTab {
         public Options05_General() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options05_general.xaml");
         }
 
         public override void InitializeConfig() {

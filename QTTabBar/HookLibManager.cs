@@ -20,37 +20,67 @@ using System.IO;
 using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Forms;
 using QTTabBarLib.Interop;
 
 namespace QTTabBarLib {
     public static class HookLibManager {
         private static bool fShellBrowserIsHooked;
-        private static IntPtr hHookLib;
+        private static bool fHookLibraryLoaded;
         private static int[] hookStatus = Enumerable.Repeat(-1, Enum.GetNames(typeof(Hooks)).Length).ToArray();
-        
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate void HookLibCallback(int hookId, int retcode);
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate bool NewWindowCallback(IntPtr pIDL);
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate void HookLibCallback(int hookId, int retcode, IntPtr context);
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)]
+        private delegate bool NewWindowCallback(IntPtr pIDL, IntPtr context);
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct CallbackStruct {
-            public HookLibCallback cbHookResult;
-            public NewWindowCallback cbNewWindow;
-            // todo: NewTreeView should probably also go here.
-            // Using PostThreadMessage has a small chance of causing a memory leak.
+        private struct HookCallbacks
+        {
+            public HookLibCallback HookResult;
+            public NewWindowCallback NewWindow;
+            public IntPtr Context;
         }
 
-        private static readonly CallbackStruct callbackStruct = new CallbackStruct() {
-            cbHookResult = HookResult,
-            cbNewWindow = NewWindow
-        };
+        private static HookCallbacks nativeCallbacks = new HookCallbacks();
+        private static HookLibCallback hookResultDelegate = HookResult;
+        private static NewWindowCallback newWindowDelegate = NewWindow;
 
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int InitShellBrowserHookDelegate(IntPtr shellBrowser);
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-        private delegate int InitHookLibDelegate(CallbackStruct fpHookResult);
+        [DllImport("QTTabBarNative.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Unicode)]
+        private static extern int QTTabBarNative_InitializeHookLibrary(ref HookCallbacks callbacks, string libraryPath);
+
+        [DllImport("QTTabBarNative.dll", CallingConvention = CallingConvention.StdCall, CharSet = CharSet.Unicode)]
+        private static extern int QTTabBarNative_InitializeBackgroundLibrary(ref HookCallbacks callbacks, string libraryPath);
+
+        [DllImport("QTTabBarNative.dll", CallingConvention = CallingConvention.StdCall)]
+        private static extern void QTTabBarNative_ShutdownHookLibrary();
+
+        [DllImport("QTTabBarNative.dll", CallingConvention = CallingConvention.StdCall)]
+        private static extern int QTTabBarNative_InitShellBrowserHook(IntPtr shellBrowser);
+
+        [DllImport("QTTabBarNative.dll", CallingConvention = CallingConvention.StdCall)]
+        private static extern int QTTabBarNative_RegisterBackgroundWindow(IntPtr window);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        private static extern uint GetPrivateProfileString(string section, string key,
+                string defaultValue, StringBuilder value, uint size, string filePath);
+
+        private static void EnsureCallbacks()
+        {
+            if(nativeCallbacks.HookResult == null)
+            {
+                nativeCallbacks.HookResult = hookResultDelegate;
+            }
+
+            if(nativeCallbacks.NewWindow == null)
+            {
+                nativeCallbacks.NewWindow = newWindowDelegate;
+            }
+
+            nativeCallbacks.Context = IntPtr.Zero;
+        }
 
         public enum HookCheckPoint{
             Initial,
@@ -89,42 +119,36 @@ namespace QTTabBarLib {
 
         public static void Initialize_bgtool()
         {
-            if (hHookLib != IntPtr.Zero) return;
+            if (fHookLibraryLoaded) return;
+
             string installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "QTTabBar");
-            // string filename = IntPtr.Size == 8 ? "QTHookLib64.dll" : "QTHookLib32.dll";
-            string filename =  "ExplorerBgTool.dll";
-            hHookLib = PInvoke.LoadLibrary(Path.Combine(installPath, filename));
-            int retcode = -1;
-            if (hHookLib == IntPtr.Zero)
-            {
-                int error = Marshal.GetLastWin32Error();
-                QTUtility2.MakeErrorLog(null, "LoadLibrary error: " + error);
-            }
-            else
-            {
-                IntPtr pFunc = PInvoke.GetProcAddress(hHookLib, "OnWindowLoad");
-                if (pFunc != IntPtr.Zero)
-                {
-                    InitHookLibDelegate initialize = (InitHookLibDelegate)
-                        Marshal.GetDelegateForFunctionPointer(pFunc, typeof(InitHookLibDelegate));
-                    try
-                    {
-                        retcode = initialize(callbackStruct);
-                    }
-                    catch (Exception e)
-                    {
-                        QTUtility2.MakeErrorLog(e, "");
-                    }
+            string filename = "ExplorerBgTool.dll";
+            string fullPath = Path.Combine(installPath, filename);
 
-                }
+            EnsureCallbacks();
+
+            int hr = -1;
+            try
+            {
+                hr = QTTabBarNative_InitializeHookLibrary(ref nativeCallbacks, fullPath);
+            }
+            catch (DllNotFoundException ex)
+            {
+                QTUtility2.MakeErrorLog(ex, "QTTabBarNative.dll missing for Explorer background tool.");
+            }
+            catch (EntryPointNotFoundException ex)
+            {
+                QTUtility2.MakeErrorLog(ex, "Explorer background tool hook exports missing.");
             }
 
-            if (retcode == 0)
+            if (hr == 0)
             {
+                fHookLibraryLoaded = true;
                 QTUtility2.log("HookLib Initialize success");
                 return;
             }
-            QTUtility2.MakeErrorLog(null, "HookLib Initialize failed: " + retcode);
+
+            QTUtility2.MakeErrorLog(null, "HookLib Initialize failed: 0x" + hr.ToString("X8"));
 
             MessageForm.Show(IntPtr.Zero,
                 String.Format(
@@ -143,6 +167,25 @@ namespace QTTabBarLib {
 
         public static void Initialize()
         {
+            string installPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "QTTabBar");
+            bool legacyHookEnabled = IsLegacyHookExplicitlyEnabled(installPath);
+            bool backgroundEnabled = IsExplorerBackgroundEnabled(installPath);
+            bool backgroundOnly = backgroundEnabled && !legacyHookEnabled;
+            if(!legacyHookEnabled && !backgroundEnabled)
+            {
+                if(fHookLibraryLoaded)
+                {
+                    QTTabBarNative_ShutdownHookLibrary();
+                }
+                fHookLibraryLoaded = false;
+                LoadedHook = false;
+                QTUtility2.flog("Legacy QTHookLib disabled by safe mode; Explorer background is not enabled");
+                return;
+            }
+
+            bool shouldLoadHookLibrary = Config.Window.AutoHookWindow || backgroundEnabled;
             try
             {
                 if (LoadedHook)
@@ -150,12 +193,19 @@ namespace QTTabBarLib {
                     return;
                 }
                 
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem");
+                if(backgroundOnly) {
+                    QTUtility2.flog("Loading isolated Explorer background renderer; legacy Shell hooks remain disabled");
+                }
+                ManagementObjectSearcher searcher = backgroundOnly
+                        ? null
+                        : new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem");
                 string sCPUSerialNumber = "";
-                foreach (ManagementObject mo in searcher.Get())
+                if(searcher != null) foreach (ManagementObject mo in searcher.Get())
                 {
-
-                    sCPUSerialNumber = mo["Name"].ToString().ToLower().Trim();//操作系统名字
+                    object osName = mo["Name"];
+                    if(osName != null) {
+                        sCPUSerialNumber = osName.ToString().ToLower().Trim();//操作系统名字
+                    }
                     //sCPUSerialNumber = mo["BootDevice"].ToString().Trim();//系统启动分区
                     //sCPUSerialNumber = mo["NumberOfProcesses"].ToString().Trim();//当前运行的进程数
                     //sCPUSerialNumber = mo["SerialNumber"].ToString().Trim();//操作系统序列号
@@ -180,19 +230,19 @@ namespace QTTabBarLib {
                 return;
             }
 
-            string installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "QTTabBar");
             string filename = IntPtr.Size == 8 ? "QTHookLib64.dll" : "QTHookLib32.dll";
-            if (hHookLib != IntPtr.Zero)
+            if (fHookLibraryLoaded)
             {
-                   if (!Config.Window.AutoHookWindow)
-                   {
-                        PInvoke.FreeLibrary(hHookLib);
-                        hHookLib = IntPtr.Zero;
-                   }
+                if (!shouldLoadHookLibrary)
+                {
+                    QTTabBarNative_ShutdownHookLibrary();
+                    fHookLibraryLoaded = false;
+                    LoadedHook = false;
+                }
                 return;
             }
 
-            if (!Config.Window.AutoHookWindow)
+            if (!shouldLoadHookLibrary)
             {
                 LoadedHook = false;
                 return;
@@ -206,82 +256,174 @@ namespace QTTabBarLib {
                 return;
             }
             QTUtility2.flog("load library " + Path.Combine(installPath, filename) );
-            hHookLib = PInvoke.LoadLibrary(Path.Combine(installPath, filename));
-            QTUtility2.flog("load library hHookLib " + hHookLib);
-            int retcode = -1;
-            if(hHookLib == IntPtr.Zero) {
-                int error = Marshal.GetLastWin32Error();
-                QTUtility2.MakeErrorLog(null, "LoadLibrary error: " + error);
+            string bridgePath = Path.Combine(installPath, "QTTabBarNative.dll");
+            try
+            {
+                string bridgeVersion = System.Diagnostics.FileVersionInfo.GetVersionInfo(bridgePath).FileVersion;
+                QTUtility2.flog("hook bridge " + bridgePath + " version " + bridgeVersion);
             }
-            else {
-                IntPtr pFunc = PInvoke.GetProcAddress(hHookLib, "Initialize");
-                if(pFunc != IntPtr.Zero) {
-                    InitHookLibDelegate initialize = (InitHookLibDelegate) 
-                        Marshal.GetDelegateForFunctionPointer(pFunc, typeof(InitHookLibDelegate));
-                    try {
-                        retcode = initialize(callbackStruct);
-                    }
-                    catch(Exception e) {
-                        QTUtility2.MakeErrorLog(e, "");
-                        LoadedHook = false;
-                    }
-                }
+            catch (Exception ex)
+            {
+                QTUtility2.MakeErrorLog(ex, "Could not read the native hook bridge version.");
+            }
+            if(!FluentGlassManager.EnsureNativeModuleLoaded()) {
+                QTUtility2.log("Hook library skipped: QTTabBarNative.dll could not be loaded from ProgramData.");
+                fHookLibraryLoaded = false;
+                LoadedHook = false;
+                return;
+            }
+            EnsureCallbacks();
+            int hr = -1;
+            try
+            {
+                hr = backgroundOnly
+                        ? QTTabBarNative_InitializeBackgroundLibrary(ref nativeCallbacks, Path.Combine(installPath, filename))
+                        : QTTabBarNative_InitializeHookLibrary(ref nativeCallbacks, Path.Combine(installPath, filename));
+            }
+            catch (DllNotFoundException ex)
+            {
+                QTUtility2.MakeErrorLog(ex, "QTTabBarNative.dll missing for hook initialization.");
+                fHookLibraryLoaded = false;
+                LoadedHook = false;
+                return;
+            }
+            catch (EntryPointNotFoundException ex)
+            {
+                QTUtility2.MakeErrorLog(ex, "Hook exports missing in QTTabBarNative.dll.");
+                fHookLibraryLoaded = false;
+                LoadedHook = false;
+                return;
+            }
+            catch (Exception ex)
+            {
+                QTUtility2.MakeErrorLog(ex, "Hook initialization failed safely.");
+                fHookLibraryLoaded = false;
+                LoadedHook = false;
+                return;
             }
 
-            if (retcode == 0)
+            if (hr == 0)
             {
+                fHookLibraryLoaded = true;
                 LoadedHook = true;
-                QTUtility2.log("HookLib Initialize success");
+                QTUtility2.log(backgroundOnly
+                        ? "Explorer background renderer initialize success"
+                        : "HookLib Initialize success");
                 // MessageBox.Show("HookLib Initialize success");
                 return;
             }
-            QTUtility2.MakeErrorLog(null, "HookLib Initialize failed: " + retcode);
+            QTUtility2.MakeErrorLog(null, "HookLib Initialize failed: 0x" + hr.ToString("X8"));
             LoadedHook = false;
-            MessageForm.Show(IntPtr.Zero,
-                String.Format(
-                    "{0}: {1} {2}",
-                    QTUtility.TextResourcesDic["ErrorDialogs"][4],
-                    QTUtility.TextResourcesDic["ErrorDialogs"][5],
-                    QTUtility.TextResourcesDic["ErrorDialogs"][7]
-                ),
-                QTUtility.TextResourcesDic["ErrorDialogs"][1],
-                MessageBoxIcon.Hand, 
-                30000, false, true
-            );
+            fHookLibraryLoaded = false;
+        }
+
+        private static bool IsLegacyHookExplicitlyEnabled(string installPath)
+        {
+            string configPath = Path.Combine(installPath, "config.ini");
+            if(!File.Exists(configPath)) return false;
+
+            StringBuilder value = new StringBuilder(32);
+            GetPrivateProfileString("hook", "enabled", "false", value,
+                    (uint)value.Capacity, configPath);
+            string enabled = value.ToString().Trim();
+            return enabled.Equals("true", StringComparison.OrdinalIgnoreCase) || enabled == "1";
+        }
+
+        private static bool IsExplorerBackgroundEnabled(string installPath)
+        {
+            string configPath = Path.Combine(installPath, "config.ini");
+            if(!File.Exists(configPath)) return false;
+
+            StringBuilder value = new StringBuilder(1024);
+            GetPrivateProfileString("image", "enabled", "true", value,
+                    (uint)value.Capacity, configPath);
+            string enabled = value.ToString().Trim();
+            if(enabled.Equals("false", StringComparison.OrdinalIgnoreCase) || enabled == "0") {
+                return false;
+            }
+
+            value.Clear();
+            GetPrivateProfileString("image", "imgPath", string.Empty, value,
+                    (uint)value.Capacity, configPath);
+            string imagePath = Environment.ExpandEnvironmentVariables(value.ToString().Trim().Trim('"'));
+            if(!string.IsNullOrEmpty(imagePath)) {
+                if(!Path.IsPathRooted(imagePath)) imagePath = Path.Combine(installPath, imagePath);
+                if(File.Exists(imagePath)) return true;
+            }
+
+            string imageDirectory = Path.Combine(installPath, "Image");
+            if(!Directory.Exists(imageDirectory)) return false;
+            return Directory.EnumerateFiles(imageDirectory).Any(path =>
+                    path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                    path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                    path.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase));
+        }
+
+        internal static void RegisterBackgroundWindow(IntPtr window)
+        {
+            if(!fHookLibraryLoaded || window == IntPtr.Zero) return;
+            try {
+                int result = QTTabBarNative_RegisterBackgroundWindow(window);
+                if(result != 0) {
+                    QTUtility2.log("RegisterBackgroundWindow failed: 0x" + result.ToString("X8"));
+                }
+                else {
+                    QTUtility2.flog("RegisterBackgroundWindow success hwnd=0x" + window.ToInt64().ToString("X"));
+                }
+            }
+            catch(Exception ex) {
+                QTUtility2.MakeErrorLog(ex, "RegisterBackgroundWindow");
+            }
         }
 
 
-        private static void HookResult(int hookId, int retcode) {
-            lock(callbackStruct.cbHookResult) {
-                if (hookId <= hookStatus.Length - 1)
-                {
+        private static void HookResult(int hookId, int retcode, IntPtr context) {
+            try {
+                if(hookId < 0 || hookId >= hookStatus.Length) {
+                    QTUtility2.log("HookResult ignored unknown hook id " + hookId + ", result " + retcode);
+                    return;
+                }
+                lock(hookStatus) {
                     hookStatus[hookId] = retcode;
                 }
+            }
+            catch(Exception ex) {
+                // Exceptions must never cross this unmanaged callback boundary.
+                QTUtility2.MakeErrorLog(ex, "HookResult callback id=" + hookId + " result=" + retcode);
             }
         }
 
         // We need to use a callback rather than a message for window capturing,
         // since the main instance could be in another process.
-        private static bool NewWindow(IntPtr pIDL) {
-            byte[] IDL;
-            using(IDLWrapper wrapper = new IDLWrapper(PInvoke.ILClone(pIDL))) {
-                if(!Config.Window.CaptureNewWindows
-                        || InstanceManager.GetTotalInstanceCount() == 0
-                        || QTUtility2.IsShellPathButNotFileSystem(wrapper.Path)
-                        || wrapper.Path.PathEquals(QTUtility.PATH_SEARCHFOLDER)
-                        || QTUtility.NoCapturePathsList.Any(path => wrapper.Path.PathEquals(path))
-                        || (Control.ModifierKeys & Keys.Control) != Keys.None) {
-                    return false;
+        private static bool NewWindow(IntPtr pIDL, IntPtr context) {
+            try {
+                if(pIDL == IntPtr.Zero) return false;
+                byte[] IDL;
+                using(IDLWrapper wrapper = new IDLWrapper(PInvoke.ILClone(pIDL))) {
+                    if(!Config.Window.AutoHookWindow
+                            || !Config.Window.CaptureNewWindows
+                            || InstanceManager.GetTotalInstanceCount() == 0
+                            || QTUtility2.IsShellPathButNotFileSystem(wrapper.Path)
+                            || wrapper.Path.PathEquals(QTUtility.PATH_SEARCHFOLDER)
+                            || QTUtility.NoCapturePathsList.Any(path => wrapper.Path.PathEquals(path))
+                            || (Control.ModifierKeys & Keys.Control) != Keys.None) {
+                        return false;
+                    }
+                    IDL = wrapper.IDL;
                 }
-                IDL = wrapper.IDL;
+                InstanceManager.BeginInvokeMain(tabbar => {
+                    QTUtility2.log("BeginInvokeMain OpenNewTabOrWindow");
+                    using (IDLWrapper wrapper = new IDLWrapper(IDL)) {
+                        tabbar.OpenNewTabOrWindow(wrapper, true);
+                    }
+                });
+                return true;
             }
-            InstanceManager.BeginInvokeMain(tabbar => {
-                QTUtility2.log("BeginInvokeMain OpenNewTabOrWindow");
-                using (IDLWrapper wrapper = new IDLWrapper(IDL)) {
-                    tabbar.OpenNewTabOrWindow(wrapper, true);
-                }
-            });
-            return true;
+            catch(Exception ex) {
+                // Native callers cannot safely receive a managed exception.
+                QTUtility2.MakeErrorLog(ex, "NewWindow callback");
+                return false;
+            }
         }
         /** do not init shell brownser hook. */
         public static void InitShellBrowserHook_old(IShellBrowser shellBrowser) { }
@@ -290,16 +432,12 @@ namespace QTTabBarLib {
         {
             lock (typeof(HookLibManager))
             {
-                if(fShellBrowserIsHooked || hHookLib == IntPtr.Zero) return;
-                IntPtr pFunc = PInvoke.GetProcAddress(hHookLib, "InitShellBrowserHook");
-                if(pFunc == IntPtr.Zero) return;
-                InitShellBrowserHookDelegate initShellBrowserHook = (InitShellBrowserHookDelegate)
-                        Marshal.GetDelegateForFunctionPointer(pFunc, typeof(InitShellBrowserHookDelegate));
+                if(fShellBrowserIsHooked || !fHookLibraryLoaded) return;
                 IntPtr pShellBrowser = Marshal.GetComInterfaceForObject(shellBrowser, typeof(IShellBrowser));
                 if(pShellBrowser == IntPtr.Zero) return;
                 int retcode = -1;
                 try {
-                    retcode = initShellBrowserHook(pShellBrowser);
+                    retcode = QTTabBarNative_InitShellBrowserHook(pShellBrowser);
                 }
                 catch(Exception e) {
                     QTUtility2.MakeErrorLog(e, "");

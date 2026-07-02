@@ -36,7 +36,7 @@ namespace QTTabBarLib {
         }
 
         public Spinner() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "spinner.xaml");
         }
 
         //# Make sure the text stays numeric and in range.

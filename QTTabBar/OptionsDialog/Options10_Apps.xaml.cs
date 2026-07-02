@@ -34,7 +34,7 @@ namespace QTTabBarLib {
         public event NewHotkeyRequestedHandler NewHotkeyRequested;
 
         public Options10_Apps() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options10_apps.xaml");
         }
 
         public override void InitializeConfig() {

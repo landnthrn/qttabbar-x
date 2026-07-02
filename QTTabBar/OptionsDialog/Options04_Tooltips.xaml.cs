@@ -33,7 +33,7 @@ namespace QTTabBarLib {
         private ObservableCollection<FileTypeEntry> MediaFileTypes;
 
         public Options04_Tooltips() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options04_tooltips.xaml");
         }
 
         public override void InitializeConfig() {

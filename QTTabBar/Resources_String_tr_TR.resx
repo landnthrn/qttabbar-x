@@ -256,4 +256,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
   <data name="Version_LangFile" xml:space="preserve">
     <value>1.0</value>
   </data>
+  <data name="Options_PlusButton" xml:space="preserve">
+    <value>Yeni sekme düğmesi;Özel resim kullan:</value>
+  </data>
 </root>

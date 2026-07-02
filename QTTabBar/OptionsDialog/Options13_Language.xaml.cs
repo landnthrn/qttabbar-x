@@ -37,7 +37,7 @@ namespace QTTabBarLib {
         private ObservableCollection<LangEntry> LangItems = new ObservableCollection<LangEntry>();
         private ObservableCollection<string> PluginFiles;
         public Options13_Language() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options13_language.xaml");
 
             // This goes in the constructor rather than InitializeConfig because it should
             // not be affected by Apply.
@@ -353,11 +353,7 @@ namespace QTTabBarLib {
         {
             if ( true != radUseLangFileYes.IsChecked)
             {
-                  WorkingConfig.lang.BuiltInLangSelectedIndex = buildinCbx.SelectedIndex;
-                  ConfigManager.LoadedConfig = QTUtility2.DeepClone(WorkingConfig);
-                  ConfigManager.WriteConfig();
-                  ConfigManager.UpdateConfig();
-                    //QTUtility.ValidateTextResources
+                WorkingConfig.lang.BuiltInLangSelectedIndex = buildinCbx.SelectedIndex;
             }
          }
         #endregion

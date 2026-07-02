@@ -18,7 +18,7 @@
 namespace QTTabBarLib {
     internal partial class Options01_Window : OptionsDialogTab {
         public Options01_Window() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options01_window.xaml");
         }
 
         public override void InitializeConfig() {

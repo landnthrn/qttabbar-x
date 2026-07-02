@@ -99,6 +99,7 @@ namespace QTTabBarLib {
             ListViewController.MessageCaptured += ListViewController_MessageCaptured;
             ShellViewController = new NativeWindowController(hwndShellView);
             ShellViewController.MessageCaptured += ShellViewController_MessageCaptured;
+            HookLibManager.RegisterBackgroundWindow(hwndListView);
 
             
 

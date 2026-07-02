@@ -844,7 +844,7 @@ namespace QTTabBarLib {
             // toolStrip.OverflowButton.BackColor = Color.Pink;
             Controls.Add(toolStrip);
             // 配置高度 BarHeight add by indiff 
-            Height = BarHeight + 100 ;
+            Height = BarHeight + 100;
             MinSize = new Size(20, BarHeight + 100);
             toolStrip.ResumeLayout(false);
             ResumeLayout();
@@ -1736,6 +1736,7 @@ namespace QTTabBarLib {
                 ddmrUserAppButton.Close(ToolStripDropDownCloseReason.AppClicked);
             }
             QTTabBarClass tabbar = InstanceManager.GetThreadTabBar();
+            if(tabbar == null || tabbar.IsDisposed) return false;
             int index = 0;
             int count = 0;
             // 判断tabbar不为空

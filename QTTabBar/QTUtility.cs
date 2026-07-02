@@ -41,10 +41,9 @@ using System.Text;
 
 namespace QTTabBarLib {
     internal static class QTUtility {
-        // 1.5.6.2  edit this
-        internal static readonly Version BetaRevision = new Version(1, 0); // ���汾 beta  �ΰ汾 alpha
-        internal static readonly Version CurrentVersion = new Version(1, 5, 6, 2);
-        internal static readonly string BuildVerion = "build01";
+        internal static readonly Version BetaRevision = new Version(0, 0);
+        internal static readonly Version CurrentVersion = new Version(1, 5, 62, 0);
+        internal static readonly string BuildVerion = string.Empty;
         internal const int FIRST_MOUSE_ONLY_ACTION = 1000;
         internal static readonly string REG_PERSONALIZE = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
         // ��ݼ����ñ�ʶ
@@ -53,7 +52,7 @@ namespace QTTabBarLib {
         internal const string IMAGEKEY_MYNETWORK = "mynetwork";
         internal const string IMAGEKEY_NOEXT = "noext";
         internal const string IMAGEKEY_NOIMAGE = "noimage";
-        internal const bool IS_DEV_VERSION = true;  // <----------------- Change me before releasing!
+        internal const bool IS_DEV_VERSION = false;
         internal static readonly bool IsRTL = CultureInfo.CurrentCulture.TextInfo.IsRightToLeft;
         internal static readonly bool IsWin7 = Environment.OSVersion.Version >= new Version(6, 1);
         internal static readonly bool IsWin8 = Environment.OSVersion.Version.Major == 6 &&  (Environment.OSVersion.Version.Minor == 2 || Environment.OSVersion.Version.Minor == 3);
@@ -104,6 +103,7 @@ namespace QTTabBarLib {
        // internal static Font StartUpTabFont;
         internal static Dictionary<string, string[]> TextResourcesDic;
         internal static byte WindowAlpha = 0xff;
+        private static readonly object EmbeddedAssemblySync = new object();
 
         // �Ƿ�Ϊ����ģʽ
         internal static bool InNightMode;
@@ -179,34 +179,50 @@ namespace QTTabBarLib {
             // so re-resolving the same assembly produces two incompatible type identities.
             // Return an already-loaded instance when available to prevent duplicate loads.
             AppDomain.CurrentDomain.AssemblyResolve += (sender, args) => {
-                string shortName = new AssemblyName(args.Name).Name;
-                Assembly already = Array.Find(AppDomain.CurrentDomain.GetAssemblies(),
-                    a => string.Equals(a.GetName().Name, shortName, StringComparison.OrdinalIgnoreCase));
-                if(already != null) return already;
-                String resourceName = "QTTabBarLib.Resources." + shortName + ".dll";
-                using(var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)) {
-                    if(stream == null) return null;
-                    byte[] assemblyData = new byte[stream.Length];
-                    stream.Read(assemblyData, 0, assemblyData.Length);
-                    QTUtility2.Close(stream);
-                    return Assembly.Load(assemblyData);
+                AssemblyName requestedName = new AssemblyName(args.Name);
+                string shortName = requestedName.Name;
+                Assembly owner = Assembly.GetExecutingAssembly();
+                if(string.Equals(owner.GetName().Name, shortName, StringComparison.OrdinalIgnoreCase)) {
+                    return owner;
+                }
+
+                lock(EmbeddedAssemblySync) {
+                    Assembly already = Array.Find(AppDomain.CurrentDomain.GetAssemblies(),
+                        a => string.Equals(a.FullName, args.Name, StringComparison.OrdinalIgnoreCase));
+                    if(already == null) {
+                        already = Array.Find(AppDomain.CurrentDomain.GetAssemblies(),
+                        a => string.Equals(a.GetName().Name, shortName, StringComparison.OrdinalIgnoreCase));
+                    }
+                    if(already != null) return already;
+
+                    String resourceName = "QTTabBarLib.Resources." + shortName + ".dll";
+                    using(var stream = owner.GetManifestResourceStream(resourceName)) {
+                        if(stream == null) return null;
+                        byte[] assemblyData = new byte[stream.Length];
+                        stream.Read(assemblyData, 0, assemblyData.Length);
+                        return Assembly.Load(assemblyData);
+                    }
                 }
             };
 
             try {
+                QTUtility2.flog("QTUtility static initialization start");
                 QTUtility2.log("QTUtility RefreshShellStateValues");
                 // RefreshShellStateValues();
 
                 // Load the config
                 ConfigManager.Initialize();
+                QTUtility2.flog("QTUtility config initialized");
                 QTUtility2.log("QTUtility ��������");
                 
                 // Initialize the instance manager
                 InstanceManager.Initialize();
+                QTUtility2.flog("QTUtility instance manager initialized");
                 QTUtility2.log("QTUtility ��ʼ��InstanceManager");
 
                 // Create and enable the API hooks
                 HookLibManager.Initialize();
+                QTUtility2.flog("QTUtility hook initialization returned");
                 QTUtility2.log("QTUtility ������������ API hooks");
 
                 // Create the global imagelist

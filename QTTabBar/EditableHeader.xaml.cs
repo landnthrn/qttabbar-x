@@ -76,7 +76,7 @@ namespace QTTabBarLib {
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, IsEditingChanged));
 
         public EditableHeader(string initialName) {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "editableheader.xaml");
 
             if(initialName != null) {
                 Text = initialName;

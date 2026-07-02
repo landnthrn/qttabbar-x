@@ -29,6 +29,15 @@ using QTTabBarLib.Interop;
 
 namespace QTTabBarLib {
     public class RebarController : IDisposable {
+        private const int GWL_STYLE = -16;
+        private const int RBS_BANDBORDERS = 0x0400;
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct STYLESTRUCT {
+            public int styleOld;
+            public int styleNew;
+        }
+
         private QTTabBarClass tabbar;
         private IOleCommandTarget bandObjectSite;
         private IntPtr ExplorerHandle;
@@ -38,6 +47,12 @@ namespace QTTabBarLib {
         private NativeWindowController menuController;
         private int DefaultRebarCOLORREF = -1;
         private bool MenuHasFocus;
+        private bool? defaultRebarBandBorders;
+        private bool? defaultTabBandChildEdge;
+        private bool adjustingRebarStyle;
+        private bool adjustingTabBandStyle;
+        private Timer fluentApplyTimer;
+        private int fluentApplyAttempts;
 
         public IntPtr Handle { get; private set; }
 
@@ -92,7 +107,7 @@ namespace QTTabBarLib {
                 }
             }
 
-            if(Config.Skin.UseRebarBGColor) {
+            if(Config.Skin.UseRebarBGColor && !FluentGlassManager.Enabled) {
                 if(DefaultRebarCOLORREF == -1) {
                     DefaultRebarCOLORREF = (int)PInvoke.SendMessage(Handle, RB.GETBKCOLOR, IntPtr.Zero, IntPtr.Zero);
                 }
@@ -101,6 +116,147 @@ namespace QTTabBarLib {
             }
 
             EnsureMenuBarIsCorrect();
+            RefreshFluentRebarLayout();
+            BeginFluentGlassAttachRetry();
+        }
+
+        private void BeginFluentGlassAttachRetry() {
+            if(!FluentGlassManager.Enabled || TryApplyFluentGlassAfterAttach()) {
+                return;
+            }
+
+            fluentApplyAttempts = 1;
+            fluentApplyTimer = new Timer { Interval = 100 };
+            fluentApplyTimer.Tick += FluentApplyTimer_Tick;
+            fluentApplyTimer.Start();
+        }
+
+        private void FluentApplyTimer_Tick(object sender, EventArgs e) {
+            fluentApplyAttempts++;
+            bool finished = !FluentGlassManager.Enabled ||
+                    !PInvoke.IsWindow(Handle) ||
+                    !PInvoke.IsWindow(tabbar.Handle) ||
+                    TryApplyFluentGlassAfterAttach() ||
+                    fluentApplyAttempts >= 10;
+            if(!finished) {
+                return;
+            }
+
+            if(fluentApplyAttempts >= 10 && !FluentGlassManager.IsAppliedTo(ExplorerHandle)) {
+                QTUtility2.log(String.Format(
+                    "FluentGlass attach retry exhausted explorer=0x{0:X} rebar=0x{1:X} tab=0x{2:X}",
+                    ExplorerHandle.ToInt64(), Handle.ToInt64(), tabbar.Handle.ToInt64()));
+            }
+            StopFluentApplyTimer();
+        }
+
+        private bool TryApplyFluentGlassAfterAttach() {
+            if(!PInvoke.IsWindow(ExplorerHandle) || !PInvoke.IsWindow(Handle) || !PInvoke.IsWindow(tabbar.Handle)) {
+                return false;
+            }
+
+            FluentGlassManager.Apply(ExplorerHandle, tabbar.Handle);
+            if(!FluentGlassManager.IsAppliedTo(ExplorerHandle)) {
+                return false;
+            }
+
+            RefreshBG();
+            return true;
+        }
+
+        private void StopFluentApplyTimer() {
+            if(fluentApplyTimer == null) {
+                return;
+            }
+            fluentApplyTimer.Stop();
+            fluentApplyTimer.Tick -= FluentApplyTimer_Tick;
+            fluentApplyTimer.Dispose();
+            fluentApplyTimer = null;
+        }
+
+        private bool IsTabBand(int bandIndex, REBARBANDINFO incoming) {
+            if(incoming.hwndChild == tabbar.Handle) {
+                return true;
+            }
+
+            REBARBANDINFO current = new REBARBANDINFO();
+            current.cbSize = Marshal.SizeOf(current);
+            current.fMask = RBBIM.CHILD;
+            return PInvoke.SendMessage(Handle, RB.GETBANDINFO, (IntPtr)bandIndex, ref current) != IntPtr.Zero &&
+                    current.hwndChild == tabbar.Handle;
+        }
+
+        private void RefreshFluentRebarLayout() {
+            if(Handle == IntPtr.Zero || !PInvoke.IsWindow(Handle)) {
+                return;
+            }
+
+            int currentStyle = unchecked((int)PInvoke.GetWindowLongPtr(Handle, GWL_STYLE).ToInt64());
+            if(!defaultRebarBandBorders.HasValue) {
+                defaultRebarBandBorders = (currentStyle & RBS_BANDBORDERS) != 0;
+            }
+
+            int desiredStyle = currentStyle;
+            if(FluentGlassManager.Enabled) {
+                desiredStyle &= ~RBS_BANDBORDERS;
+            }
+            else if(defaultRebarBandBorders.Value) {
+                desiredStyle |= RBS_BANDBORDERS;
+            }
+            else {
+                desiredStyle &= ~RBS_BANDBORDERS;
+            }
+
+            if(desiredStyle != currentStyle) {
+                adjustingRebarStyle = true;
+                try {
+                    PInvoke.SetWindowLongPtr(Handle, GWL_STYLE, (IntPtr)desiredStyle);
+                    PInvoke.SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0,
+                            SWP.NOMOVE | SWP.NOSIZE | SWP.NOZORDER | SWP.NOACTIVATE | SWP.FRAMECHANGED);
+                }
+                finally {
+                    adjustingRebarStyle = false;
+                }
+            }
+
+            int bandCount = (int)PInvoke.SendMessage(Handle, RB.GETBANDCOUNT, IntPtr.Zero, IntPtr.Zero);
+            for(int i = 0; i < bandCount; i++) {
+                REBARBANDINFO info = new REBARBANDINFO();
+                info.cbSize = Marshal.SizeOf(info);
+                info.fMask = RBBIM.STYLE | RBBIM.CHILD;
+                if(PInvoke.SendMessage(Handle, RB.GETBANDINFO, (IntPtr)i, ref info) == IntPtr.Zero ||
+                        info.hwndChild != tabbar.Handle) {
+                    continue;
+                }
+
+                if(!defaultTabBandChildEdge.HasValue) {
+                    defaultTabBandChildEdge = (info.fStyle & RBBS.CHILDEDGE) != 0;
+                }
+
+                int desiredBandStyle = info.fStyle;
+                if(FluentGlassManager.Enabled) {
+                    desiredBandStyle &= ~RBBS.CHILDEDGE;
+                }
+                else if(defaultTabBandChildEdge.Value) {
+                    desiredBandStyle |= RBBS.CHILDEDGE;
+                }
+                else {
+                    desiredBandStyle &= ~RBBS.CHILDEDGE;
+                }
+
+                if(desiredBandStyle != info.fStyle) {
+                    info.fMask = RBBIM.STYLE;
+                    info.fStyle = desiredBandStyle;
+                    adjustingTabBandStyle = true;
+                    try {
+                        PInvoke.SendMessage(Handle, RB.SETBANDINFO, (IntPtr)i, ref info);
+                    }
+                    finally {
+                        adjustingTabBandStyle = false;
+                    }
+                }
+                break;
+            }
         }
 
         private void CreateRebarImage() {
@@ -174,6 +330,7 @@ namespace QTTabBarLib {
             const int GWL_HWNDPARENT = -8;
             
             try {
+                RefreshFluentRebarLayout();
                 tabbar.SuspendLayout();
                 if(bandObjectSite != null) {
                     Guid pguidCmdGroup = ExplorerGUIDs.CGID_DeskBand;
@@ -259,7 +416,14 @@ namespace QTTabBarLib {
         /// 刷新背景颜色和图片
         /// </summary>
         public void RefreshBG() {
-            if(Config.Skin.UseRebarBGColor) {
+            RefreshFluentRebarLayout();
+            if(FluentGlassManager.Enabled) {
+                if(DefaultRebarCOLORREF != -1) {
+                    PInvoke.SendMessage(Handle, RB.SETBKCOLOR, IntPtr.Zero, (IntPtr)DefaultRebarCOLORREF);
+                    DefaultRebarCOLORREF = -1;
+                }
+            }
+            else if(Config.Skin.UseRebarBGColor) {
                 // Save the default color and set the new one
                 if(DefaultRebarCOLORREF == -1) {
                     DefaultRebarCOLORREF = (int)PInvoke.SendMessage(Handle, RB.GETBKCOLOR, IntPtr.Zero, IntPtr.Zero);
@@ -294,10 +458,23 @@ namespace QTTabBarLib {
         }
 
         private bool RebarMessageCaptured(ref Message m) {
+            if(m.Msg == WM.STYLECHANGING && m.WParam.ToInt32() == GWL_STYLE && m.LParam != IntPtr.Zero) {
+                STYLESTRUCT style = (STYLESTRUCT)Marshal.PtrToStructure(m.LParam, typeof(STYLESTRUCT));
+                if(!adjustingRebarStyle) {
+                    defaultRebarBandBorders = (style.styleNew & RBS_BANDBORDERS) != 0;
+                }
+                if(FluentGlassManager.Enabled) {
+                    style.styleNew &= ~RBS_BANDBORDERS;
+                    Marshal.StructureToPtr(style, m.LParam, false);
+                }
+                return false;
+            }
+
             // Make sure the menu bar obeys the Explorer setting.
             // Was this really so hard, Microsoft?
             if(m.Msg == RB.SETBANDINFO) {
                 REBARBANDINFO pInfo = (REBARBANDINFO)Marshal.PtrToStructure(m.LParam, typeof(REBARBANDINFO));
+                bool infoChanged = false;
                 if((PInvoke.GetClassName(pInfo.hwndChild) == "ToolbarWindow32") && (pInfo.wID == 1)) {
                     if(MenuHasFocus || MenuBarShown) {
                         pInfo.fStyle &= ~RBBS.HIDDEN;
@@ -305,9 +482,26 @@ namespace QTTabBarLib {
                     else {
                         pInfo.fStyle |= RBBS.HIDDEN;
                     }
+                    infoChanged = true;
+                }
+                if((pInfo.fMask & RBBIM.STYLE) != 0 && IsTabBand(m.WParam.ToInt32(), pInfo)) {
+                    if(!adjustingTabBandStyle) {
+                        defaultTabBandChildEdge = (pInfo.fStyle & RBBS.CHILDEDGE) != 0;
+                    }
+                    if(FluentGlassManager.Enabled) {
+                        pInfo.fStyle &= ~RBBS.CHILDEDGE;
+                        infoChanged = true;
+                    }
+                }
+                if(infoChanged) {
                     Marshal.StructureToPtr(pInfo, m.LParam, false);
                 }
                 return false;
+            }
+
+            if(m.Msg == WM.ERASEBKGND && FluentGlassManager.SuppressManagedBackgroundFor(ExplorerHandle)) {
+                m.Result = (IntPtr)1;
+                return true;
             }
 
             if(m.Msg == WM.ERASEBKGND && (Config.Skin.UseRebarBGColor || Config.Skin.UseRebarImage)) {
@@ -427,6 +621,7 @@ namespace QTTabBarLib {
         }
 
         public void Dispose() {
+            StopFluentApplyTimer();
             if(bmpRebar != null) {
                 bmpRebar.Dispose();
                 bmpRebar = null;

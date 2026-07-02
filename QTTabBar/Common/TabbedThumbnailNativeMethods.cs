@@ -38,6 +38,8 @@ namespace QTTabBarLib.Common
 
         internal const int ForceIconicRepresentation = 7;
         internal const int HasIconicBitmap = 10;
+        internal const int DisallowPeek = 11;
+        internal const int ExcludedFromPeek = 12;
 
         internal const uint MsgfltAdd = 1;
         internal const uint MsgfltRemove = 2;
@@ -116,6 +118,30 @@ namespace QTTabBarLib.Common
             }
         }
 
+        internal static void SetWindowPeekPolicy(IntPtr hwnd, bool disallowPeek, bool excludedFromPeek)
+        {
+            SetBooleanWindowAttribute(hwnd, DisallowPeek, disallowPeek);
+            SetBooleanWindowAttribute(hwnd, ExcludedFromPeek, excludedFromPeek);
+        }
+
+        private static void SetBooleanWindowAttribute(IntPtr hwnd, uint attribute, bool enabled)
+        {
+            var value = Marshal.AllocHGlobal(4);
+            Marshal.WriteInt32(value, enabled ? 1 : 0);
+            try
+            {
+                var rc = DwmSetWindowAttribute(hwnd, attribute, value, 4);
+                if (rc != 0)
+                {
+                    throw Marshal.GetExceptionForHR(rc);
+                }
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(value);
+            }
+        }
+
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         internal static extern bool GetClientRect(IntPtr hwnd, ref NativeRect rect);
@@ -150,7 +176,7 @@ namespace QTTabBarLib.Common
             var rc = DwmSetIconicThumbnail(
                 hwnd,
                 hBitmap,
-                DisplayFrame);
+                0);
             if (rc != 0)
             {
                 throw Marshal.GetExceptionForHR(rc);

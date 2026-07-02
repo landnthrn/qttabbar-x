@@ -202,7 +202,7 @@ namespace QTTabBarLib {
         }
 
         public Options07_Mouse() {
-            InitializeComponent();
+            WpfResourceLoader.LoadComponent(this, "optionsdialog/options07_mouse.xaml");
         }
 
         public override void InitializeConfig() {

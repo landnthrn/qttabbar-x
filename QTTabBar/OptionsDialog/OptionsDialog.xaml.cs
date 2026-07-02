@@ -55,7 +55,7 @@ namespace QTTabBarLib {
     internal partial class OptionsDialog : Window {
         private static OptionsDialog instance;
         private static Thread instanceThread;
-        private static Thread launchingThread;
+        private static readonly object instanceSync = new object();
         private Config WorkingConfig;
         
         #region ---------- Static Methods ----------
@@ -65,52 +65,46 @@ namespace QTTabBarLib {
         }
 
         private static void OpenInternal() {
-            lock(typeof(OptionsDialog)) {
-                // Prevent reentrant calls that might happen during the Wait call below.
-                if(launchingThread == Thread.CurrentThread) return;
-                try {
-                    launchingThread = Thread.CurrentThread;
-
-                    if(instance == null) {
+            OptionsDialog dialog;
+            lock(instanceSync) {
+                dialog = instance;
+                if(dialog == null) {
+                    if(instanceThread == null || !instanceThread.IsAlive) {
                         instanceThread = new Thread(ThreadEntry) { IsBackground = true };
                         instanceThread.SetApartmentState(ApartmentState.STA);
-                        lock(instanceThread) {
-                            instanceThread.Start();
-                            // Don't return until we know that the instance is created!
-                            Monitor.Wait(instanceThread);
-                        }
+                        instanceThread.Start();
                     }
-                    else {
-                        instance.Dispatcher.Invoke(new Action(() => {
-                            if(instance.WindowState == WindowState.Minimized) {
-                               // MessageBox.Show("instance" + " -> " + instance.WindowState + " ->" + instance.WindowState) ;
-                                instance.WindowState = WindowState.Normal;
-                            }
-                            else {
-                                instance.Topmost = true;
-                                instance.Activate();
-                                instance.Topmost = false;
-
-                                // add by qwop.
-
-                                /*MessageBox.Show("activate" + " -> " + instance.lastSelected);
-                                if (null != instance.lastSelected)
-                                instance.lastSelected.IsSelected = true;*/
-                            }
-                        }));
-                    }
-                }
-                finally {
-                    launchingThread = null;
+                    return;
                 }
             }
+
+            if(dialog.Dispatcher.HasShutdownStarted || dialog.Dispatcher.HasShutdownFinished) {
+                lock(instanceSync) {
+                    if(ReferenceEquals(instance, dialog)) {
+                        instance = null;
+                    }
+                }
+                OpenInternal();
+                return;
+            }
+
+            dialog.Dispatcher.BeginInvoke(new Action(() => {
+                if(dialog.WindowState == WindowState.Minimized) {
+                    dialog.WindowState = WindowState.Normal;
+                }
+                dialog.Topmost = true;
+                dialog.Activate();
+                dialog.Topmost = false;
+            }));
         }
 
         public static void ForceClose() {
-            lock(typeof(OptionsDialog)) {
-                if(instance != null) {
-                    instance.Dispatcher.Invoke(new Action(() => instance.Close()));
-                }
+            OptionsDialog dialog;
+            lock(instanceSync) {
+                dialog = instance;
+            }
+            if(dialog != null && !dialog.Dispatcher.HasShutdownStarted) {
+                dialog.Dispatcher.BeginInvoke(new Action(dialog.Close));
             }
         }
 
@@ -120,37 +114,36 @@ namespace QTTabBarLib {
             Dispatcher.CurrentDispatcher.UnhandledException += (sender, e) => {
                 QTUtility2.MakeErrorLog(e.Exception, "OptionsDialog Dispatcher unhandled exception");
                 e.Handled = true;
+                Dispatcher.CurrentDispatcher.BeginInvokeShutdown(DispatcherPriority.Input);
             };
 
-            bool pulsed = false;
+            OptionsDialog dialog = null;
             try {
-                instance = new OptionsDialog();
-                lock(instanceThread) {
-                    Monitor.Pulse(instanceThread);
-                    pulsed = true;
+                dialog = new OptionsDialog();
+                lock(instanceSync) {
+                    instance = dialog;
                 }
-                instance.Closed += (sender, e) => {
-                    // We can't immediately shut down here, because ForceClose may be holding the lock.
+                dialog.Closed += (sender, e) => {
                     Dispatcher.CurrentDispatcher.BeginInvokeShutdown(DispatcherPriority.Input);
                 };
-                Dispatcher.CurrentDispatcher.ShutdownStarted += (sender, e) => {
-                    lock(typeof(OptionsDialog)) {
-                        instance = null;
-                    }
-                };
-                instance.Show();
+                dialog.Show();
 
-                if (instance.lstCategories != null && instance.WorkingConfig != null) {
-                    instance.lstCategories.SelectedIndex = instance.WorkingConfig.desktop.lstSelectedIndex;
+                if (dialog.lstCategories != null && dialog.WorkingConfig != null) {
+                    dialog.lstCategories.SelectedIndex = dialog.WorkingConfig.desktop.lstSelectedIndex;
                 }
 
                 Dispatcher.Run();
             }
             catch (Exception ex) {
                 QTUtility2.MakeErrorLog(ex, "OptionsDialog ThreadEntry fatal error");
-                if (!pulsed) {
-                    lock(instanceThread) {
-                        Monitor.PulseAll(instanceThread);
+            }
+            finally {
+                lock(instanceSync) {
+                    if(ReferenceEquals(instance, dialog)) {
+                        instance = null;
+                    }
+                    if(instanceThread == Thread.CurrentThread) {
+                        instanceThread = null;
                     }
                 }
             }
@@ -165,24 +158,15 @@ namespace QTTabBarLib {
                 // SetProcessDPIAware是Vista以上才有的函数，这样直接调用会使得程序不兼容XP
                 PInvoke.SetProcessDPIAware();
                 // QTUtility2.log("QTUtility OptionsDialog SetProcessDPIAware 不兼容XP");
-                InitializeComponent();
+                WpfResourceLoader.LoadComponent(this, "optionsdialog/optionsdialog.xaml");
                 
                 // this.LoadViewFromUri("/QTTabBar;component/optionsdialog/optionsdialog.xaml");
                 // this.DataContext = container.Resolve<LoginViewModel>((typeof(LoginView),this));
 
 
                 //   QTUtility2.log("InitializeComponent end");
-                // 设置默认的title 和版本
-                string str = QTUtility.CurrentVersion.ToString();
-                if (QTUtility.BetaRevision.Major > 0)
-                {
-                    str = str + " Beta " + QTUtility.BetaRevision.Major;
-                }
-                else if (QTUtility.BetaRevision.Minor > 0)
-                {
-                    str = str + " Alpha " + QTUtility.BetaRevision.Minor;
-                }
-                this.Title += str + QTUtility.BuildVerion; //  +"_" + QTUtility2.MakeVersionString();
+                Version assemblyVersion = typeof(OptionsDialog).Assembly.GetName().Version;
+                this.Title = string.Format("{0} {1} Stable", this.Title.Trim(), assemblyVersion);
 
              //   QTUtility2.log("set title end");           
                 int i = 0;
@@ -229,10 +213,9 @@ namespace QTTabBarLib {
             catch (Exception exception)
             {
                 QTUtility2.MakeErrorLog(exception, "OptionsDialog constructor");
-
+                throw;
             }
         }
-
 
         #region setting by qwop
         /// <summary>

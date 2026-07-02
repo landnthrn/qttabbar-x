@@ -256,4 +256,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
   <data name="Version_LangFile" xml:space="preserve">
     <value>1.0</value>
   </data>
+  <data name="Options_PlusButton" xml:space="preserve">
+    <value>Bouton Nouvel onglet;Utiliser une image personnalisée :</value>
+  </data>
 </root>

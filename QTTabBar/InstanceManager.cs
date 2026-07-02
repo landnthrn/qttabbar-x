@@ -423,8 +423,15 @@ namespace QTTabBarLib {
         public static void LocalTabBroadcast(Action<QTTabBarClass> action, Thread skip = null) {
             using(new Keychain(rwLockTabBar, false)) {
                 foreach(var pair in dictTabInstances) {
-                    if(pair.Key != skip) {
-                        pair.Value.BeginInvoke(action, pair.Value);   
+                    QTTabBarClass tabbar = pair.Value;
+                    if(pair.Key != skip && tabbar != null && !tabbar.IsDisposed && tabbar.IsHandleCreated) {
+                        try {
+                            tabbar.BeginInvoke(action, tabbar);
+                        }
+                        catch(InvalidOperationException) {
+                            // Explorer can destroy a band between the handle check
+                            // and BeginInvoke while an options broadcast is queued.
+                        }
                     }
                 }
             }
@@ -433,7 +440,7 @@ namespace QTTabBarLib {
         public static void ButtonBarBroadcast(Action<QTButtonBar> action, bool includeCurrent) {
             LocalBBarBroadcast(action, Thread.CurrentThread);
             if(includeCurrent) {
-                var bbar = GetThreadButtonBar();
+                QTButtonBar bbar = GetThreadButtonBar();
                 if(bbar != null) action(bbar);
             }
             StaticBroadcast(() => LocalBBarBroadcast(action));
@@ -442,7 +449,7 @@ namespace QTTabBarLib {
         public static void LocalBBarBroadcast(Action<QTButtonBar> action, Thread skip = null) {
             using(new Keychain(rwLockBtnBar, false)) {
                 foreach(var pair in dictBBarInstances) {
-                    if(pair.Key != skip) {
+                    if(pair.Key != skip && pair.Value != null && !pair.Value.IsDisposed && pair.Value.IsHandleCreated) {
                         pair.Value.BeginInvoke(action, pair.Value);
                     }
                 }
@@ -639,8 +646,8 @@ namespace QTTabBarLib {
 
         public static bool TryGetButtonBarHandle(IntPtr explorerHandle, out IntPtr ptr) {
             // todo
-            QTButtonBar bbar;
-            if(dictBBarInstances.TryGetValue(Thread.CurrentThread, out bbar)) {
+            QTButtonBar bbar = GetThreadButtonBar();
+            if(bbar != null) {
                 ptr = bbar.Handle;
                 return true;
             }

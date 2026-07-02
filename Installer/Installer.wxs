@@ -23,14 +23,15 @@
 
     <?define SkuName = "QTTabBar"?>
     <?define RTMProductVersion="1.5.0" ?>
-    <?define ProductVersion="1.5.6.2" ?> <!-- Change the last number to the svn revision before release -->
-    <?define VersionString="1.5.6.2 Beta(2026)" ?> <!-- Change to correct version before release, eg, 2019 1.5.0.0 Beta 1 -->
+    <?define ProductVersion="1.5.62" ?> <!-- MSI compares only the first three version fields. -->
+    <?define VersionString="1.5.62.0 Stable (2026)" ?>
     <?define UpgradeCode="{ec9baff7-58fb-40cb-9f67-1c438a7524a5}"?> <!-- NEVER CHANGE THIS, EVER!! -->
     <!-- Quizo and Paul Accisano and indiff -->
     <?define Manufacturer="indiff"?>
     <?define ProductCode="*"?>
     <!-- 重点这里一定要改 -->
-    <?define StrongName="QTTabBar, Version=1.5.6.2, Culture=neutral, PublicKeyToken=973461f1cd23d8eb"?>
+    <?define AssemblyVersion="1.5.62.0"?>
+    <?define StrongName="QTTabBar, Version=$(var.AssemblyVersion), Culture=neutral, PublicKeyToken=973461f1cd23d8eb"?>
     <?define MyLanguage="1033"?>
     <!-- Language code page 1252 1033
 语言                         语言-国家     Language      Codepage
@@ -56,7 +57,7 @@ Language="1033"
 
         <Upgrade Id="$(var.UpgradeCode)">
             <UpgradeVersion Minimum="$(var.ProductVersion)" IncludeMinimum="no" OnlyDetect="yes" Property="NEWPRODUCTFOUND" />
-            <UpgradeVersion Minimum="$(var.RTMProductVersion)" IncludeMinimum="yes" OnlyDetect="no" Maximum="$(var.ProductVersion)" IncludeMaximum="no" Property="UPGRADEFOUND" />
+            <UpgradeVersion Minimum="$(var.RTMProductVersion)" IncludeMinimum="yes" OnlyDetect="no" Maximum="$(var.ProductVersion)" IncludeMaximum="yes" Property="UPGRADEFOUND" />
         </Upgrade>
         <Property Id="NETFRAMEWORK48">
             <RegistrySearch Id="NetFx48FullSearch"
@@ -97,6 +98,9 @@ Language="1033"
                         <File Id="f4" Assembly=".net" KeyPath="yes" Name="QTTabBar.dll" Source="..\QTTabBar\bin\Release\QTTabBar.dll">
                             <netfx:NativeImage Id="ngen_QTTabBar.dll" Priority="1" Platform="64bit" Dependencies="no"/>
                         </File>
+                    </Component>
+                    <Component Id="QTTabBarNative" Guid="27af1a85-9a09-4c79-bdeb-d73fd4bd9574" Win64="yes" DisableRegistryReflection="yes">
+                        <File Id="f4_native" KeyPath="yes" Name="QTTabBarNative.dll" Source="..\native\QTTabBarNative\x64\Release\QTTabBarNative.dll" />
                     </Component>
                   <Component Id="HookLibrary32" Win64="yes" Guid="27af1a85-9a06-4c79-bdeb-d73fd4bd9574" DisableRegistryReflection="yes">
                     <File Id="f5" Name="QTHookLib32.dll" Source="..\QTHookLib\bin\Release\QTHookLib32.dll" KeyPath="yes" />
@@ -232,13 +236,16 @@ Language="1033"
                         <!-- COM Objects  计算机\HKEY_CLASSES_ROOT\CLSID\{D2BF470E-ED1C-487F-A777-2BD8835EB6CE}
                         计算机\HKEY_CURRENT_USER\Software\QTTabBar
                         -->
-                        <?foreach compName in QTTabBarClass;QTButtonBar;QTCoTaskBarClass;AutoLoader ?>
+                        <?foreach compName in QTTabBarClass;QTButtonBar;QCommandBarVertical;QTCoTaskBarClass;AutoLoader ?>
                             <?if $(var.compName) = QTTabBarClass?>
                                 <?define compGUID = {D2BF470E-ED1C-487F-A333-2BD8835EB6CE}?>
                                 <?define compDesc = QTTabBar?>
                             <?elseif $(var.compName) = QTButtonBar?>
                                 <?define compGUID = {D2BF470E-ED1C-487F-A666-2BD8835EB6CE}?>
                                 <?define compDesc = !(loc.STANDARD_BUTTONS)?>
+                            <?elseif $(var.compName) = QCommandBarVertical?>
+                                <?define compGUID = {D2BF470E-ED1C-487F-A888-2BD8835EB6CE}?>
+                                <?define compDesc = QT Command Bar (vertical)?>
                             <?elseif $(var.compName) = QTCoTaskBarClass?>
                                 <?define compGUID = {D2BF470E-ED1C-487F-A555-2BD8835EB6CE}?>
                                 <?define compDesc = !(loc.DESKTOP_TOOL)?>
@@ -263,6 +270,8 @@ Language="1033"
                                 <RegistryKey Root="HKCR" Key="CLSID\$(var.compGUID)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
                                     <?if $(var.compName) = QTCoTaskBarClass?>
                                         <RegistryKey Key="Implemented Categories\{00021492-0000-0000-C000-000000000046}" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes" />
+                                    <?elseif $(var.compName) = QCommandBarVertical?>
+                                        <RegistryKey Key="Implemented Categories\{00021493-0000-0000-C000-000000000046}" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes" />
                                     <?endif?>                                        
                                     <RegistryKey Key="Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes" />
                                     <RegistryValue Name="MenuText" Value="$(var.compDesc)" Type="string" Action="write" />
@@ -271,13 +280,79 @@ Language="1033"
                                         <RegistryValue Name="Class" Value="QTTabBarLib.$(var.compName)" Type="string" Action="write" />
                                         <RegistryValue Name="Assembly" Value="$(var.StrongName)" Type="string" Action="write" />
                                         <RegistryValue Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
-                                        <RegistryKey Key="$(var.ProductVersion)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                        <RegistryKey Key="$(var.AssemblyVersion)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
                                             <RegistryValue Name="Class" Value="QTTabBarLib.$(var.compName)" Type="string" Action="write" />
                                             <RegistryValue Name="Assembly" Value="$(var.StrongName)" Type="string" Action="write" />
                                             <RegistryValue Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
                                         </RegistryKey>
                                     </RegistryKey>
                                 </RegistryKey>
+                                <?if $(var.compName) = QCommandBarVertical?>
+                                    <!-- Explorer caches category enumeration per user.  Invalidate both
+                                         Explorer-bar categories during installation so this newly
+                                         registered band appears immediately in View > Explorer bar. -->
+                                    <?if $(var.arch) = x64?>
+                                        <RemoveRegistryKey Id="RemoveExplorerBarCategory93Cache_$(var.arch)"
+                                                           Root="HKCU"
+                                                           Key="Software\Microsoft\Windows\CurrentVersion\Explorer\Discardable\PostSetup\Component Categories64\{00021493-0000-0000-C000-000000000046}\Enum"
+                                                           Action="removeOnInstall" />
+                                        <RemoveRegistryKey Id="RemoveExplorerBarCategory94Cache_$(var.arch)"
+                                                           Root="HKCU"
+                                                           Key="Software\Microsoft\Windows\CurrentVersion\Explorer\Discardable\PostSetup\Component Categories64\{00021494-0000-0000-C000-000000000046}\Enum"
+                                                           Action="removeOnInstall" />
+                                    <?else?>
+                                        <RemoveRegistryKey Id="RemoveExplorerBarCategory93Cache_$(var.arch)"
+                                                           Root="HKCU"
+                                                           Key="Software\Microsoft\Windows\CurrentVersion\Explorer\Discardable\PostSetup\Component Categories\{00021493-0000-0000-C000-000000000046}\Enum"
+                                                           Action="removeOnInstall" />
+                                        <RemoveRegistryKey Id="RemoveExplorerBarCategory94Cache_$(var.arch)"
+                                                           Root="HKCU"
+                                                           Key="Software\Microsoft\Windows\CurrentVersion\Explorer\Discardable\PostSetup\Component Categories\{00021494-0000-0000-C000-000000000046}\Enum"
+                                                           Action="removeOnInstall" />
+                                    <?endif?>
+                                    <RegistryKey Root="HKLM" Key="SOFTWARE\Classes\CLSID\$(var.compGUID)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                        <RegistryValue Value="$(var.compDesc)" Type="string" Action="write" />
+                                        <RegistryValue Name="MenuText" Value="$(var.compDesc)" Type="string" Action="write" />
+                                        <RegistryValue Name="HelpText" Value="$(var.compDesc)" Type="string" Action="write" />
+                                        <RegistryKey Key="Implemented Categories" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                            <RegistryKey Key="{00021493-0000-0000-C000-000000000046}" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes" />
+                                            <RegistryKey Key="{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes" />
+                                        </RegistryKey>
+                                        <RegistryKey Key="InprocServer32" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                            <RegistryValue Value="mscoree.dll" Type="string" Action="write" />
+                                            <RegistryValue Name="ThreadingModel" Value="Both" Type="string" Action="write" />
+                                            <RegistryValue Name="Class" Value="QTTabBarLib.$(var.compName)" Type="string" Action="write" />
+                                            <RegistryValue Name="Assembly" Value="$(var.StrongName)" Type="string" Action="write" />
+                                            <RegistryValue Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                                            <RegistryKey Key="$(var.AssemblyVersion)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                                <RegistryValue Name="Class" Value="QTTabBarLib.$(var.compName)" Type="string" Action="write" />
+                                                <RegistryValue Name="Assembly" Value="$(var.StrongName)" Type="string" Action="write" />
+                                                <RegistryValue Name="RuntimeVersion" Value="v4.0.30319" Type="string" Action="write" />
+                                            </RegistryKey>
+                                        </RegistryKey>
+                                        <RegistryKey Key="ProgId" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                            <RegistryValue Value="QTTabBarLib.$(var.compName)" Type="string" Action="write" />
+                                        </RegistryKey>
+                                    </RegistryKey>
+                                    <RegistryKey Root="HKLM" Key="SOFTWARE\Classes\QTTabBarLib.$(var.compName)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                        <RegistryValue Value="QTTabBarLib.$(var.compName)" Type="string" Action="write" />
+                                        <RegistryKey Key="CLSID" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                            <RegistryValue Value="$(var.compGUID)" Type="string" Action="write" />
+                                        </RegistryKey>
+                                    </RegistryKey>
+                                    <RegistryKey Root="HKLM" Key="Software\Microsoft\Internet Explorer\Explorer Bars\$(var.compGUID)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                        <RegistryValue Value="$(var.compDesc)" Type="string" Action="write" />
+                                    </RegistryKey>
+                                    <RegistryKey Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Ext\PreApproved\$(var.compGUID)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                        <RegistryValue Value="$(var.compDesc)" Type="string" Action="write" />
+                                    </RegistryKey>
+                                    <RegistryKey Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Approved" ForceCreateOnInstall="yes">
+                                        <RegistryValue Name="$(var.compGUID)" Value="$(var.compDesc)" Type="string" Action="write" />
+                                    </RegistryKey>
+                                    <RegistryKey Root="HKCU" Key="Software\Microsoft\Internet Explorer\Explorer Bars\$(var.compGUID)" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                        <RegistryValue Name="BarSize" Value="4400000001000000" Type="binary" Action="write" />
+                                    </RegistryKey>
+                                <?endif?>
                             </Component>
                         <?endforeach ?>
                     <?endforeach ?>
@@ -291,6 +366,7 @@ Language="1033"
             <ComponentRef Id="BandObjectLib" />
             <ComponentRef Id="QTPluginLib" />
             <ComponentRef Id="QTTabBar" />
+            <ComponentRef Id="QTTabBarNative" />
             <ComponentRef Id="HookLibrary32" />
             <ComponentRef Id="HookLibrary64" />
             <!-- add by qwop -->
@@ -324,6 +400,7 @@ Language="1033"
                 <ComponentRef Id="QTTabBarClass_$(var.arch)" />
                 <ComponentRef Id="QTCoTaskBarClass_$(var.arch)" />
                 <ComponentRef Id="QTButtonBar_$(var.arch)" />
+                <ComponentRef Id="QCommandBarVertical_$(var.arch)" />
                 <ComponentRef Id="AutoLoader_$(var.arch)" />
             <?endforeach?>
         </Feature>
