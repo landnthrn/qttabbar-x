@@ -1326,7 +1326,7 @@ namespace QTTabBarLib {
     }
 
     /// <summary>
-    /// Restricts BinaryFormatter deserialization to types from the QTTabBar assembly,
+    /// Restricts BinaryFormatter deserialization to the types that windows send each other,
     /// preventing arbitrary class instantiation from untrusted input.
     /// </summary>
     internal sealed class QTTabBarDeserializationBinder : SerializationBinder {
@@ -1338,28 +1338,28 @@ namespace QTTabBarLib {
             "mscorlib",
             "System.Core",
         };
+        // what a tab that is moved to another window is made of.
+        private static readonly HashSet<string> AllowedTabTypes = new HashSet<string> {
+            "System|System.Collections.Generic.Stack`1",
+            "System.Drawing|System.Drawing.Color",
+            "System.Drawing|System.Drawing.Point",
+            "System.Drawing|System.Drawing.Rectangle",
+            "System.Drawing|System.Drawing.SizeF",
+            "System.Windows.Forms|System.Windows.Forms.VisualStyles.Edges",
+            "QTPluginLib|QTPlugin.Address",
+        };
 
         public override Type BindToType(string assemblyName, string typeName) {
-            AssemblyName an = new AssemblyName(assemblyName);
-            if(an.Name == QTTabBarAssemblyName) {
+            string name = new AssemblyName(assemblyName).Name;
+            if(name == QTTabBarAssemblyName) {
                 Type t = QTTabBarAssembly.GetType(typeName, throwOnError: false);
                 if(t == null) throw new SerializationException("Unknown type during deserialization: " + typeName);
                 return t;
             }
-            if(!AllowedAssemblyNames.Contains(an.Name)) {
-                throw new SerializationException("Untrusted assembly during deserialization: " + assemblyName);
+            if(!AllowedAssemblyNames.Contains(name) && !AllowedTabTypes.Contains(name + "|" + typeName.Split('[')[0])) {
+                throw new SerializationException("Untrusted type during deserialization: " + typeName + ", " + assemblyName);
             }
-            // Only load an assembly whose simple name is in the explicit allowlist
-            Assembly resolved;
-            try {
-                resolved = Assembly.Load(assemblyName);
-            }
-            catch(Exception ex) {
-                throw new SerializationException("Unable to load assembly during deserialization: " + assemblyName, ex);
-            }
-            Type type = resolved.GetType(typeName, throwOnError: false);
-            if(type == null) throw new SerializationException("Unknown type during deserialization: " + typeName);
-            return type;
+            return null;  // allowed, so the formatter finds it as usual.
         }
     }
 }
