@@ -1300,6 +1300,14 @@ namespace QTTabBarLib {
                             
                            
                         }
+                        Config._Tips savedTips = category.categoryObject as Config._Tips;
+                        if(savedTips != null && savedTips.ImageExt != null
+                                && key.GetValue("ImageExt") != null && key.GetValue("VideoExt") == null) {
+                            // settings saved before videos had their own list have them in the list of images.
+                            List<string> videos = ThumbnailTooltipForm.MakeDefaultVideoExts();
+                            savedTips.VideoExt = savedTips.ImageExt.Where(videos.Contains).ToList();
+                            savedTips.ImageExt = savedTips.ImageExt.Except(videos).ToList();
+                        }
                     }
                 }
 

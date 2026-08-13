@@ -63,6 +63,7 @@ namespace QTTabBarLib {
         // Video preview player: a WPF MediaElement hosted in this borderless tooltip via ElementHost
         private ElementHost videoHost;
         private System.Windows.Controls.MediaElement videoPlayer;
+        private Size videoSize;
         private Panel documentPreviewHost;
         private IPreviewHandler documentPreviewHandler;
         private object documentPreviewComObject;
@@ -96,7 +97,7 @@ namespace QTTabBarLib {
         /// </summary>
         private static string supportedImages;
         // ֧�ֵ���Ƶ��ʽ
-        private static string supportedMovies = ".asx;.dvr-ms;.mp2;.flv;..mkv;.ts;.3g2;.3gp;.3gp2;.3gpp;.amr;.amv;.asf;.avi;.bdmv;.bik;.d2v;.divx;.drc;.dsa;.dsm;.dss;.dsv;.evo;.f4v;.flc;.fli;.flic;.flv;.hdmov;.ifo;.ivf;.m1v;.m2p;.m2t;.m2ts;.m2v;.m4b;.m4p;.m4v;.mkv;.mp2v;.mp4;.mp4v;.mpe;.mpeg;.mpg;.mpls;.mpv2;.mpv4;.mov;.mts;.ogm;.ogv;.pss;.pva;.qt;.ram;.ratdvd;.rm;.rmm;.rmvb;.roq;.rpm;.smil;.smk;.swf;.tp;.tpr;.ts;.vob;.vp6;.webm;.wm;.wmp;.wmv";
+        private static string supportedMovies = ".asx;.dvr-ms;.mp2;.flv;.ts;.3g2;.3gp;.3gp2;.3gpp;.amr;.amv;.asf;.avi;.bdmv;.bik;.d2v;.divx;.drc;.dsa;.dsm;.dss;.dsv;.evo;.f4v;.flc;.fli;.flic;.flv;.hdmov;.ifo;.ivf;.m1v;.m2p;.m2t;.m2ts;.m2v;.m4b;.m4p;.m4v;.mkv;.mp2v;.mp4;.mp4v;.mpe;.mpeg;.mpg;.mpls;.mpv2;.mpv4;.mov;.mts;.ogm;.ogv;.pss;.pva;.qt;.ram;.ratdvd;.rm;.rmm;.rmvb;.roq;.rpm;.smil;.smk;.swf;.tp;.tpr;.ts;.vob;.vp6;.webm;.wm;.wmp;.wmv";
 
 
         private static Encoding Encoding950 = Encoding.GetEncoding(950);
@@ -172,6 +173,7 @@ namespace QTTabBarLib {
         }
 
         private bool CreateThumbnail(string path, ref Size formSize) {
+            StopVideo();
             ApplyRuntimeSettings();
             string ext = Path.GetExtension(path).ToLower();
             StopDocumentPreview();
@@ -289,6 +291,7 @@ namespace QTTabBarLib {
                     pictureBox1.ResumeLayout();
                     pictureBox1.BringToFront();
                     ResumeLayout();
+                    if(ExtIsVideo(ext)) PlayVideo(path, sizeActual);
                     return true;
                 }
                 catch(Exception exception) {
@@ -381,28 +384,54 @@ namespace QTTabBarLib {
             base.Dispose(disposing);
         }
 
+        // the thumbnail stays when the video can't be played.
+        private void PlayVideo(string path, Size size) {
+            try {
+                if(videoHost == null) {
+                    videoPlayer = new System.Windows.Controls.MediaElement {
+                        LoadedBehavior = System.Windows.Controls.MediaState.Manual,
+                        UnloadedBehavior = System.Windows.Controls.MediaState.Manual,
+                        IsMuted = true
+                    };
+                    videoPlayer.MediaOpened += (s, e) => {
+                        if(videoPlayer.Source == null || !videoPlayer.HasVideo) return;
+                        Rectangle area = pictureBox1.Bounds;
+                        videoHost.Bounds = new Rectangle(area.X + (area.Width - videoSize.Width) / 2,
+                                area.Y + (area.Height - videoSize.Height) / 2, videoSize.Width, videoSize.Height);
+                        videoHost.Visible = true;
+                        videoHost.BringToFront();
+                    };
+                    videoPlayer.MediaEnded += (s, e) => videoPlayer.Position = TimeSpan.Zero;
+                    videoPlayer.MediaFailed += (s, e) => StopVideo();
+                    videoHost = new ElementHost { BackColor = Color.Black, Child = videoPlayer, Visible = false };
+                    Controls.Add(videoHost);
+                }
+                videoSize = size;
+                videoPlayer.Source = new Uri(path);
+                videoPlayer.Play();
+            }
+            catch(Exception exception) {
+                QTUtility2.MakeErrorLog(exception, "PlayVideo");
+            }
+        }
+
+        private void StopVideo() {
+            if(videoHost == null || videoPlayer.Source == null) return;
+            videoHost.Visible = false;
+            videoPlayer.Close();
+            videoPlayer.Source = null;
+        }
+
         private static bool ExtIsDefaultImage(string ext) {
             return GetGDIPSupportedImages().Contains(ext.ToLower());
         }
 
-        private static List<string> GetConfiguredImageExts() {
-            return Config.Tips.ImageExt ?? MakeDefaultImgExts();
-        }
-
-        private static List<string> GetConfiguredVideoExts() {
-            return Config.Tips.VideoExt ?? MakeDefaultVideoExts();
-        }
-
-        private static List<string> GetConfiguredTextExts() {
-            return Config.Tips.TextExt ?? new Config._Tips().TextExt;
-        }
-
         private static bool ExtIsImage(string ext) {
-            return (ext.Length != 0 && GetConfiguredImageExts().Contains(ext.ToLower()) && ext != ".ico");
+            return (ext.Length != 0 && Config.Tips.ImageExt.Contains(ext.ToLower()) && ext != ".ico");
         }
 
         private static bool ExtIsVideo(string ext) {
-            return (ext.Length != 0 && GetConfiguredVideoExts().Contains(ext.ToLower()));
+            return (ext.Length != 0 && Config.Tips.VideoExt != null && Config.Tips.VideoExt.Contains(ext.ToLower()));
         }
 
         public static bool ExtIsSupported(string ext) {
@@ -417,7 +446,7 @@ namespace QTTabBarLib {
         }
 
         private static bool ExtIsText(string ext) {
-            return (ext.Length != 0 && GetConfiguredTextExts().Contains(ext.ToLower()));
+            return (ext.Length != 0 && Config.Tips.TextExt.Contains(ext.ToLower()));
         }
 
         private void StopDocumentPreview()
@@ -658,6 +687,7 @@ namespace QTTabBarLib {
             }
             isShowing = false;
             PInvoke.ShowWindow(Handle, 0);
+            StopVideo();
             pictureBox1.Image = null;
             if(ThumbnailVisibleChanged != null) {
                 ThumbnailVisibleChanged(this, new QEventArgs(ArrowDirection.Down));
@@ -667,16 +697,6 @@ namespace QTTabBarLib {
 
         private void InitializeComponent() {
             pictureBox1 = new PictureBox();
-            // Video preview: WPF MediaElement hosted via ElementHost, borderless and fills the preview area
-            videoPlayer = new System.Windows.Controls.MediaElement();
-            videoPlayer.LoadedBehavior = System.Windows.Controls.MediaState.Manual;
-            videoPlayer.UnloadedBehavior = System.Windows.Controls.MediaState.Manual;
-            videoPlayer.ScrubbingEnabled = true;
-            videoHost = new ElementHost();
-            videoHost.Dock = DockStyle.None;
-            videoHost.BackColor = Color.Black;
-            videoHost.Child = videoPlayer;
-            videoHost.Visible = false;
             documentPreviewHost = new Panel();
             documentPreviewHost.BackColor = Color.White;
             documentPreviewHost.Dock = DockStyle.None;
@@ -716,11 +736,6 @@ namespace QTTabBarLib {
             Controls.Add(lblText);
             Controls.Add(pictureBox1);
             Controls.Add(lblInfo);
-            Controls.Add(videoHost);
-            // Keep videoHost between pictureBox1 and lblInfo in the collection: WinForms
-            // docks controls in reverse collection order, so the bottom info bar must be
-            // added after the player to claim its strip before the player fills the rest.
-            Controls.SetChildIndex(videoHost, Controls.IndexOf(lblInfo));
             Controls.Add(documentPreviewHost);
             Controls.SetChildIndex(documentPreviewHost, Controls.IndexOf(lblInfo));
             FormBorderStyle = FormBorderStyle.None;
@@ -1835,18 +1850,11 @@ namespace QTTabBarLib {
         }
 
         internal static List<string> MakeDefaultImgExts() {
-            string strs = GetGDIPSupportedImages();
-            if(QTUtility.IsEmptyStr(strs)) {
-                return new List<string>();
-            }
-            return new List<string>(strs.Split(QTUtility.SEPARATOR_CHAR));
+            return GetGDIPSupportedImages().Split(QTUtility.SEPARATOR_CHAR, StringSplitOptions.RemoveEmptyEntries).ToList();
         }
 
         internal static List<string> MakeDefaultVideoExts() {
-            if(QTUtility.IsEmptyStr(supportedMovies)) {
-                return new List<string>();
-            }
-            return new List<string>(supportedMovies.Split(QTUtility.SEPARATOR_CHAR));
+            return supportedMovies.Split(QTUtility.SEPARATOR_CHAR).Distinct().ToList();
         }
 
         protected override void OnPaintBackground(PaintEventArgs e) {
