@@ -453,57 +453,58 @@ namespace QTTabBarLib {
 
             const string PipeName = "QTTabBarPipe";
             string address = "net.pipe://localhost/" + PipeName + desktopPID;
-            Thread thread = null;
+            // a signal can be missed when the thread is faster than this one, an event can't.
+            ManualResetEventSlim ready = new ManualResetEventSlim(false);
 
             // WFC channels should never be opened on any thread that has a message loop!
             // Otherwise reentrant calls will deadlock, for some reason.
             // So, create a new thread and open the channels there.
-            thread = new Thread(() => {
-                if(isServer && !skipServer) {
-                    serviceHost = new ServiceHost(
-                            typeof(CommService),
-                            new Uri[] { new Uri(address) });
-                    serviceHost.AddServiceEndpoint(
-                            typeof(ICommService),
+            Thread thread = new Thread(() => {
+                try {
+                    if(isServer && !skipServer) {
+                        serviceHost = new ServiceHost(
+                                typeof(CommService),
+                                new Uri[] { new Uri(address) });
+                        serviceHost.AddServiceEndpoint(
+                                typeof(ICommService),
+                                new NetNamedPipeBinding(NetNamedPipeSecurityMode.None) {
+                                    ReceiveTimeout = TimeSpan.MaxValue,
+                                    ReaderQuotas = {MaxArrayLength = int.MaxValue},
+                                    MaxBufferSize = int.MaxValue,
+                                    MaxReceivedMessageSize = int.MaxValue,
+                                },
+                                new Uri(address));
+                        serviceHost.Open();
+                    }
+                
+
+                    commClient = new DuplexClient(new InstanceContext(new CommClient()),
                             new NetNamedPipeBinding(NetNamedPipeSecurityMode.None) {
                                 ReceiveTimeout = TimeSpan.MaxValue,
-                                ReaderQuotas = {MaxArrayLength = int.MaxValue},
+                                ReaderQuotas = { MaxArrayLength = int.MaxValue },
                                 MaxBufferSize = int.MaxValue,
                                 MaxReceivedMessageSize = int.MaxValue,
                             },
-                            new Uri(address));
-                    serviceHost.Open();
-                }
-                
-
-                commClient = new DuplexClient(new InstanceContext(new CommClient()),
-                        new NetNamedPipeBinding(NetNamedPipeSecurityMode.None) {
-                            ReceiveTimeout = TimeSpan.MaxValue,
-                            ReaderQuotas = { MaxArrayLength = int.MaxValue },
-                            MaxBufferSize = int.MaxValue,
-                            MaxReceivedMessageSize = int.MaxValue,
-                        },
-                        new EndpointAddress(address));
-                try {
-                    commClient.Open();
-                    commClient.Channel.Subscribe();
-                    using(new Keychain(rwLockTabBar, false)) {
-                        foreach(IntPtr handle in sdTabHandles.Keys) {
-                            commClient.Channel.PushInstance(handle);
+                            new EndpointAddress(address));
+                    try {
+                        commClient.Open();
+                        commClient.Channel.Subscribe();
+                        using(new Keychain(rwLockTabBar, false)) {
+                            foreach(IntPtr handle in sdTabHandles.Keys) {
+                                commClient.Channel.PushInstance(handle);
+                            }
                         }
                     }
+                    catch(EndpointNotFoundException) {
+                    }
                 }
-                catch(EndpointNotFoundException) {
-                }
-                lock(thread) {
-                    Monitor.Pulse(thread);
+                finally {
+                    ready.Set();
                 }
                 // Yes, we can just let the thread die here.
             });
             thread.Start();
-            lock(thread) {
-                Monitor.Wait(thread);
-            }            
+            ready.Wait();
         }
 
         private static ICommService GetChannel() {
