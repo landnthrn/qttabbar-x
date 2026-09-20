@@ -2315,6 +2315,24 @@ namespace QTTabBarLib {
             if(leave) CloseChosenTabs(tabs, true);
         }
 
+        // the folder of this window went to a tab of another one. sometimes the window stays open anyway.
+        private void CloseCapturedWindowLater() {
+            Timer timer = new Timer { Interval = 2000 };
+            timer.Tick += (sender, e) => {
+                timer.Dispose();
+                if(!fNowQuitting || IsDisposed || !PInvoke.IsWindow(ExplorerHandle)) return;
+                try {
+                    WindowUtils.HideExplorer(ExplorerHandle);
+                    Explorer.Quit();
+                    WindowUtils.CloseExplorer(ExplorerHandle, 0, true);
+                }
+                catch(Exception ex) {
+                    QTUtility2.MakeErrorLog(ex, "closing a captured window");
+                }
+            };
+            timer.Start();
+        }
+
         // the rest of the tabs that came with the folder this window was opened with.
         private void TakeMovedTabs(string path) {
             string[] saved = StaticReg.MovedTabs;
@@ -2627,6 +2645,7 @@ namespace QTTabBarLib {
                                 QTUtility2.log("Close Explorer Explorer.Quit");
                                 Explorer.Quit();
                             }
+                            CloseCapturedWindowLater();
                         }
                         QTUtility2.log("DoFirstNavigation return");
                         return;
