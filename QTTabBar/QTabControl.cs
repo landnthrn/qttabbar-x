@@ -1685,11 +1685,20 @@ namespace QTTabBarLib {
             base.OnMouseLeave(e);
         }
 
+        // true while a pressed tab can still be dragged out of the tab row.
+        internal bool IsItemDragPending {
+            get { return draggingTab != null; }
+        }
+
+        internal bool IsPastDragOutLine(Point clientPoint) {
+            return TabDragRules.IsPast(ClientRectangle, clientPoint, TabDragRules.DragOutDistance,
+                    WindowUtils.GetWindowDpi(Handle));
+        }
+
         protected override void OnMouseMove(MouseEventArgs e) {
             int num;
-            if(((e.Button == MouseButtons.Right || e.Button == MouseButtons.Left) &&
-                    !RectangleToScreen(ClientRectangle).Contains(MousePosition)) &&
-                    ((ItemDrag != null) && (draggingTab != null))) {
+            if((e.Button == MouseButtons.Right || e.Button == MouseButtons.Left) &&
+                    ItemDrag != null && draggingTab != null && IsPastDragOutLine(e.Location)) {
                 QTabItem dragItem = draggingTab;
                 draggingTab = null;
                 ItemDrag(this, new ItemDragEventArgs(e.Button, dragItem));

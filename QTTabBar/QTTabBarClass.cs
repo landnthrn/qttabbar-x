@@ -7175,6 +7175,10 @@ namespace QTTabBarLib {
 
 
 
+        private static bool CanDragTabOut(QTabItem item) {
+            return item != null && Config.DragDrop.TabDragSourceEnabled && !string.IsNullOrEmpty(item.CurrentPath);
+        }
+
         private void tabControl1_ItemDrag(object sender, ItemDragEventArgs e) {
             QTabItem item = (QTabItem)e.Item;
             string currentPath = item.CurrentPath;
@@ -7271,7 +7275,11 @@ namespace QTTabBarLib {
             RECT rect;
             if((tabControl1.Capture && (((e.X < 0) || (e.Y < 0)) || ((e.X > tabControl1.Width) || (e.Y > tabControl1.Height)))) && (PInvoke.GetWindowRect(ReBarHandle, out rect) && !PInvoke.PtInRect(ref rect, tabControl1.PointToScreen(e.Location)))) {
                 Cursor = Cursors.Default;
-                tabControl1.Capture = false;
+                tabDuplicateDropIndex = -1;
+                // keep the capture while the tab can still be dragged out.
+                if(!tabControl1.IsItemDragPending || !CanDragTabOut(DraggingTab ?? ContextMenuedTab)) {
+                    tabControl1.Capture = false;
+                }
             }
             else if((NowTabDragging && (DraggingTab != null)) && ((ModifierKeys & Keys.Shift) != Keys.Shift)) {
                 if(Explorer.Busy || (MouseButtons != MouseButtons.Left)) {
