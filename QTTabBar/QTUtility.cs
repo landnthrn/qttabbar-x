@@ -106,7 +106,7 @@ namespace QTTabBarLib {
         private static readonly object EmbeddedAssemblySync = new object();
 
         // �Ƿ�Ϊ����ģʽ
-        internal static bool InNightMode;
+        internal static bool InNightMode = getNightMode();
 
         // {
         //     get { return getNightMode(); }
@@ -151,7 +151,7 @@ namespace QTTabBarLib {
                 }
                 SingleClickMode = flag1;
                 ShowInfoTip = flag2;*/
-                InNightMode = true; // getNightMode();
+                InNightMode = getNightMode();
             // }
             // catch (Exception ex)
             // {
