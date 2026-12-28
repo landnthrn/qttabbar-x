@@ -178,11 +178,11 @@ namespace QuizoPlugins {
                 using (StreamWriter writer = new StreamWriter(path, true))
                 {
                     writer.WriteLine(DateTime.Now.ToString());
-                    writer.WriteLine(".NET 版本: " + Environment.Version);
-                    writer.WriteLine("操作系统版本: " + Environment.OSVersion.Version + " Major: " + Environment.OSVersion.Version.Major);
+                    writer.WriteLine(".NET version: " + Environment.Version);
+                    writer.WriteLine("OS version: " + Environment.OSVersion.Version + " Major: " + Environment.OSVersion.Version.Major);
                     if (!String.IsNullOrEmpty(optional))
                     {
-                        writer.WriteLine("错误信息: " + optional);
+                        writer.WriteLine("Message: " + optional);
                     }
                     if (ex == null)
                     {

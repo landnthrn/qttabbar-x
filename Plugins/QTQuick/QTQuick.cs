@@ -52,7 +52,7 @@ namespace Qwop {
     ///		
     ///			Author, Name, Version, and Description are used in Options -> Plugins tab.
     /// </summary>
-    [Plugin(PluginType.Interactive, Author = "indiff", Name = "快捷", Version = "1.0.0.1", Description = "打开QT选项;升级重启资源管理器")]
+    [Plugin(PluginType.Interactive, Author = "indiff", Name = "Quick", Version = "1.0.0.1", Description = "Menu of handy system shortcuts")]
     public class QTQuickButton : IBarDropButton
     {
         static readonly bool IsWin7 = Environment.OSVersion.Version >= new Version(6, 1);
@@ -62,7 +62,7 @@ namespace Qwop {
         private IShellBrowser shellBrowser;
 
         private bool fFirstMenuDropDown = true;
-        private string text = "快捷";
+        private string text = "Quick";
         private string REG_ENV_PATH = @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment";
         private List<Address> lstSelectedItems = new List<Address>();
 
@@ -241,22 +241,22 @@ namespace Qwop {
             this.menu = menu;
 
             if(fFirstMenuDropDown) {
-                menu.Items.Add(new ToolStripMenuItem("我的文档"));
-                menu.Items.Add(new ToolStripMenuItem("控制面板\\所有控制面板项\\系统"));
-                menu.Items.Add(new ToolStripMenuItem("控制面板\\所有控制面板项\\个性化"));   
-                menu.Items.Add(new ToolStripMenuItem("控制面板\\所有控制面板项\\网络连接"));
+                menu.Items.Add(new ToolStripMenuItem("My Documents"));
+                menu.Items.Add(new ToolStripMenuItem("Control Panel\\System"));
+                menu.Items.Add(new ToolStripMenuItem("Control Panel\\Personalization"));   
+                menu.Items.Add(new ToolStripMenuItem("Control Panel\\Network Connections"));
               //  menu.Items.Add(new ToolStripMenuItem("设置当前目录JAVA_HOME"));
               //  menu.Items.Add(new ToolStripMenuItem("设置当前目录M2_HOME"));
-                menu.Items.Add(new ToolStripMenuItem("查看系统信息"));
-                menu.Items.Add(new ToolStripMenuItem("重启资源管理器")); 
-                menu.Items.Add(new ToolStripMenuItem("关机"));
+                menu.Items.Add(new ToolStripMenuItem("System information"));
+                menu.Items.Add(new ToolStripMenuItem("Restart Explorer")); 
+                menu.Items.Add(new ToolStripMenuItem("Shut down"));
 
               //  menu.Items.Add(new ToolStripMenuItem("设置当前目录ANT_HOME"));
              //   menu.Items.Add(new ToolStripMenuItem("设置当前目录MVND_HOME"));
 
-                menu.Items.Add(new ToolStripMenuItem("设置Path"));
-                menu.Items.Add(new ToolStripMenuItem("删除QTTabGroup（启动项）"));
-                menu.Items.Add(new ToolStripMenuItem("打开QTTabBar异常日志"));
+                menu.Items.Add(new ToolStripMenuItem("Set PATH"));
+                menu.Items.Add(new ToolStripMenuItem("Remove QTTabGroup (startup entry)"));
+                menu.Items.Add(new ToolStripMenuItem("Open the QTTabBar error log"));
 
                 // menu.Items.Add(new ToolStripMenuItem("Test selection"));
                 fFirstMenuDropDown = false;
@@ -341,7 +341,7 @@ namespace Qwop {
 
                         if (String.IsNullOrEmpty(selectedPath) || !Directory.Exists(selectedPath))
                         {
-                            MessageBox.Show("当前目录已经删除");
+                            MessageBox.Show("The current folder no longer exists");
                            // QTUtility.SoundPlay();
                             return;
                         }
@@ -349,7 +349,7 @@ namespace Qwop {
 
                         if (String.IsNullOrEmpty(binPath) || !Directory.Exists(binPath))
                         {
-                            MessageBox.Show("bin目录不存在");
+                            MessageBox.Show("There is no bin folder");
                            // QTUtility.SoundPlay();
                             return;
                         }
@@ -358,7 +358,7 @@ namespace Qwop {
 
                         if (String.IsNullOrEmpty(libPath) || !Directory.Exists(libPath))
                         {
-                            MessageBox.Show("lib目录不存在");
+                            MessageBox.Show("There is no lib folder");
                           //  QTUtility.SoundPlay();
                             return;
                         }
@@ -373,7 +373,7 @@ namespace Qwop {
                                 envKey.SetValue("CLASSPATH", @".;%JAVA_HOME%\lib\tools.jar;%JAVA_HOME%\lib\dt.jar;" );
                             }
                             SendNotifyMessage((IntPtr)HWND_BROADCAST, WM_SETTINGCHANGE, (UIntPtr)0, "Environment");
-                            MessageBox.Show("设置JAVA_HOME成功");
+                            MessageBox.Show("JAVA_HOME was set");
                         }
                         break;
                     }
@@ -388,14 +388,14 @@ namespace Qwop {
 
 
                             if(String.IsNullOrEmpty(selectedPath) || !Directory.Exists(selectedPath)) {
-                                MessageBox.Show("当前目录已经删除");
+                                MessageBox.Show("The current folder no longer exists");
                                // QTUtility.SoundPlay();
                                 return;
                             }
 
  
                             if(String.IsNullOrEmpty(binPath) || !Directory.Exists(binPath)) {
-                                MessageBox.Show("bin目录不存在");
+                                MessageBox.Show("There is no bin folder");
                               //  QTUtility.SoundPlay();
                                 return;
                             }
@@ -403,7 +403,7 @@ namespace Qwop {
 
  
                             if(String.IsNullOrEmpty(libPath) || !Directory.Exists(libPath)) {
-                                MessageBox.Show("lib目录不存在");
+                                MessageBox.Show("There is no lib folder");
                               //  QTUtility.SoundPlay();
                                 return;
                             }
@@ -411,7 +411,7 @@ namespace Qwop {
                             /*
  
                             if(String.IsNullOrEmpty(toolsJar) || !File.Exists(toolsJar)) {
-                                MessageBox.Show("toolsJar不存在");
+                                MessageBox.Show("tools.jar was not found");
                                 QTUtility.SoundPlay();
                                 return;
                             }
@@ -419,7 +419,7 @@ namespace Qwop {
 
  
                             if(String.IsNullOrEmpty(toolsJar) || !File.Exists(dtJar)) {
-                                MessageBox.Show("dtJar不存在");
+                                MessageBox.Show("dt.jar was not found");
                                 QTUtility.SoundPlay();
                                 return;
                             }
@@ -458,7 +458,7 @@ namespace Qwop {
                             //                    .Invoke();
                             Thread.Sleep(800);
 
-                            MessageBox.Show("设置JAVA_HOME成功");
+                            MessageBox.Show("JAVA_HOME was set");
                             break;
                         }
                     case 55:
@@ -471,7 +471,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(selectedPath) || !Directory.Exists(selectedPath))
                             {
-                                MessageBox.Show("当前目录已经删除");
+                                MessageBox.Show("The current folder no longer exists");
                                // QTUtility.SoundPlay();
                                 return;
                             }
@@ -479,7 +479,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(binPath) || !Directory.Exists(binPath))
                             {
-                                MessageBox.Show("bin目录不存在");
+                                MessageBox.Show("There is no bin folder");
                              //   QTUtility.SoundPlay();
                                 return;
                             }
@@ -489,7 +489,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(mvnCmd) || !File.Exists(mvnCmd))
                             {
-                                MessageBox.Show("mvnCmd不存在");
+                                MessageBox.Show("mvn.cmd was not found");
                               //  QTUtility.SoundPlay();
                                 return;
                             }
@@ -520,7 +520,7 @@ namespace Qwop {
                                 envKey.SetValue("M2_HOME", selectedPath);
 
                                 SendNotifyMessage((IntPtr)HWND_BROADCAST, WM_SETTINGCHANGE, (UIntPtr)0, "Environment");
-                                MessageBox.Show("设置M2_HOME成功");
+                                MessageBox.Show("M2_HOME was set");
                             }
                             break;
                         }
@@ -600,7 +600,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(selectedPath) || !Directory.Exists(selectedPath))
                             {
-                                MessageBox.Show("当前目录已经删除");
+                                MessageBox.Show("The current folder no longer exists");
                                // QTUtility.SoundPlay();
                                 return;
                             }
@@ -608,7 +608,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(binPath) || !Directory.Exists(binPath))
                             {
-                                MessageBox.Show("bin目录不存在");
+                                MessageBox.Show("There is no bin folder");
                                // QTUtility.SoundPlay();
                                 return;
                             }
@@ -616,7 +616,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(antCmd) || !File.Exists(antCmd))
                             {
-                                MessageBox.Show("antCmd不存在");
+                                MessageBox.Show("ant.cmd was not found");
                               //  QTUtility.SoundPlay();
                                 return;
                             }
@@ -628,7 +628,7 @@ namespace Qwop {
                                 envKey.SetValue("ANT_HOME", selectedPath);
                                 envKey.SetValue("PATH", joinDevPath(oldPath));
                                 SendNotifyMessage((IntPtr)HWND_BROADCAST, WM_SETTINGCHANGE, (UIntPtr)0, "Environment");
-                                MessageBox.Show("设置ANT_HOME成功");
+                                MessageBox.Show("ANT_HOME was set");
                             }
                             break;
                         }
@@ -641,7 +641,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(selectedPath) || !Directory.Exists(selectedPath))
                             {
-                                MessageBox.Show("当前目录已经删除");
+                                MessageBox.Show("The current folder no longer exists");
                                // QTUtility.SoundPlay();
                                 return;
                             }
@@ -649,7 +649,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(binPath) || !Directory.Exists(binPath))
                             {
-                                MessageBox.Show("bin目录不存在");
+                                MessageBox.Show("There is no bin folder");
                              //   QTUtility.SoundPlay();
                                 return;
                             }
@@ -657,7 +657,7 @@ namespace Qwop {
 
                             if (String.IsNullOrEmpty(mvndexe) || !File.Exists(mvndexe))
                             {
-                                MessageBox.Show("mvndexe不存在");
+                                MessageBox.Show("mvnd.exe was not found");
                              //   QTUtility.SoundPlay();
                                 return;
                             }
@@ -669,7 +669,7 @@ namespace Qwop {
                                 envKey.SetValue("MVND_HOME", selectedPath);
                                 envKey.SetValue("PATH", joinDevPath(oldPath));
                                 SendNotifyMessage((IntPtr)HWND_BROADCAST, WM_SETTINGCHANGE, (UIntPtr)0, "Environment");
-                                MessageBox.Show("设置MVND_HOME成功");
+                                MessageBox.Show("MVND_HOME was set");
                             }
                             break;
                         }
@@ -740,7 +740,7 @@ namespace Qwop {
                                 }).Start();*/
                             }
                             else {
-                                MessageBox.Show( "未找到可执行文件SetHome");
+                                MessageBox.Show( "SetHome.exe was not found");
                             }
                             break;
                         }

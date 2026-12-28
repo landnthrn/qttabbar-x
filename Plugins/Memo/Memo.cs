@@ -24,7 +24,7 @@ using QTPlugin;
 using QTPlugin.Interop;
 
 namespace QuizoPlugins {
-    [Plugin(PluginType.Background, Author = "Quizo", Name = "Ordner-Memo", Version = "1.0.0.0", Description = "Notizen für Ordner anzeigen und verwalten.")]
+    [Plugin(PluginType.Background, Author = "Quizo", Name = "Folder Memo", Version = "1.0.0.0", Description = "Attaches notes to your folders.")]
  //	[Plugin(PluginType.Interactive, Author = "indiff", Name = "文件夹备忘录", Version = "1.0.0.0", Description = "文件夹备忘录")]
     public class Memo : IPluginClient {
         internal static byte[] ConfigValues = new byte[4];

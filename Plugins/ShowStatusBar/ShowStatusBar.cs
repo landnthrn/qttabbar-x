@@ -23,7 +23,7 @@ using QTPlugin.Interop;
 
 namespace QuizoPlugins {
     // [Plugin(PluginType.Background, Author = "Quizo", Name = "Show StatusBar", Version = "0.9.0.0", Description = "ShowStatusBar")]
-    [Plugin(PluginType.Background, Author = "indiff", Name = "ÏÔÊ¾×´Ì¬À¸", Version = "0.9.0.0", Description = "ÏÔÊ¾×´Ì¬À¸")]
+    [Plugin(PluginType.Background, Author = "indiff", Name = "Show Status Bar", Version = "0.9.0.0", Description = "Toggles the status bar")]
     public class ShowStatusBar : IPluginClient {
         private IPluginServer pluginServer;
         private IShellBrowser shellBrowser;
@@ -54,7 +54,7 @@ namespace QuizoPlugins {
 
         public bool QueryShortcutKeys(out string[] actions) {
           //  actions = new string[] { "Show statusbar" };
-            actions = new string[] { "ÏÔÊ¾×´Ì¬À¸" };
+            actions = new string[] { "Status bar" };
             return true;
         }
 
