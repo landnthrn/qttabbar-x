@@ -183,6 +183,10 @@ namespace QTTabBarLib {
             }
         }
 
+        private static string ExtraPluginsPath {
+            get { return Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\StartTabRight.dll"; }
+        }
+
         /// <summary>
         /// 加载一个默认的 插件， 如果存在的话！ TODO
         /// </summary>
@@ -205,7 +209,8 @@ namespace QTTabBarLib {
                 Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\QTWindowManager.dll", 
                // Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\SampleSplitButton.dll",                 
                 Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\ShowStatusBar.dll", 
-                Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\ActivateByMouseHover.dll"
+                Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\ActivateByMouseHover.dll",
+                ExtraPluginsPath
             };
 
             List<string> lists = new List<string>();

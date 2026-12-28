@@ -158,6 +158,10 @@ Language="1033"
                     <File Id="f18" Name="ShowStatusBar.dll" Source="..\Plugins\ShowStatusBar\bin\Release\ShowStatusBar.dll" KeyPath="yes" />
                   </Component>
 
+                  <Component Id="StartTabRight" Win64="yes" Guid="27af1a85-9a08-4c20-bdeb-d73fd4bd9574" DisableRegistryReflection="yes">
+                    <File Id="f22" Name="StartTabRight.dll" Source="..\Plugins\StartTabRight\bin\Release\StartTabRight.dll" KeyPath="yes" />
+                  </Component>
+
                   <Component Id="SetHome" Win64="yes" Guid="27af1a85-9a08-4c18-bdeb-d73fd4bd9571" DisableRegistryReflection="yes">
                     <File Id="f19" Name="SetHome.exe" Source="..\SetHome\bin\Release\SetHome.exe" KeyPath="yes" />
                   </Component>
@@ -382,6 +386,7 @@ Language="1033"
             <ComponentRef Id="QTViewModeButton" />
           <!--<ComponentRef Id="SampleSplitButton" /> -->
             <ComponentRef Id="ShowStatusBar" />
+            <ComponentRef Id="StartTabRight" />
             <ComponentRef Id="ActivateByMouseHover" />
             <ComponentRef Id="SetHome" />
             <ComponentRef Id="config" />

@@ -59,7 +59,8 @@ try {
         'Plugins\QTFolderButton\QTFolderButton.csproj',
         'Plugins\QTViewModeButton\ViewModeButton.csproj',
         'Plugins\ActivateByMouseHover\ActivateByMouseHover.csproj',
-        'Plugins\ShowStatusBar\ShowStatusBar.csproj'
+        'Plugins\ShowStatusBar\ShowStatusBar.csproj',
+        'Plugins\StartTabRight\StartTabRight.csproj'
     )
     foreach ($project in $managedProjects) {
         Invoke-CleanBuild $project
