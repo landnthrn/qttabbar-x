@@ -22,6 +22,19 @@ using QTTabBarLib.Interop;
 
 namespace QTTabBarLib {
     internal static class WindowUtils {
+        internal static int GetWindowDpi(IntPtr hwnd) {
+            try {
+                int dpi = PInvoke.GetDpiForWindow(hwnd);
+                return dpi > 0 ? dpi : 96;
+            }
+            catch(EntryPointNotFoundException) {
+                // before windows 10 1607 every window uses the system DPI.
+                using(System.Drawing.Graphics g = System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) {
+                    return (int)g.DpiX;
+                }
+            }
+        }
+
         public static void BringExplorerToFront(IntPtr hwndExplr) {
             PInvoke.ShowWindow(hwndExplr, PInvoke.IsIconic(hwndExplr) ? 9 : 5);
             PInvoke.SetForegroundWindow(hwndExplr);

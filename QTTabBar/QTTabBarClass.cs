@@ -73,6 +73,8 @@ namespace QTTabBarLib {
         private Rectangle DraggingDestRect;
         private QTabItem DraggingTab;
         private int tabDuplicateDropIndex = -1;
+        private Rectangle tabDragStartRect;
+        private bool tabDragCrossedLine;
         private DropTargetWrapper dropTargetWrapper;
         private NativeWindowController explorerController;
         
@@ -4182,7 +4184,8 @@ namespace QTTabBarLib {
                     return false;
 
                 case Keys.ControlKey:
-                    if(!fRepeat && NowTabDragging && DraggingTab != null && tabControl1.GetTabMouseOn() == null) {
+                    if(!fRepeat && NowTabDragging && DraggingTab != null && tabControl1.GetTabMouseOn() == null &&
+                            IsPastCopyLine(tabControl1.PointToClient(MousePosition))) {
                         Cursor = GetCursor(false);
                     }
                     break;
@@ -7227,14 +7230,24 @@ namespace QTTabBarLib {
             }
         }
 
+        // copying a tab by dragging only starts this far away from where the tab was grabbed.
+        private bool IsPastCopyLine(Point clientPoint) {
+            return TabDragRules.IsPast(tabDragStartRect, clientPoint, TabDragRules.CopyDistance,
+                    WindowUtils.GetWindowDpi(tabControl1.Handle));
+        }
+
         private void tabControl1_MouseDown(object sender, MouseEventArgs e) {
             QTabItem tabMouseOn = tabControl1.GetTabMouseOn();
             DraggingTab = null;
             tabDuplicateDropIndex = -1;
+            tabDragCrossedLine = false;
             if(tabMouseOn != null) {
                 if(e.Button == MouseButtons.Left) {
                     NowTabDragging = true;
                     DraggingTab = tabMouseOn;
+                    tabDragStartRect = Rectangle.Union(
+                            tabControl1.GetTabRect(tabControl1.TabPages.IndexOf(tabMouseOn), false),
+                            new Rectangle(e.Location, new Size(1, 1)));
                 }
                 else if(e.Button == MouseButtons.Right) {
                     ContextMenuedTab = tabMouseOn;
@@ -7276,9 +7289,12 @@ namespace QTTabBarLib {
                     int num;
                     QTabItem tabMouseOn = tabControl1.GetTabMouseOn(out num);
                     int index = tabControl1.TabPages.IndexOf(DraggingTab);
+                    bool pastCopyLine = IsPastCopyLine(e.Location);
                     if((num > (tabControl1.TabCount - 1)) || (num < 0)) {
-                        if((num == -1) && (ModifierKeys == Keys.Control)) {
+                        tabDuplicateDropIndex = -1;
+                        if((num == -1) && (ModifierKeys == Keys.Control) && pastCopyLine) {
                             Cursor = GetCursor(false);
+                            tabDragCrossedLine = true;
                             DraggingDestRect = new Rectangle(1, 0, 0, 0);
                         }
                         else {
@@ -7292,8 +7308,15 @@ namespace QTTabBarLib {
                             bool duplicate = Config.DragDrop.TabBarDropAllowDuplicate &&
                                     (ModifierKeys & Keys.Control) == Keys.Control;
                             if(duplicate) {
-                                tabDuplicateDropIndex = num;
-                                Cursor = GetCursor(true);
+                                if(pastCopyLine) {
+                                    tabDuplicateDropIndex = num;
+                                    tabDragCrossedLine = true;
+                                    Cursor = GetCursor(false);
+                                }
+                                else {
+                                    tabDuplicateDropIndex = -1;
+                                    Cursor = Cursors.Default;
+                                }
                                 return;
                             }
                             tabDuplicateDropIndex = -1;
@@ -7336,7 +7359,14 @@ namespace QTTabBarLib {
             QTabItem tabMouseOn = tabControl1.GetTabMouseOn();
             if(NowTabDragging && e.Button == MouseButtons.Left) {
                 Keys modifierKeys = ModifierKeys;
-                if(DraggingTab != null && tabDuplicateDropIndex >= 0 &&
+                bool pastCopyLine = IsPastCopyLine(e.Location);
+                if(DraggingTab != null && !pastCopyLine && !tabDragCrossedLine &&
+                        DraggingDestRect == Rectangle.Empty &&
+                        (modifierKeys & Keys.Control) == Keys.Control) {
+                    // a ctrl+click that slips a few pixels off the tab is still a click on that tab.
+                    tabMouseOn = DraggingTab;
+                }
+                if(DraggingTab != null && tabDuplicateDropIndex >= 0 && pastCopyLine &&
                         Config.DragDrop.TabBarDropTargetEnabled &&
                         Config.DragDrop.TabBarDropAcceptSameTabBar &&
                         Config.DragDrop.TabBarDropAllowDuplicate &&
@@ -7350,7 +7380,7 @@ namespace QTTabBarLib {
                             Config.DragDrop.TabBarDropAcceptSameTabBar &&
                             Config.DragDrop.TabBarDropAllowDuplicate &&
                             (modifierKeys == Keys.Control || modifierKeys == (Keys.Control | Keys.Shift)) &&
-                            tabDuplicateDropIndex < 0) {
+                            pastCopyLine && tabDuplicateDropIndex < 0) {
                         bool cloning = false;
                         Point pt = tabControl1.PointToScreen(e.Location);
                         if(!QTUtility.IsXP) {
@@ -7377,7 +7407,7 @@ namespace QTTabBarLib {
                         }
                     }
                 } 
-                else if(tabMouseOn == DraggingTab && DraggingDestRect == Rectangle.Empty) {
+                else if(tabMouseOn == DraggingTab && DraggingDestRect == Rectangle.Empty && !tabDragCrossedLine) {
                     MouseChord chord = QTUtility.MakeMouseChord(MouseChord.Left, ModifierKeys);
                     BindAction action;
                     if(Config.Mouse.TabActions.TryGetValue(chord, out action)) {
