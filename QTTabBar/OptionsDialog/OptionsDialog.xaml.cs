@@ -163,6 +163,7 @@ namespace QTTabBarLib {
                 ApplyColors(QTUtility.InNightMode);
                 Height = Math.Min(Height, SystemParameters.WorkArea.Height);
                 Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+                MinWidth = Math.Min(MinWidth, Width);
                 
                 // this.LoadViewFromUri("/QTTabBar;component/optionsdialog/optionsdialog.xaml");
                 // this.DataContext = container.Resolve<LoginViewModel>((typeof(LoginView),this));
