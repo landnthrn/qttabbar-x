@@ -1028,7 +1028,8 @@ namespace QTTabBarLib {
                 QTUtility2.log("OnExplorerAttached SwitchNighMode");
                 Config.Skin.SwitchNighMode(QTUtility.InNightMode);
                 ConfigManager.UpdateConfig(true);
-                PInvoke.SetRedraw(ExplorerHandle, true);
+                // don't send WM_SETREDRAW here: on a window that isn't shown yet it sets
+                // the visible flag, so the taskbar is never told that the window opened.
                 PInvoke.RedrawWindow(ExplorerHandle, IntPtr.Zero, IntPtr.Zero, 0x289);
                 // If the TabBar and its PluginManager already exist, that means
                 // the ButtonBar must have been closed when the Explorer window

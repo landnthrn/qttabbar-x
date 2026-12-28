@@ -619,7 +619,6 @@ namespace QTTabBarLib {
                             Config.Skin.SwitchNighMode(QTUtility.InNightMode ); // ����ر��Զ���ɫ�򲻽��б�ɫ
                             ConfigManager.UpdateConfig(true);
                             this.tabControl1.InitializeColors();
-                            PInvoke.SetRedraw(ExplorerHandle, true);
                             PInvoke.RedrawWindow(ExplorerHandle, IntPtr.Zero, IntPtr.Zero, 0x289);
                             break;
 
