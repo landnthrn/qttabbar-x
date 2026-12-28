@@ -146,7 +146,8 @@ namespace QTTabBarLib {
         private void tvwApps_PreviewKeyDown(object sender, KeyEventArgs e) {
             if(NewHotkeyRequested == null) return;
             AppEntry entry = tvwApps.SelectedItem as AppEntry;
-            if(entry == null || entry.IsFolder) return;
+            // keys typed into the name box are text, not a new hotkey.
+            if(entry == null || entry.IsFolder || entry.IsEditing || e.OriginalSource is TextBox) return;
             Keys newKey;
             if(!NewHotkeyRequested(e, entry.ShortcutKey, out newKey)) return;
             entry.ShortcutKey = newKey;

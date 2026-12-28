@@ -148,7 +148,8 @@ namespace QTTabBarLib {
         private void tvwGroups_PreviewKeyDown(object sender, KeyEventArgs e) {
             if(NewHotkeyRequested == null) return;
             GroupEntry entry = tvwGroups.SelectedItem as GroupEntry;
-            if(entry == null) return;
+            // keys typed into the name box are text, not a new hotkey.
+            if(entry == null || entry.IsEditing || e.OriginalSource is TextBox) return;
             Keys newKey;
             if(!NewHotkeyRequested(e, entry.ShortcutKey, out newKey)) return;
             entry.ShortcutKey = newKey;
