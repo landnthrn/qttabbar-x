@@ -535,8 +535,8 @@ namespace QTTabBarLib {
                 if(fDrawDropTarget) {
                     return;
                 }
-                using(Pen pen = new Pen(Color.Black, 2f)) {
-                    using(Pen pen2 = new Pen(Color.Black, 1f)) {
+                using(Pen pen = new Pen(MenuColors.Current.Text, 2f)) {
+                    using(Pen pen2 = new Pen(MenuColors.Current.Text, 1f)) {
                         if(fTop) {
                             e.Graphics.DrawLine(pen, 3, bounds.Top, bounds.Right - 2, bounds.Top);
                             e.Graphics.DrawLine(pen2, 3, bounds.Top - 3, 3, bounds.Top + 2);

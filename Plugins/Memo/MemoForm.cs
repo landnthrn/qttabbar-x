@@ -181,6 +181,13 @@ namespace QuizoPlugins {
         }
 
         private void contextMenuStrip1_Opening(object sender, CancelEventArgs e) {
+            if(owner.MenuRenderer != null) {
+                contextMenuStrip1.Renderer = owner.MenuRenderer;
+                // the slider has to be told the background color of the menu.
+                object light = Microsoft.Win32.Registry.GetValue(
+                    @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1);
+                toolStripTrackBar.BackColor = 0.Equals(light) ? Color.FromArgb(38, 38, 41) : Color.FromArgb(249, 249, 249);
+            }
             if(richTextBox1.SelectionLength < 1) {
                 colorToolStripMenuItem.Visible = defaultToolStripMenuItem.Visible = defaultFontToolStripMenuItem.Visible = false;
                 toolStripTrackBar.Visible = true;

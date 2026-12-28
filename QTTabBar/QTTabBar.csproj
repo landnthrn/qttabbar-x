@@ -519,6 +519,7 @@
     <Compile Include="TabSkinGeometry.cs" />
     <Compile Include="TabDragRules.cs" />
     <Compile Include="GroupLocks.cs" />
+    <Compile Include="MenuColors.cs" />
     <Compile Include="ExtraPluginIds.cs" />
     <Compile Include="TabButtonImageGeometry.cs" />
     <Compile Include="QTabItem.cs" />

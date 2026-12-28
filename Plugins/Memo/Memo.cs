@@ -44,6 +44,10 @@ namespace QuizoPlugins {
             }
         }
 
+        internal ToolStripRenderer MenuRenderer {
+            get { return pluginServer == null ? null : pluginServer.GetMenuRenderer(); }
+        }
+
         public void OnMenuItemClick(MenuType menuType, string menuText, ITab tab) {
             ShowMemoForm(tab.Address.Path, true);
         }

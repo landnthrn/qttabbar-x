@@ -325,21 +325,6 @@ namespace QTTabBarLib {
     }
 
     internal sealed class VistaMenuRenderer : ToolStripSystemRenderer {
-        private static Bitmap bmpCheck = Resources_Image.imgVistaMenu_Check;
-        private static Bitmap bmpLB = Resources_Image.imgVistaMenu_LB;
-        private static Bitmap bmpLM = Resources_Image.imgVistaMenu_LM;
-        private static Bitmap bmpLT = Resources_Image.imgVistaMenu_LT;
-        private static Bitmap bmpMB = Resources_Image.imgVistaMenu_MB;
-        private static Bitmap bmpMM = Resources_Image.imgVistaMenu_MM;
-        private static Bitmap bmpMT = Resources_Image.imgVistaMenu_MT;
-        private static Bitmap bmpRB = Resources_Image.imgVistaMenu_RB;
-        private static Bitmap bmpRM = Resources_Image.imgVistaMenu_RM;
-        private static Bitmap bmpRT = Resources_Image.imgVistaMenu_RT;
-        private static Color clrBG = Color.FromArgb(240, 240, 240);
-        private static Color clrGray = Color.FromArgb(0x80, 0x80, 0x80);
-        private static Color clrLight = Color.FromArgb(0xe3, 0xe3, 0xe3);
-        private static Color clrLightLight = Color.White;
-        private static Color clrTxt = Color.Black;
         private bool fNoPrefix;
 
         public VistaMenuRenderer(bool fNoPrefix) {
@@ -347,61 +332,56 @@ namespace QTTabBarLib {
         }
 
         protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) {
-            e.ArrowColor = e.Item.Enabled ? clrTxt : clrGray;
+            e.ArrowColor = e.Item.Enabled ? MenuColors.Current.Text : MenuColors.Current.Dim;
             base.OnRenderArrow(e);
         }
 
         protected override void OnRenderImageMargin(ToolStripRenderEventArgs e) {
-            if(e.ToolStrip.RightToLeft == RightToLeft.No) {
-                using(Pen pen = new Pen(clrLight)) {
-                    e.Graphics.DrawLine(pen, 
-                        new Point(e.AffectedBounds.Width - 2, 0), 
-                        new Point(e.AffectedBounds.Width - 2, e.AffectedBounds.Height));
-                }
-                using(Pen pen2 = new Pen(clrLightLight)) {
-                    e.Graphics.DrawLine(pen2, 
-                        new Point(e.AffectedBounds.Width - 1, 0), 
-                        new Point(e.AffectedBounds.Width - 1, e.AffectedBounds.Height));
-                    return;
-                }
-            }
-            using(Pen pen3 = new Pen(clrLight)) {
-                e.Graphics.DrawLine(pen3, 
-                    new Point(e.ToolStrip.Width - e.ToolStrip.Padding.Right, 0), 
-                    new Point(e.ToolStrip.Width - e.ToolStrip.Padding.Right, e.AffectedBounds.Height));
-            }
-            using(Pen pen4 = new Pen(clrLightLight)) {
-                e.Graphics.DrawLine(pen4, 
-                    new Point((e.ToolStrip.Width - e.ToolStrip.Padding.Right) + 1, 0), 
-                    new Point((e.ToolStrip.Width - e.ToolStrip.Padding.Right) + 1, e.AffectedBounds.Height));
-            }
+            // same background as the rest of the menu.
         }
 
         protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e) {
             ToolStripDropDownMenu toolStrip = e.ToolStrip as ToolStripDropDownMenu;
-            if(toolStrip != null) {
-                if(!toolStrip.ShowImageMargin) {
-                    e.Graphics.DrawImage(bmpCheck, new Rectangle(3, 0, 0x16, Math.Min(0x16, e.Item.Size.Height)));
+            if(toolStrip == null) return;
+            MenuColors colors = MenuColors.Current;
+            Rectangle rect = e.ImageRectangle;
+            if(rect.IsEmpty) rect = new Rectangle(6, (e.Item.Height - 16) / 2, 16, 16);
+
+            // without a column of its own, the check shares the place with the item's icon.
+            if(e.Item.Image != null && !toolStrip.ShowCheckMargin) {
+                rect.Inflate(2, 2);
+                using(SolidBrush brush = new SolidBrush(colors.Marked)) {
+                    e.Graphics.FillRectangle(brush, rect);
                 }
-                else {
-                    Rectangle rect = new Rectangle(7, 2, 0x12, 0x12);
-                    using(SolidBrush brush = new SolidBrush(Color.FromArgb(0x80, SystemColors.Highlight))) {
-                        e.Graphics.FillRectangle(brush, rect);
-                        e.Graphics.DrawRectangle(SystemPens.Highlight, rect);
-                    }
-                }
+                return;
             }
+            float size = Math.Min(rect.Width, rect.Height);
+            float x = rect.X + (rect.Width - size) / 2, y = rect.Y + (rect.Height - size) / 2;
+            SmoothingMode mode = e.Graphics.SmoothingMode;
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using(Pen pen = new Pen(e.Item.Enabled ? colors.Text : colors.Dim, size / 10)) {
+                e.Graphics.DrawLines(pen, new PointF[] {
+                    new PointF(x + size * .2f, y + size * .52f),
+                    new PointF(x + size * .42f, y + size * .74f),
+                    new PointF(x + size * .82f, y + size * .28f)
+                });
+            }
+            e.Graphics.SmoothingMode = mode;
         }
 
         protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e) {
             QMenuItem item = e.Item as QMenuItem;
-            if(((item != null) && item.IsCut) && ((e.ImageRectangle != Rectangle.Empty) && (e.Image != null))) {
-                ColorMatrix newColorMatrix = new ColorMatrix();
+            bool cut = item != null && item.IsCut;
+            MenuColors colors = MenuColors.Current;
+            bool recolor = colors.NeedsRecolor(e.Item.Image);
+            if((cut || recolor) && ((e.ImageRectangle != Rectangle.Empty) && (e.Image != null))) {
+                ColorMatrix newColorMatrix = recolor ? colors.RecolorMatrix() : new ColorMatrix();
                 using(ImageAttributes attributes = new ImageAttributes()) {
-                    newColorMatrix.Matrix33 = 0.5f;
+                    newColorMatrix.Matrix33 = cut || !e.Item.Enabled ? 0.5f : 1f;
                     attributes.SetColorMatrix(newColorMatrix);
-                    Size size = e.Image.Size;
-                    e.Graphics.DrawImage(e.Image, e.ImageRectangle, 0, 0, size.Width, size.Height, GraphicsUnit.Pixel, attributes);
+                    Image image = recolor ? e.Item.Image : e.Image;
+                    Size size = image.Size;
+                    e.Graphics.DrawImage(image, e.ImageRectangle, 0, 0, size.Width, size.Height, GraphicsUnit.Pixel, attributes);
                     return;
                 }
             }
@@ -409,12 +389,7 @@ namespace QTTabBarLib {
         }
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
-            if(e.Item.Enabled) {
-                e.TextColor = clrTxt;
-            }
-            else {
-                e.TextColor = clrGray;
-            }
+            e.TextColor = e.Item.Enabled ? MenuColors.Current.Text : MenuColors.Current.Dim;
             if(e.Item.RightToLeft == RightToLeft.No) {
                 Rectangle textRectangle = e.TextRectangle;
                 textRectangle.X -= 6;
@@ -427,46 +402,30 @@ namespace QTTabBarLib {
         }
 
         protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e) {
-            if(e.Item.BackColor != e.ToolStrip.BackColor) {
-                e.Graphics.FillRectangle(Brushes.White, new Rectangle(Point.Empty, e.Item.Size));
-            }
-            if(e.Item.Selected) {
-                int num = e.Item.Size.Width - 2;
-                int height = e.Item.Size.Height;
-                e.Graphics.DrawImage(bmpLT, new Rectangle(3, 0, 4, 4));
-                e.Graphics.DrawImage(bmpLM, new Rectangle(3, 4, 4, height - 8));
-                e.Graphics.DrawImage(bmpLB, new Rectangle(3, height - 4, 4, 4));
-                e.Graphics.DrawImage(bmpMT, new Rectangle(7, 0, num - 11, 4));
-                e.Graphics.DrawImage(bmpMM, new Rectangle(7, 4, num - 11, height - 8));
-                e.Graphics.DrawImage(bmpMB, new Rectangle(7, height - 4, num - 11, 4));
-                e.Graphics.DrawImage(bmpRT, new Rectangle(num - 4, 0, 4, 4));
-                e.Graphics.DrawImage(bmpRM, new Rectangle(num - 4, 4, 4, height - 8));
-                e.Graphics.DrawImage(bmpRB, new Rectangle(num - 4, height - 4, 4, 4));
+            bool marked = e.Item.BackColor != e.ToolStrip.BackColor;
+            if(!marked && !e.Item.Selected) return;
+            MenuColors colors = MenuColors.Current;
+            using(SolidBrush brush = new SolidBrush(e.Item.Selected ? colors.Hover : colors.Marked)) {
+                e.Graphics.FillRectangle(brush, new Rectangle(2, 0, e.Item.Width - 4, e.Item.Height));
             }
         }
 
         protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e) {
-            Rectangle rectangle = new Rectangle(Point.Empty, e.Item.Size);
-            if(e.ToolStrip.RightToLeft == RightToLeft.No) {
-                rectangle.X += e.ToolStrip.Padding.Left - 10;
-                rectangle.Width = e.ToolStrip.Width;
-            }
-            else {
-                rectangle.X += 2;
-                rectangle.Width = (e.ToolStrip.Width - rectangle.X) - e.ToolStrip.Padding.Right;
-            }
-            int y = rectangle.Height / 2;
-            using(Pen pen = new Pen(clrLight)) {
-                e.Graphics.DrawLine(pen, new Point(rectangle.X, y), new Point(rectangle.Width, y));
-            }
-            using(Pen pen2 = new Pen(clrLightLight)) {
-                e.Graphics.DrawLine(pen2, new Point(rectangle.X, y + 1), new Point(rectangle.Width, y + 1));
+            int y = e.Item.Height / 2;
+            using(Pen pen = new Pen(MenuColors.Current.Line)) {
+                e.Graphics.DrawLine(pen, new Point(8, y), new Point(e.Item.Width - 9, y));
             }
         }
 
         protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) {
-            using(SolidBrush brush = new SolidBrush(clrBG)) {
+            using(SolidBrush brush = new SolidBrush(MenuColors.Current.Back)) {
                 e.Graphics.FillRectangle(brush, e.AffectedBounds);
+            }
+        }
+
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) {
+            using(Pen pen = new Pen(MenuColors.Current.Border)) {
+                e.Graphics.DrawRectangle(pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
             }
         }
     }

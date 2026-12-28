@@ -1469,12 +1469,13 @@ namespace QTTabBarLib {
                         contextMenuTab.Items.Insert(12, menuTextBoxTabAlias);
                         if(ContextMenuedTab.Comment.Length > 0) {
                             menuTextBoxTabAlias.Text = ContextMenuedTab.Comment;
-                            menuTextBoxTabAlias.ForeColor = SystemColors.WindowText;
+                            menuTextBoxTabAlias.ForeColor = MenuColors.Current.Text;
                         }
                         else {
                             menuTextBoxTabAlias.Text = QTUtility.ResMain[0x1b];
-                            menuTextBoxTabAlias.ForeColor = SystemColors.GrayText;
+                            menuTextBoxTabAlias.ForeColor = MenuColors.Current.Dim;
                         }
+                        menuTextBoxTabAlias.BackColor = MenuColors.Current.Field;
                         menuTextBoxTabAlias.Enabled = !tabControl1.AutoSubText;
                     }
                     if(tsmiTabOrder.DropDownItems.Count == 0) {
@@ -5414,7 +5415,7 @@ namespace QTTabBarLib {
         }
 
         private void menuTextBoxTabAlias_GotFocus(object sender, EventArgs e) {
-            menuTextBoxTabAlias.ForeColor = SystemColors.WindowText;
+            menuTextBoxTabAlias.ForeColor = MenuColors.Current.Text;
             if(menuTextBoxTabAlias.TextBox.ImeMode != ImeMode.On) {
                 menuTextBoxTabAlias.TextBox.ImeMode = ImeMode.On;
             }

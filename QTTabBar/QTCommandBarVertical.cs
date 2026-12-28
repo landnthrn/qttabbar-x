@@ -295,7 +295,7 @@ namespace QTTabBarLib {
         }
 
         private void InitializeContextMenu() {
-            barContextMenu = new ContextMenuStrip(components);
+            barContextMenu = new ContextMenuStripEx(components, false);
             removeMenuItem = new ToolStripMenuItem("Entfernen");
             removeMenuItem.Click += removeMenuItem_Click;
 
