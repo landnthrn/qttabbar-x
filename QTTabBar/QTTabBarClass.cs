@@ -6350,7 +6350,16 @@ namespace QTTabBarLib {
 
         private void RefreshTaskbarTabPreviews(bool updateSnapshot) {
             try {
-                if(updateSnapshot) {
+                if(!Config.Misc.TaskbarThumbnails) {
+                    DisposeTaskbarSnapshotTimer();
+                    if(taskbarTabPreviews != null) {
+                        taskbarTabPreviews.Dispose();
+                        taskbarTabPreviews = null;
+                    }
+                    ClearTaskbarTabPreviewSnapshots();
+                    return;
+                }
+                if(updateSnapshot || taskbarTabPreviews == null) {
                     ScheduleTaskbarTabPreviewSnapshot();
                 }
                 if(taskbarTabPreviews == null) {
