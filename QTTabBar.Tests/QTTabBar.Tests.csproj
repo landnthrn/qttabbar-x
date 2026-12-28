@@ -18,5 +18,6 @@
     <Compile Include="..\QTTabBar\TabSkinGeometry.cs" Link="TabSkinGeometry.cs" />
     <Compile Include="..\QTTabBar\TabButtonImageGeometry.cs" Link="TabButtonImageGeometry.cs" />
     <Compile Include="..\QTTabBar\TabDragRules.cs" Link="TabDragRules.cs" />
+    <Compile Include="..\QTTabBar\GroupLocks.cs" Link="GroupLocks.cs" />
   </ItemGroup>
 </Project>
