@@ -91,6 +91,7 @@ namespace QTTabBarLib {
         private bool fNeedsNewWindowPulse;
         private bool fNowQuitting;
         private bool fNowRestoring;
+        private bool fGroupLockedFirstTab;
         private bool fNowTravelByTree;
         private bool fToggleTabMenu;
         private IntPtr hHook_Key;
@@ -365,13 +366,18 @@ namespace QTTabBarLib {
         private void AddStartUpTabs(string openingGRP, string openingPath) {
             QTUtility2.log(  "QTTabBarClass AddStartUpTabs openingGRP "  + openingGRP + " openingPath " + openingPath);
             if(ModifierKeys == Keys.Shift || InstanceManager.GetTotalInstanceCount() != 0) return;
-            foreach(string path in GroupsManager.Groups.Where(g => g.Startup && openingGRP != g.Name).SelectMany(g => g.Paths)) {
+            List<QTabItem> usedTabs = new List<QTabItem>();
+            foreach(KeyValuePair<string, bool> entry in GroupsManager.Groups
+                    .Where(g => g.Startup && openingGRP != g.Name).SelectMany(g => g.GetPathsWithLocks())) {
+                string path = entry.Key;
                 if(Config.Tabs.NeverOpenSame) {
                     if(path.PathEquals(openingPath)) {
                         tabControl1.TabPages.Relocate(0, tabControl1.TabCount - 1);
+                        UseOpenTabForGroup(path, entry.Value, usedTabs);
                         continue;
                     }
                     if(tabControl1.TabPages.Any(item => path.PathEquals(item.CurrentPath))) {
+                        UseOpenTabForGroup(path, entry.Value, usedTabs);
                         continue;
                     }
                 }
@@ -382,6 +388,8 @@ namespace QTTabBarLib {
                     tabPage.ToolTipText = QTUtility2.MakePathDisplayText(path, true);
                     tabPage.Underline = true;
                     tabControl1.TabPages.Add(tabPage);
+                    if(entry.Value) tabPage.TabLocked = true;
+                    usedTabs.Add(tabPage);
                 }
             }
             if(Config.Window.RestoreOnlyLocked) {
@@ -1574,7 +1582,7 @@ namespace QTTabBarLib {
         // ������ǩ��
         private void CreateGroup(QTabItem contextMenuedTab) {
             NowModalDialogShown = true;
-            using(CreateNewGroupForm form = new CreateNewGroupForm(contextMenuedTab.CurrentPath, tabControl1.TabPages)) {
+            using(CreateNewGroupForm form = new CreateNewGroupForm(contextMenuedTab.CurrentPath, contextMenuedTab.TabLocked, tabControl1.TabPages)) {
                 // Application.EnableVisualStyles();
                 //  Application.SetCompatibleTextRenderingDefault(false);
                 // Application.Run(form);
@@ -1597,7 +1605,7 @@ namespace QTTabBarLib {
                 if (g == null) return;
                 if ( !g.Paths.Any(p => p.PathEquals(currentPath)))
                 {
-                    g.Paths.Add(currentPath);
+                    g.AddPath(currentPath, contextMenuedTab.TabLocked);
                     GroupsManager.SaveGroups();
                 }
             }
@@ -3024,6 +3032,10 @@ namespace QTTabBarLib {
                 QTUtility2.log("QTTabBarClass Explorer_NavigateComplete2  !IsShown");
                 DoFirstNavigation(false, path);
             }            
+            // a group may just have locked the tab this window opens with. it is already at the
+            // right folder, so don't clone it like a locked tab that navigates away.
+            bool groupLockedFirstTab = fGroupLockedFirstTab;
+            fGroupLockedFirstTab = false;
 
             if(fNowQuitting)
             {
@@ -3054,7 +3066,7 @@ namespace QTTabBarLib {
                 // If we're navigating on a locked tab, we simulate opening the target folder
                 // in a new tab.  First we clone the tab at the old address and lock it.  Then
                 // we move the current tab to the "new tab" position and unlock it.
-                if(!flag2 && !flag3 && !NavigatedByCode && CurrentTab.TabLocked) { // �����ǩ����״̬
+                if(!flag2 && !flag3 && !NavigatedByCode && !groupLockedFirstTab && CurrentTab.TabLocked) { // �����ǩ����״̬
                     QTUtility2.log("QTTabBarClass Explorer_NavigateComplete2  !flag2 && !flag3 && !NavigatedByCode && CurrentTab.TabLocked");
                     int pos = tabControl1.SelectedIndex;
                     tabControl1.SetRedraw(false);
@@ -5302,7 +5314,7 @@ namespace QTTabBarLib {
             Group g = GroupsManager.GetGroup(groupName);
             if(g == null) return;
             if(addSame || !g.Paths.Any(p => p.PathEquals(currentPath))) {
-                g.Paths.Add(currentPath);
+                g.AddPath(currentPath, ContextMenuedTab.TabLocked);
                 GroupsManager.SaveGroups();
             }
         }
@@ -5844,6 +5856,20 @@ namespace QTTabBarLib {
             }
         }
 
+        // locks the open tab that stands for one folder of a group, if that folder was saved locked.
+        // usedTabs keeps two entries of the same folder from both taking the same tab. never unlocks.
+        private void UseOpenTabForGroup(string path, bool locked, List<QTabItem> usedTabs) {
+            List<QTabItem> matches = tabControl1.TabPages.Where(item => path.PathEquals(item.CurrentPath)).ToList();
+            QTabItem tab = matches.FirstOrDefault(item => item.TabLocked && !usedTabs.Contains(item))
+                    ?? matches.FirstOrDefault(item => !usedTabs.Contains(item))
+                    ?? matches.FirstOrDefault();
+            if(tab == null) return;
+            usedTabs.Add(tab);
+            if(!locked || tab.TabLocked) return;
+            tab.TabLocked = true;
+            if(!IsShown && tab == CurrentTab) fGroupLockedFirstTab = true;
+        }
+
         // todo: CLEANNNNNNNNN
         public void OpenGroup(string groupName, bool fForceNewWindow, bool fDisableOverrides = false) {
             Group g;
@@ -5886,11 +5912,13 @@ namespace QTTabBarLib {
                 try {
                     tabControl1.SetRedraw(false);
                     var gpaths =
-                        from gpath in g.Paths
-                        where QTUtility2.PathExists(gpath) || gpath.Contains("???")
-                        select gpath;
+                        from entry in g.GetPathsWithLocks()
+                        where QTUtility2.PathExists(entry.Key) || entry.Key.Contains("???")
+                        select entry;
 
-                    foreach (var gpath in gpaths) {
+                    var usedTabs = new List<QTabItem>();
+                    foreach (var entry in gpaths) {
+                        string gpath = entry.Key;
                         if (str4 == null) { str4 = gpath; }
 
                         var list =
@@ -5901,20 +5929,22 @@ namespace QTTabBarLib {
                             num++;
                             using (var wrapper2 = new IDLWrapper(gpath)) {
                                 if (wrapper2.Available) {
-                                    if (tabPage == null) {
-                                        tabPage = CreateNewTab(wrapper2);
-                                    } else {
-                                        CreateNewTab(wrapper2);
-                                    }
+                                    QTabItem newTab = CreateNewTab(wrapper2);
+                                    if (entry.Value) { newTab.TabLocked = true; }
+                                    usedTabs.Add(newTab);
+                                    if (tabPage == null) { tabPage = newTab; }
                                 }
                             }
                             flag = true;
-                        } else if (tabPage == null) {
-                            tabPage = (
-                                from item in tabControl1.TabPages
-                                where item.CurrentPath.PathEquals(gpath)
-                                select item
-                            ).FirstOrDefault();
+                        } else {
+                            UseOpenTabForGroup(gpath, entry.Value, usedTabs);
+                            if (tabPage == null) {
+                                tabPage = (
+                                    from item in tabControl1.TabPages
+                                    where item.CurrentPath.PathEquals(gpath)
+                                    select item
+                                ).FirstOrDefault();
+                            }
                         }
                     }
 

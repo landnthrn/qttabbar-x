@@ -518,6 +518,7 @@
     </Compile>
     <Compile Include="TabSkinGeometry.cs" />
     <Compile Include="TabDragRules.cs" />
+    <Compile Include="GroupLocks.cs" />
     <Compile Include="TabButtonImageGeometry.cs" />
     <Compile Include="QTabItem.cs" />
     <Compile Include="QTButtonBar.cs">

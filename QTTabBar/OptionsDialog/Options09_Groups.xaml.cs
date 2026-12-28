@@ -40,7 +40,7 @@ namespace QTTabBarLib {
             try {
             tvwGroups.ItemsSource = CurrentGroups = new ParentedCollection<GroupEntry>(null,
                     GroupsManager.Groups.Select(g => new GroupEntry(
-                    g.Name, g.ShortcutKey, g.Startup, g.Paths.Select(p => new FolderEntry(p)))));
+                    g.Name, g.ShortcutKey, g.Startup, g.GetPathsWithLocks().Select(p => new FolderEntry(p.Key) { Locked = p.Value }))));
             }
             catch (Exception exception)
             {
@@ -57,7 +57,8 @@ namespace QTTabBarLib {
             try {
             GroupsManager.Groups = new List<Group>(
                     CurrentGroups.Select(g => new Group(
-                    g.Name, g.ShortcutKey, g.Startup, g.Folders.Select(f => f.Path).ToList())));
+                    g.Name, g.ShortcutKey, g.Startup, g.Folders.Select(f => f.Path).ToList(),
+                    g.Folders.Where(f => f.Locked).Select(f => f.Path))));
             }
             catch (Exception exception)
             {
@@ -168,6 +169,7 @@ namespace QTTabBarLib {
             public IList ParentList { get; set; }
             public ITreeViewItem ParentItem { get; set; }
             public string Path { get; set; }
+            public bool Locked { get; set; }
             public bool IsEditing { get; set; }
             public bool IsSelected { get; set; }
             public bool IsExpanded { get; set; }

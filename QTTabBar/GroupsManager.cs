@@ -27,13 +27,26 @@ namespace QTTabBarLib {
         public string Name { get; set; }
         public Keys ShortcutKey { get; set; }
         public List<string> Paths { get; private set; }
+        public List<string> LockedPaths { get; private set; }
         public bool Startup { get; set; }
 
-        public Group(string name, Keys shortcutKey, bool startup, List<string> paths) {
+        public Group(string name, Keys shortcutKey, bool startup, List<string> paths, IEnumerable<string> lockedPaths = null) {
             Name = name;
             ShortcutKey = shortcutKey;
             Paths = paths;
+            LockedPaths = lockedPaths == null ? new List<string>() : lockedPaths.ToList();
             Startup = startup;
+        }
+
+        // the multiple tabs plugin calls this by name.
+        public void AddPath(string path, bool locked) {
+            Paths.Add(path);
+            if(locked) LockedPaths.Add(path);
+        }
+
+        public IEnumerable<KeyValuePair<string, bool>> GetPathsWithLocks() {
+            return Paths.Zip(GroupLocks.Match(Paths, LockedPaths),
+                    (path, locked) => new KeyValuePair<string, bool>(path, locked));
         }
     }
 
@@ -79,7 +92,7 @@ namespace QTTabBarLib {
                                 if(path == null) break;
                                 paths.Add(path);
                             }
-                            groupList.Add(new Group(name, shortcut, startup, paths));
+                            groupList.Add(new Group(name, shortcut, startup, paths, gkey.GetValue("locked") as string[]));
                         }
                         catch (Exception exception)
                         {
@@ -103,6 +116,8 @@ namespace QTTabBarLib {
                         for(int j = 0; j < g.Paths.Count; j++) {
                             gkey.SetValue("" + j, g.Paths[j]);
                         }
+                        string[] locked = g.GetPathsWithLocks().Where(p => p.Value).Select(p => p.Key).ToArray();
+                        if(locked.Length > 0) gkey.SetValue("locked", locked, RegistryValueKind.MultiString);
                     }
                 }
             }
@@ -114,9 +129,9 @@ namespace QTTabBarLib {
             // todo: desktop
         }
 
-        public static void AddGroup(string key, IEnumerable<string> paths) {
+        public static void AddGroup(string key, IEnumerable<string> paths, IEnumerable<string> lockedPaths = null) {
             if(groupDict.ContainsKey(key)) return;
-            Group g = new Group(key, Keys.None, false, paths.ToList());
+            Group g = new Group(key, Keys.None, false, paths.ToList(), lockedPaths);
             groupList.Add(g);
             groupDict[key] = g;
             SaveGroups();

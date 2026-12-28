@@ -31,12 +31,14 @@ namespace QTTabBarLib {
         private Label label1;
         // 路径信息
         private string newPath;
+        private bool newPathLocked;
         private QTabControl.QTabCollection Tabs;
         // 分组名称
         private TextBox textBox1;
         
-        public CreateNewGroupForm(string currentPath, QTabControl.QTabCollection tabs) {
+        public CreateNewGroupForm(string currentPath, bool locked, QTabControl.QTabCollection tabs) {
             newPath = currentPath;
+            newPathLocked = locked;
             Tabs = tabs;
             InitializeComponent();
             // 通过路径显示分组名称
@@ -61,7 +63,10 @@ namespace QTTabBarLib {
             key = tempKey;
             GroupsManager.AddGroup(key, chkAllTabs.Checked 
                     ? Tabs.Select(item => item.CurrentPath) 
-                    : new string[] { newPath });
+                    : new string[] { newPath },
+                    chkAllTabs.Checked
+                    ? Tabs.Where(item => item.TabLocked).Select(item => item.CurrentPath)
+                    : newPathLocked ? new string[] { newPath } : null);
         }
         /**
          * 初始化组件

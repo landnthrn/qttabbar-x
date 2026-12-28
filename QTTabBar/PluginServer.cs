@@ -74,7 +74,8 @@ namespace QTTabBarLib {
 
             public bool AddGroup(string groupName, string[] paths) {
                 if(paths == null || paths.Length == 0) return false;
-                GroupsManager.AddGroup(groupName, paths);
+                GroupsManager.AddGroup(groupName, paths,
+                        tabBar.tabControl1.TabPages.Where(tab => tab.TabLocked).Select(tab => tab.CurrentPath));
                 return true;
             }
 
