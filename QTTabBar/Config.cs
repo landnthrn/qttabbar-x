@@ -1034,6 +1034,7 @@ namespace QTTabBarLib {
         [Serializable]
         public class _Plugin {
             public string[] Enabled              { get; set; }
+            public bool ExtraPluginsAdded        { get; set; }
 
             public _Plugin() {
                 Enabled = new string[0];
@@ -1353,12 +1354,16 @@ namespace QTTabBarLib {
         }
 
         public static void WriteConfig(bool DesktopOnly = false) {
+            WriteConfig(category => !DesktopOnly || category == "desktop");
+        }
+
+        public static void WriteConfig(Func<string, bool> includeCategory) {
             const string RegPath = RegConst.Root + RegConst.Config;
             QTUtility2.log("WriteConfig " + RegPath);
-            //Returns details of setting properties from all categories, or only Desktop category
+            //returns details of setting properties from the included categories
             var settings =
                 from categoryProperty in typeof(Config).GetProperties()
-                where DesktopOnly ? categoryProperty.Name == "desktop" : categoryProperty.CanWrite
+                where categoryProperty.CanWrite && includeCategory(categoryProperty.Name)
                 let categoryType = categoryProperty.PropertyType
                 let categoryObject = categoryProperty.GetValue(LoadedConfig,null)
                 from settingProperty in categoryType .GetProperties()
