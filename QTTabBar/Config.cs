@@ -733,7 +733,9 @@ namespace QTTabBarLib {
                 FluentGlassApplyBorderColor = true;
                 FluentGlassSuppressQtChildErase = true;
                 ActiveTabInBold = true;
-                SkinAutoColorChangeClose = false;  // �Ƿ�ر��Զ���ɫ��
+                // the colors don't follow the light/dark mode by default, so start with the ones that fit now.
+                SwitchNighMode(QTUtility.getNightMode());
+                SkinAutoColorChangeClose = true;  // �Ƿ�ر��Զ���ɫ��
                 DrawHorizontalExplorerBarBgColor = false; // 
                 DrawVerticalExplorerBarBgColor = false; // 
             }
@@ -1207,6 +1209,11 @@ namespace QTTabBarLib {
 
                 foreach(var category in categories) {
                     using (var key=Registry.CurrentUser.CreateSubKey(category.keyPath)) {
+                        Config._Skin savedSkin = category.categoryObject as Config._Skin;
+                        if(savedSkin != null && key.GetValue("TabTextActiveColor") != null) {
+                            // settings saved before this option existed keep the old behavior.
+                            savedSkin.SkinAutoColorChangeClose = false;
+                        }
                         foreach(var setting in category.settings) {
                                 object value = key.GetValue(setting.name);
                                 if (value == null) { continue;}
