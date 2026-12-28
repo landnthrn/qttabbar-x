@@ -158,8 +158,8 @@ namespace QTTabBarLib {
                 // SetProcessDPIAware是Vista以上才有的函数，这样直接调用会使得程序不兼容XP
                 PInvoke.SetProcessDPIAware();
                 // QTUtility2.log("QTUtility OptionsDialog SetProcessDPIAware 不兼容XP");
-                WpfResourceLoader.LoadComponent(this, "optionsdialog/optionsdialog.xaml");
                 QTUtility.InNightMode = QTUtility.getNightMode();
+                WpfResourceLoader.LoadComponent(this, "optionsdialog/optionsdialog.xaml");
                 ApplyColors(QTUtility.InNightMode);
                 Height = Math.Min(Height, SystemParameters.WorkArea.Height);
                 Width = Math.Min(Width, SystemParameters.WorkArea.Width);
