@@ -701,7 +701,18 @@ namespace QTTabBarLib {
         internal class BitmapToImageSourceConverter : IValueConverter {
             public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
                 if(value == null || !(value is Bitmap)) return null;
-                IntPtr hBitmap = ((Bitmap)value).GetHbitmap();
+                Bitmap bitmap = (Bitmap)value;
+                MenuColors colors = MenuColors.Current;
+                if(colors.NeedsRecolor(bitmap)) {
+                    using(Bitmap recolored = colors.Recolor(bitmap)) {
+                        return ToImageSource(recolored);
+                    }
+                }
+                return ToImageSource(bitmap);
+            }
+
+            private static ImageSource ToImageSource(Bitmap bitmap) {
+                IntPtr hBitmap = bitmap.GetHbitmap();
                 try {
                     return Imaging.CreateBitmapSourceFromHBitmap(hBitmap, IntPtr.Zero,
                             Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());

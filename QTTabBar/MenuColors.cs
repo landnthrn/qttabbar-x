@@ -1,3 +1,4 @@
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.CompilerServices;
@@ -27,7 +28,7 @@ namespace QTTabBarLib {
             Field = Color.FromArgb(28, 28, 30)
         };
 
-        private static readonly ConditionalWeakTable<Image, object> darkIcons = new ConditionalWeakTable<Image, object>();
+        private readonly ConditionalWeakTable<Image, object> knownIcons = new ConditionalWeakTable<Image, object>();
 
         internal Color Back, Hover, Marked, Border, Line, Text, Dim, Field;
 
@@ -39,14 +40,15 @@ namespace QTTabBarLib {
             return dark ? Dark : Light;
         }
 
-        // black line icons can't be seen on a dark menu, so they get the color of the text.
+        // black line icons can't be seen on a dark menu, and light gray ones can't be seen
+        // on a light menu, so they get the color of the text.
         internal bool NeedsRecolor(Image image) {
-            if(this != Dark || image == null) return false;
-            lock(darkIcons) {
+            if(image == null) return false;
+            lock(knownIcons) {
                 object known;
-                if(!darkIcons.TryGetValue(image, out known)) {
-                    known = IsDarkIcon(image as Bitmap);
-                    darkIcons.Add(image, known);
+                if(!knownIcons.TryGetValue(image, out known)) {
+                    known = IsLineIcon(image as Bitmap, this == Dark);
+                    knownIcons.Add(image, known);
                 }
                 return (bool)known;
             }
@@ -62,8 +64,19 @@ namespace QTTabBarLib {
             });
         }
 
-        // true for an icon that is drawn in black or dark gray only.
-        internal static bool IsDarkIcon(Bitmap bitmap) {
+        internal Bitmap Recolor(Bitmap bitmap) {
+            Bitmap result = new Bitmap(bitmap.Width, bitmap.Height);
+            using(Graphics graphics = Graphics.FromImage(result))
+            using(ImageAttributes attributes = new ImageAttributes()) {
+                attributes.SetColorMatrix(RecolorMatrix());
+                graphics.DrawImage(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height),
+                        0, 0, bitmap.Width, bitmap.Height, GraphicsUnit.Pixel, attributes);
+            }
+            return result;
+        }
+
+        // true for an icon that is drawn only in black or dark gray (dark), or only in light gray.
+        internal static bool IsLineIcon(Bitmap bitmap, bool dark) {
             if(bitmap == null || bitmap.Width > 48 || bitmap.Height > 48) return false;
             int visible = 0, clear = 0;
             for(int y = 0; y < bitmap.Height; y++) {
@@ -73,7 +86,9 @@ namespace QTTabBarLib {
                         clear++;
                         continue;
                     }
-                    if(color.R > 96 || color.G > 96 || color.B > 96) return false;
+                    int min = Math.Min(color.R, Math.Min(color.G, color.B));
+                    int max = Math.Max(color.R, Math.Max(color.G, color.B));
+                    if(dark ? max > 96 : min < 176 || max - min > 16) return false;
                     visible++;
                 }
             }
