@@ -34,19 +34,17 @@
     </UserControl.Resources>
 
     <DockPanel
-        Margin="14,5,10,16">
-        <StackPanel
+        Margin="20,14,20,20">
+        <DockPanel
             DockPanel.Dock="Top"
-            Margin="0,0,0,4"
-            Orientation="Horizontal">
+            Margin="0,0,0,4">
             <Image
                 Source="{Binding Source={x:Static qt:Resources_Image.imgTabKeys}, Converter={StaticResource BitmapToImageSourceConverter}}"
                 Style="{StaticResource PageHeaderImageStyle}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page08_Keys, Index=0}"
-                FontSize="13"
-                VerticalAlignment="Bottom"/>
-        </StackPanel>
+                Style="{StaticResource PageHeaderStyle}"/>
+        </DockPanel>
         <StackPanel
             DockPanel.Dock="Bottom"
             Margin="0,10,0,0"
@@ -57,7 +55,7 @@
             <CheckBox
                 Content="{qt:Resx Key=Options_Page08_Keys, Index=3}"
                 IsChecked="{Binding Path=UseTabSwitcher}"
-                Margin="13,0,1,0"/>
+                Margin="13,4,0,4"/>
         </StackPanel>
         <TextBlock 
             Text="{qt:Resx Key=Options_Page08_Keys, Index=1}"
@@ -70,19 +68,12 @@
                 TextInput="lvwHotkeys_TextInput"
                 SelectionMode="Single"
                 BorderThickness="1.000001">
-                <ListBox.Style>
-                    <Style TargetType="{x:Type ListView}">
-                        <Setter Property="Foreground" Value="Black"/>
-                    </Style>
-                </ListBox.Style>
                 <ListBox.ItemContainerStyle>
-                    <Style TargetType="{x:Type ListViewItem}">
-                        <Setter Property="BorderThickness" Value="1"/>
-                        <Setter Property="Padding" Value="5,2,5,2"/>
-                        <Setter Property="Margin" Value="0,0,0,1"/>
+                    <Style TargetType="{x:Type ListViewItem}" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                        <Setter Property="Padding" Value="6,4"/>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Path=Enabled}" Value="False">
-                                <Setter Property="Foreground" Value="{StaticResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OptDim}"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -94,7 +85,7 @@
                                 <DockPanel LastChildFill="True">
                                     <TextBlock 
                                         DockPanel.Dock="Left"
-                                        Foreground="MediumBlue"
+                                        Foreground="{DynamicResource OptLink}"
                                         Margin="20, 1, 4, 4"
                                         Text="{qt:Resx Key=ShortcutKeys_Groups}">
                                         <TextBlock.Style>
@@ -110,7 +101,7 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                     <Border
-                                        BorderBrush="LightGray"
+                                        BorderBrush="{DynamicResource OptBorder}"
                                         BorderThickness="1"
                                         Height="1"
                                         Margin="0,0,10,0"
@@ -122,7 +113,7 @@
                 </ListView.GroupStyle>
                 <ListView.View>
                     <GridView>
-                        <GridViewColumn Header="{qt:Resx Key=Options_Page08_Keys, Index=4}" Width="350">
+                        <GridViewColumn Header="{qt:Resx Key=Options_Page08_Keys, Index=4}" Width="430">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal">
@@ -150,13 +141,12 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="{qt:Resx Key=Options_Page08_Keys, Index=5}">
+                        <GridViewColumn Header="{qt:Resx Key=Options_Page08_Keys, Index=5}" Width="190">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock x:Name="txtKeyString"
                                         Text="{Binding Path=HotkeyString}"
-                                        TextAlignment="Center"
-                                        Width="120"/>
+                                        HorizontalAlignment="Center"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>

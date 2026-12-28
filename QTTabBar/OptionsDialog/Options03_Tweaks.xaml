@@ -34,19 +34,17 @@
     </UserControl.Resources>
 
     <StackPanel
-        Margin="14,5,10,0"
+        Margin="20,14,20,20"
         Orientation="Vertical">
-        <StackPanel
-            Margin="0,0,0,4"
-            Orientation="Horizontal">
+        <DockPanel
+            Margin="0,0,0,4">
             <Image
                 Source="{Binding Source={x:Static qt:Resources_Image.imgTabTweaks}, Converter={StaticResource BitmapToImageSourceConverter}}"
                 Style="{StaticResource PageHeaderImageStyle}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page03_Tweaks, Index=0}"
-                FontSize="13"
-                VerticalAlignment="Bottom"/>
-        </StackPanel>
+                Style="{StaticResource PageHeaderStyle}"/>
+        </DockPanel>
         <Label
             Content="{qt:Resx Key=Options_Page03_Tweaks, Index=1}"
             Style="{StaticResource SectionHeaderStyle}"/>
@@ -105,7 +103,7 @@
             IsChecked="{Binding Path=AlternateRowColors}"
             IsEnabled="{Binding Path=IsChecked, ElementName=chkForceSysListView}"
             Style="{StaticResource CheckStyle}"/>
-        <Grid Margin="31,2,5,2">
+        <Grid Margin="37,2,5,2">
             <Grid.IsEnabled>
                 <MultiBinding Converter="{StaticResource LogicalAndMultiConverter}">
                     <Binding Path="IsChecked" ElementName="chkAlternateRowColors"/>
@@ -123,27 +121,27 @@
             <Label
                 Content="{qt:Resx Key=Options_Page03_Tweaks, Index=14}"
                 Grid.Column="0"
-                Grid.Row="0"/>
+                Grid.Row="0"
+                Margin="0,0,12,0"/>
             <Label
                 Content="{qt:Resx Key=Options_Page03_Tweaks, Index=15}"
                 Grid.Column="0"
-                Grid.Row="1"/>
+                Grid.Row="1"
+                Margin="0,0,12,0"/>
             <Button x:Name="btnAltRowForeground"
                 Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
                 Click="btnAltRowColor_Click"
                 Grid.Column="1"
                 Grid.Row="0"
-                Height="22"
                 Tag="{Binding Path=AltRowForegroundColor, Mode=TwoWay}"
-                Width="22"/>
+                Style="{StaticResource ColorButtonStyle}"/>
             <Button x:Name="btnAltRowBackground"
                 Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
                 Click="btnAltRowColor_Click"
                 Grid.Column="1"
                 Grid.Row="1"
-                Height="22"
                 Tag="{Binding Path=AltRowBackgroundColor, Mode=TwoWay}"
-                Width="22" />
+                Style="{StaticResource ColorButtonStyle}" />
         </Grid>
     </StackPanel>
 </qt:OptionsDialogTab>

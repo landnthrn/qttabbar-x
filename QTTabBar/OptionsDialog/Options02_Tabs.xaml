@@ -34,19 +34,17 @@
     </UserControl.Resources>
 
     <StackPanel
-        Margin="14,5,10,0"
+        Margin="20,14,20,20"
         Orientation="Vertical">
-        <StackPanel
-            Margin="0,0,0,4"
-            Orientation="Horizontal">
+        <DockPanel
+            Margin="0,0,0,4">
             <Image
                 Source="{Binding Source={x:Static qt:Resources_Image.imgTabTabs}, Converter={StaticResource BitmapToImageSourceConverter}}"
                 Style="{StaticResource PageHeaderImageStyle}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page02_Tabs, Index=0}"
-                FontSize="13"
-                VerticalAlignment="Bottom"/>
-        </StackPanel>
+                Style="{StaticResource PageHeaderStyle}"/>
+        </DockPanel>
         <Label
             Content="{qt:Resx Key=Options_Page02_Tabs, Index=32}"
             Style="{StaticResource SectionHeaderStyle}"/>
@@ -64,11 +62,10 @@
                 Style="{StaticResource LabelStyle}"/>
             <ComboBox x:Name="cmbNewTabPos"
                 Grid.Column="1"
-                Height="23"
                 Margin="0,2"
                 SelectedValue="{Binding Path=NewTabPosition}"
                 SelectedValuePath="Tag"
-                Width="167">
+                MinWidth="230">
                 <ComboBoxItem
                     Content="{qt:Resx Key=Options_Page02_Tabs, Index=23}"
                     Tag="{x:Static qt:TabPos.Left}"/>
@@ -89,11 +86,10 @@
             <ComboBox x:Name="cmbNextAfterClosed"
                 Grid.Column="1"
                 Grid.Row="1"
-                Height="23"
                 Margin="0,2"
                 SelectedValue="{Binding Path=NextAfterClosed}"
                 SelectedValuePath="Tag"
-                Width="167">
+                MinWidth="230">
                 <ComboBoxItem
                     Content="{qt:Resx Key=Options_Page02_Tabs, Index=27}"
                     Tag="{x:Static qt:TabPos.Left}"/>
@@ -181,15 +177,14 @@
             Content="{qt:Resx Key=Options_Page02_Tabs, Index=18}"
             IsChecked="{Binding Path=ShowNavButtons}"
             Style="{StaticResource CheckStyle}"/>
-        <StackPanel
-            Margin="31,1,0,1"
-            Orientation="Horizontal">
+        <WrapPanel
+            Margin="37,1,0,1">
             <qt:RadioButtonEx x:Name="radNavButtonsOnRight_No"
                 Content="{qt:Resx Key=Options_Page02_Tabs, Index=19}"
                 HorizontalAlignment="Left"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkShowNavButtons}"
                 Margin="0,0,10,0"
-                Style="{StaticResource CheckStyle}">
+                Style="{StaticResource RadioStyle}">
                 <qt:RadioButtonEx.IsCheckedReal>
                     <MultiBinding Converter="{StaticResource LogicalAndMultiConverter}">
                         <Binding Path="NavButtonsOnRight" Converter="{StaticResource BoolInverterConverter}"/>
@@ -202,7 +197,7 @@
                 HorizontalAlignment="Left"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkShowNavButtons}"
                 Margin="0,0,10,0"
-                Style="{StaticResource CheckStyle}">
+                Style="{StaticResource RadioStyle}">
                 <qt:RadioButtonEx.IsCheckedReal>
                     <MultiBinding Converter="{StaticResource LogicalAndMultiConverter}">
                         <Binding Path="NavButtonsOnRight"/>
@@ -210,7 +205,7 @@
                     </MultiBinding>
                 </qt:RadioButtonEx.IsCheckedReal>
             </qt:RadioButtonEx>
-        </StackPanel>
+        </WrapPanel>
         <CheckBox x:Name="chkMultipleTabRows"
             Content="{qt:Resx Key=Options_Page02_Tabs, Index=21}"
             IsChecked="{Binding Path=MultipleTabRows}"

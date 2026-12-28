@@ -159,6 +159,10 @@ namespace QTTabBarLib {
                 PInvoke.SetProcessDPIAware();
                 // QTUtility2.log("QTUtility OptionsDialog SetProcessDPIAware 不兼容XP");
                 WpfResourceLoader.LoadComponent(this, "optionsdialog/optionsdialog.xaml");
+                QTUtility.InNightMode = QTUtility.getNightMode();
+                ApplyColors(QTUtility.InNightMode);
+                Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+                Width = Math.Min(Width, SystemParameters.WorkArea.Width);
                 
                 // this.LoadViewFromUri("/QTTabBar;component/optionsdialog/optionsdialog.xaml");
                 // this.DataContext = container.Resolve<LoginViewModel>((typeof(LoginView),this));
@@ -216,6 +220,37 @@ namespace QTTabBarLib {
                 QTUtility2.MakeErrorLog(exception, "OptionsDialog constructor");
                 throw;
             }
+        }
+
+        // colors of the window, for windows' light and dark mode. the styles are in OptionsDialogResources.xaml.
+        private void ApplyColors(bool dark) {
+            SetColor("OptBack",        dark ? "#1C1C1E" : "#FFFFFF");
+            SetColor("OptField",       dark ? "#262629" : "#F6F6F8");
+            SetColor("OptButton",      dark ? "#2E2E32" : "#FFFFFF");
+            SetColor("OptHover",       dark ? "#36363C" : "#E8E8ED");
+            SetColor("OptMark",        dark ? "#3A3068" : "#E2DBFF");
+            SetColor("OptBorder",      dark ? "#46464C" : "#CDCDD4");
+            SetColor("OptThumb",       dark ? "#55555C" : "#BDBDC5");
+            SetColor("OptText",        dark ? "#EBEBEB" : "#1C1C1E");
+            SetColor("OptDim",         dark ? "#96969B" : "#6B6B72");
+            SetColor("OptLink",        dark ? "#A895FF" : "#5A36E8");
+            SetColor("OptAccent",      "#6D49FD");
+            SetColor("OptAccentHover", "#8264FF");
+
+            SourceInitialized += (sender, args) => {
+                IntPtr hwnd = new WindowInteropHelper(this).Handle;
+                int value = dark ? 1 : 0;
+                // dark title bar. the number was 19 in older versions of windows 10.
+                if(PInvoke.DwmSetWindowAttribute(hwnd, 20, ref value, sizeof(int)) != 0) {
+                    PInvoke.DwmSetWindowAttribute(hwnd, 19, ref value, sizeof(int));
+                }
+            };
+        }
+
+        private void SetColor(string key, string color) {
+            SolidColorBrush brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+            brush.Freeze();
+            Resources[key] = brush;
         }
 
         #region setting by qwop
@@ -744,6 +779,10 @@ namespace QTTabBarLib {
         public static readonly DependencyProperty WorkingConfigProperty =
                 DependencyProperty.Register("WorkingConfig", typeof(Config), typeof(OptionsDialogTab),
                 new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        protected OptionsDialogTab() {
+            SetResourceReference(ForegroundProperty, "OptText");
+        }
 
         public Config WorkingConfig {
             get { return (Config)GetValue(WorkingConfigProperty); }

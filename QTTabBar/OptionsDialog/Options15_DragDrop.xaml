@@ -15,37 +15,38 @@
     </UserControl.Resources>
 
     <StackPanel
-        Margin="14,5,10,0"
+        Margin="20,14,20,20"
         Orientation="Vertical">
-        <StackPanel
-            Margin="0,0,0,4"
-            Orientation="Horizontal">
+        <DockPanel
+            Margin="0,0,0,4">
             <Image
                 Source="{Binding Source={x:Static qt:Resources_Image.imgTabMouse}, Converter={StaticResource BitmapToImageSourceConverter}}"
                 Style="{StaticResource PageHeaderImageStyle}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page15_DragDrop, Index=0}"
-                FontSize="13"
-                VerticalAlignment="Bottom"/>
-        </StackPanel>
+                Style="{StaticResource PageHeaderStyle}"/>
+        </DockPanel>
 
         <CheckBox x:Name="chkTabDragSourceEnabled"
             Content="{qt:Resx Key=Options_Page15_DragDrop, Index=14}"
             IsChecked="{Binding Path=TabDragSourceEnabled}"
+            Margin="13,14,0,4"
             Style="{StaticResource CheckStyle}"/>
 
         <Label
             Content="{qt:Resx Key=Options_Page15_DragDrop, Index=15}"
-            Margin="13,0,0,0"/>
-        <StackPanel Margin="26,0,0,10">
+            Margin="37,4,0,4"/>
+        <StackPanel Margin="24,0,0,10">
             <RadioButton
                 Content="{qt:Resx Key=Options_Page15_DragDrop, Index=16}"
                 IsChecked="{Binding Path=TabDragSourceCreatesWindow, Converter={StaticResource BoolInverterConverter}}"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDragSourceEnabled}"/>
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDragSourceEnabled}"
+                Style="{StaticResource RadioStyle}"/>
             <RadioButton
                 Content="{qt:Resx Key=Options_Page15_DragDrop, Index=17}"
                 IsChecked="{Binding Path=TabDragSourceCreatesWindow}"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDragSourceEnabled}"/>
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDragSourceEnabled}"
+                Style="{StaticResource RadioStyle}"/>
         </StackPanel>
 
         <CheckBox x:Name="chkTabDropTargetEnabled"
@@ -59,8 +60,8 @@
 
         <Grid Margin="13,0,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="270"/>
-                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="Auto" MaxWidth="360"/>
+                <ColumnDefinition Width="240"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -70,6 +71,7 @@
 
             <Label
                 Content="{qt:Resx Key=Options_Page15_DragDrop, Index=3}"
+                Margin="0,0,16,0"
                 Padding="0"
                 VerticalAlignment="Center"/>
             <ComboBox
@@ -87,7 +89,7 @@
                 Grid.Row="1"
                 Content="{qt:Resx Key=Options_Page15_DragDrop, Index=8}"
                 Padding="0"
-                Margin="0,8,0,0"
+                Margin="0,8,16,0"
                 VerticalAlignment="Center"/>
             <ComboBox
                 Grid.Column="1"
@@ -105,13 +107,14 @@
                 Grid.Row="2"
                 Content="{qt:Resx Key=Options_Page15_DragDrop, Index=12}"
                 Padding="0"
-                Margin="0,8,0,0"
+                Margin="0,8,16,0"
                 VerticalAlignment="Center"/>
             <qt:Spinner
                 Grid.Column="1"
                 Grid.Row="2"
                 Min="100"
                 Max="5000"
+                HorizontalAlignment="Left"
                 Margin="0,8,0,0"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDropTargetEnabled}"
                 Value="{Binding Path=TabDropHoverTime}"/>
@@ -121,25 +124,23 @@
             Content="{qt:Resx Key=Options_Page15_DragDrop, Index=13}"
             IsChecked="{Binding Path=TabDropAcceptSameTabBar}"
             IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDropTargetEnabled}"
-            Margin="13,12,0,0"
+            Margin="13,12,0,4"
             Style="{StaticResource CheckStyle}"/>
 
         <CheckBox x:Name="chkTabBarDropTargetEnabled"
             Content="{qt:Resx Key=Options_Page15_DragDrop, Index=18}"
             IsChecked="{Binding Path=TabBarDropTargetEnabled}"
-            Margin="0,14,0,0"
+            Margin="13,14,0,4"
             Style="{StaticResource CheckStyle}"/>
         <CheckBox
             Content="{qt:Resx Key=Options_Page15_DragDrop, Index=19}"
             IsChecked="{Binding Path=TabBarDropAcceptSameTabBar}"
             IsEnabled="{Binding Path=IsChecked, ElementName=chkTabBarDropTargetEnabled}"
-            Margin="13,0,0,0"
-            Style="{StaticResource CheckStyle}"/>
+            Style="{StaticResource IndentedCheckStyle}"/>
         <CheckBox
             Content="{qt:Resx Key=Options_Page15_DragDrop, Index=20}"
             IsChecked="{Binding Path=TabBarDropAllowDuplicate}"
             IsEnabled="{Binding Path=IsChecked, ElementName=chkTabBarDropTargetEnabled}"
-            Margin="13,0,0,0"
-            Style="{StaticResource CheckStyle}"/>
+            Style="{StaticResource IndentedCheckStyle}"/>
     </StackPanel>
 </qt:OptionsDialogTab>

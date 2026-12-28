@@ -35,19 +35,17 @@
 
     <DockPanel
         LastChildFill="True"
-        Margin="14,5,10,16">
-        <StackPanel
+        Margin="20,14,20,20">
+        <DockPanel
             DockPanel.Dock="Top"
-            Margin="0,0,0,4"
-            Orientation="Horizontal">
+            Margin="0,0,0,4">
             <Image
                 Source="{Binding Source={x:Static qt:Resources_Image.imgTabMouse}, Converter={StaticResource BitmapToImageSourceConverter}}"
                 Style="{StaticResource PageHeaderImageStyle}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page07_Mouse, Index=0}"
-                FontSize="13"
-                VerticalAlignment="Bottom"/>
-        </StackPanel>
+                Style="{StaticResource PageHeaderStyle}"/>
+        </DockPanel>
         <StackPanel
             DockPanel.Dock="Bottom"
             Margin="0,10,0,0"
@@ -57,7 +55,7 @@
                 Style="{StaticResource SectionHeaderStyle}"/>
             <CheckBox
                 Content="{qt:Resx Key=Options_Page07_Mouse, Index=3}"
-                Margin="13,0,1,0"/>
+                Margin="13,4,0,4"/>
         </StackPanel>
         <TextBlock 
             Text="{qt:Resx Key=Options_Page07_Mouse, Index=1}"
@@ -69,16 +67,11 @@
                 BorderThickness="1.000001"
                 KeyDown="lvwMouseBindings_KeyDown"
                 SelectionMode="Single">
-                <ListBox.Style>
-                    <Style TargetType="{x:Type ListView}">
-                        <Setter Property="Foreground" Value="Black"/>
-                    </Style>
-                </ListBox.Style>
                 <ListView.ItemContainerStyle>
-                    <Style TargetType="{x:Type ListViewItem}">
+                    <Style TargetType="{x:Type ListViewItem}" BasedOn="{StaticResource {x:Type ListViewItem}}">
                         <Setter Property="IsSelected" Value="{Binding Path=IsSelected, Mode=TwoWay}"/>
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        <Setter Property="Height" Value="20"/>
+                        <Setter Property="Height" Value="26"/>
                     </Style>
                 </ListView.ItemContainerStyle>
                 <ListView.GroupStyle>
@@ -91,8 +84,8 @@
                                         Margin="4,2,0,1">
                                         <Rectangle x:Name="rctAddMouseAction"
                                             MouseDown="rctAddMouseAction_MouseDown"
-                                            Fill="LightGray"
-                                            Stroke="Gray"
+                                            Fill="{DynamicResource OptButton}"
+                                            Stroke="{DynamicResource OptBorder}"
                                             StrokeThickness="1"
                                             Height="16"
                                             Width="16"
@@ -107,7 +100,7 @@
                                     </Grid>
                                     <TextBlock 
                                         DockPanel.Dock="Left"
-                                        Foreground="MediumBlue"
+                                        Foreground="{DynamicResource OptLink}"
                                         Margin="6,3,4,2"
                                         Text="{qt:Resx Key=Options_Page07_Mouse}">
                                         <TextBlock.Style>
@@ -117,7 +110,7 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                     <Border
-                                        BorderBrush="LightGray"
+                                        BorderBrush="{DynamicResource OptBorder}"
                                         BorderThickness="1"
                                         Height="1"
                                         Margin="0,2,10,0"
@@ -129,7 +122,7 @@
                 </ListView.GroupStyle>
                 <ListView.View>
                     <GridView>
-                        <GridViewColumn Header="{qt:Resx Key=Options_Page07_Mouse, Index=4}" Width="235">
+                        <GridViewColumn Header="{qt:Resx Key=Options_Page07_Mouse, Index=4}" Width="300">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Margin="16,0,0,0">
@@ -150,14 +143,15 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="{qt:Resx Key=Options_Page07_Mouse, Index=5}" Width="235">
+                        <GridViewColumn Header="{qt:Resx Key=Options_Page07_Mouse, Index=5}" Width="320">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
                                     <Grid HorizontalAlignment="Stretch">
                                         <TextBlock x:Name="txtMouseAction"
                                             Padding="4,0,0,0"
                                             Text="{qt:Resx Key=ShortcutKeys_ActionNames}"
-                                            TextAlignment="Left">
+                                            TextAlignment="Left"
+                                            VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="{x:Type TextBlock}">
                                                     <Setter Property="qt:Resx.Index" Value="{Binding Path=ActionIdx}"/>
@@ -165,12 +159,14 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                         <ComboBox x:Name="cmbInlineMouseAction"
-                                            Height="22"
                                             HorizontalAlignment="Stretch"
                                             ItemsSource="{Binding Path=ComboBoxItems}"
                                             IsDropDownOpen="{Binding Path=IsEditing, Mode=TwoWay}"
                                             Loaded="cmbInlineMouseAction_Loaded"
-                                            Margin="0,-3"
+                                            Margin="0,-4"
+                                            MinHeight="0"
+                                            Height="24"
+                                            Padding="4,0,26,0"
                                             SelectedValue="{Binding Path=ActionIdx, Mode=TwoWay}"
                                             Visibility="Collapsed">
                                             <ComboBox.ItemTemplate>

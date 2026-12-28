@@ -24,11 +24,17 @@
     xmlns:qt="clr-namespace:QTTabBarLib"
     x:Class="QTTabBarLib.OptionsDialog"
     x:ClassModifier="internal"
-    Background="{StaticResource {x:Static SystemColors.ControlBrushKey}}"
-    Height="650"
+    Background="{DynamicResource OptBack}"
+    FontSize="13"
+    Foreground="{DynamicResource OptText}"
+    Height="700"
+    MinHeight="420"
+    MinWidth="860"
+    TextOptions.TextFormattingMode="Display"
+    UseLayoutRounding="True"
     Title="{qt:Resx Key=OptionsDialog, Index=0}"
     ToolTip="{qt:Resx Key=OptionsDialog, Index=0}"
-    Width="750"
+    Width="920"
     Left="0" Top="0"
     >
     <Window.Resources>
@@ -49,19 +55,18 @@
         </Grid.RowDefinitions>
 
         <!-- The OK/Cancel/etc buttons -->
-        <DockPanel
-            HorizontalAlignment="Stretch"
-            Margin="2,3,0,3"
+        <Border
+            BorderBrush="{DynamicResource OptBorder}"
+            BorderThickness="0,1,0,0"
             Grid.Column="1"
-            Grid.Row="1"
-            LastChildFill="False"
-            VerticalAlignment="Center">
+            Grid.Row="1">
+        <DockPanel
+            Margin="16,10"
+            LastChildFill="False">
             <DockPanel.Resources>
-                <Style TargetType="{x:Type Button}">
-                    <Setter Property="Height" Value="22"/>
-                    <Setter Property="Margin" Value="3,0"/>
-                    <Setter Property="Padding" Value="0"/>
-                    <Setter Property="Width" Value="75"/>
+                <Style TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+                    <Setter Property="Margin" Value="4,0"/>
+                    <Setter Property="MinWidth" Value="84"/>
                 </Style>
             </DockPanel.Resources>
             <StackPanel
@@ -79,6 +84,7 @@
                 Orientation="Horizontal">
                 <Button x:Name="btnOK"
                     Click="btnOK_Click"
+                    Style="{StaticResource AccentButtonStyle}"
                     Content="{qt:Resx Key=DialogButtons, Index=0 }"/>
                 <Button x:Name="btnCancel"
                     Click="btnCancel_Click"
@@ -88,28 +94,68 @@
                     Content="{qt:Resx Key=DialogButtons, Index=2 }"/>            
             </StackPanel>
         </DockPanel>
+        </Border>
 
         <!-- The category listview -->
         <ListView x:Name="lstCategories"
+            Background="{DynamicResource OptField}"
+            Grid.RowSpan="2"
             ItemsSource="{Binding Items, ElementName=tabbedPanel}"
-            Margin="3,3,0,0"
+            MaxWidth="260"
+            MinWidth="170"
             SelectionMode="Single"
-            PreviewMouseWheel="lstCategories_PreviewMouseWheel"
-            Width="136">
-            <ListBox.Resources>
-                <SolidColorBrush 
-                    x:Key="{x:Static SystemColors.HighlightBrushKey}" 
-                    Color="White"/>
-                <SolidColorBrush 
-                    x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
-                    Color="Black"/>
-                <SolidColorBrush 
-                    x:Key="{x:Static SystemColors.ControlBrushKey}"
-                    Color="White"/>
-            </ListBox.Resources>
+            PreviewMouseWheel="lstCategories_PreviewMouseWheel">
+            <ListView.Template>
+                <ControlTemplate TargetType="{x:Type ListView}">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{DynamicResource OptBorder}"
+                        BorderThickness="0,0,1,0"
+                        Padding="8,10">
+                        <ScrollViewer
+                            Focusable="False"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto">
+                            <ItemsPresenter/>
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </ListView.Template>
             <ListBox.ItemContainerStyle>
                 <Style TargetType="{x:Type ListBoxItem}">
+                    <Setter Property="Cursor" Value="Hand"/>
                     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource OptText}"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                <Border x:Name="back"
+                                    Background="Transparent"
+                                    CornerRadius="4"
+                                    Margin="0,1"
+                                    MinHeight="30">
+                                    <DockPanel>
+                                        <Border x:Name="bar"
+                                            Background="{DynamicResource OptAccent}"
+                                            CornerRadius="1.5"
+                                            Margin="0,7"
+                                            Visibility="Hidden"
+                                            Width="3"/>
+                                        <ContentPresenter Margin="9,4,8,4" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="back" Property="Background" Value="{DynamicResource OptHover}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="back" Property="Background" Value="{DynamicResource OptMark}"/>
+                                        <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
                     <EventSetter
                         Event="PreviewMouseRightButtonDown"
                         Handler="CategoryListBoxItem_PreviewMouseRightButtonDown" />
@@ -123,66 +169,34 @@
             </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Grid
-                        Background="#d8ded9"
-                        Height="25"
-                        Margin="0,1"
-                        Cursor="Hand"
-                        Width="128">
-                        <Image x:Name="imgCategorySelection" 
-                            Visibility="Collapsed"/>
-                        <TextBlock
-                            Margin="10,1"
-                            Text="{qt:Resx Key=TabBar_Option_Genre}"
-							HorizontalAlignment="center"
-                            VerticalAlignment="Center">
-                            <TextBlock.Style>
-                                <Style TargetType="{x:Type TextBlock}">
-                                    <Setter Property="qt:Resx.Index" Value="{Binding Path=Index}"/>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Grid>
-                    <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Path=IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
-                            <Setter TargetName="imgCategorySelection" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="imgCategorySelection" Property="Source" Value="{Binding Source={x:Static qt:Resources_Image.imgOptions_NoFocus}, Converter={StaticResource BitmapToImageSourceConverter}}"/>
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Path=IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True">
-                            <Setter TargetName="imgCategorySelection" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="imgCategorySelection" Property="Source" Value="{Binding Source={x:Static qt:Resources_Image.imgOptions_Hot}, Converter={StaticResource BitmapToImageSourceConverter}}"/>
-                        </DataTrigger>
-                        <MultiDataTrigger>
-                            <MultiDataTrigger.Conditions>
-                                <Condition Binding="{Binding Path=IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True"/>
-                                <Condition Binding="{Binding Path=IsKeyboardFocused, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True"/>
-                            </MultiDataTrigger.Conditions>
-                            <Setter TargetName="imgCategorySelection" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="imgCategorySelection" Property="Source" Value="{Binding Source={x:Static qt:Resources_Image.imgOptions_Selected}, Converter={StaticResource BitmapToImageSourceConverter}}"/>
-                        </MultiDataTrigger>
-                        <MultiDataTrigger>
-                            <MultiDataTrigger.Conditions>
-                                <Condition Binding="{Binding Path=IsSelected, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True"/>
-                                <Condition Binding="{Binding Path=IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" Value="True"/>
-                            </MultiDataTrigger.Conditions>
-                            <Setter TargetName="imgCategorySelection" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="imgCategorySelection" Property="Source" Value="{Binding Source={x:Static qt:Resources_Image.imgOptions_SelAndHot}, Converter={StaticResource BitmapToImageSourceConverter}}"/>
-                        </MultiDataTrigger>
-                    </DataTemplate.Triggers>
+                    <TextBlock
+                        Text="{qt:Resx Key=TabBar_Option_Genre}"
+                        TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="qt:Resx.Index" Value="{Binding Path=Index}"/>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListView>
 
         <!-- The main TabControl -->
-    	<TabControl x:Name="tabbedPanel"
-            Background="{StaticResource {x:Static SystemColors.ControlLightLightBrushKey}}"
+        <TabControl x:Name="tabbedPanel"
             Grid.Column="1"
-            Margin="0,3,3,0"
-            Padding="0"
-            SelectedItem="{Binding SelectedItem, ElementName=lstCategories}"
-            TabStripPlacement="Left">
+            SelectedItem="{Binding SelectedItem, ElementName=lstCategories}">
+            <TabControl.Template>
+                <ControlTemplate TargetType="{x:Type TabControl}">
+                    <Grid>
+                        <TabPanel IsItemsHost="True" HorizontalAlignment="Left" Opacity="0" Width="0"/>
+                        <ContentPresenter ContentSource="SelectedContent"/>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
             <TabControl.ItemContainerStyle>
                 <Style TargetType="{x:Type TabItem}">
+                    <Setter Property="Focusable" Value="False"/>
                     <Setter Property="Width" Value="0" />
                 </Style>
             </TabControl.ItemContainerStyle>

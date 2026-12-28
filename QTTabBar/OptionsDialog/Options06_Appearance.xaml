@@ -34,23 +34,21 @@
     </UserControl.Resources>
 
     <StackPanel
-        Margin="14,5,10,0"
+        Margin="20,14,20,20"
         Orientation="Vertical">
-        <StackPanel
-            Margin="0,0,0,4"
-            Orientation="Horizontal">
+        <DockPanel
+            Margin="0,0,0,4">
             <Image
                 Source="{Binding Source={x:Static qt:Resources_Image.imgTabSkin}, Converter={StaticResource BitmapToImageSourceConverter}}"
                 Style="{StaticResource PageHeaderImageStyle}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=0}"
-                FontSize="13"
-                VerticalAlignment="Bottom"/>
-        </StackPanel>
+                Style="{StaticResource PageHeaderStyle}"/>
+        </DockPanel>
         <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=1}"
             Style="{StaticResource SectionHeaderStyle}"/>
-        <Grid>
+        <Grid Margin="13,1,0,1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
@@ -66,7 +64,6 @@
             </Grid.RowDefinitions>
             <CheckBox x:Name="chkUseTabSkin"
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=2}"
-                Height="16"
                 IsChecked="{Binding Path=UseTabSkin}"
                 Margin="0,0,5,0"/>
             <qt:FileFolderEntryBox
@@ -75,47 +72,43 @@
                 Folder="False"
                 Grid.Column="1"
                 Grid.ColumnSpan="3"
-                Margin="5,1"
+                Margin="5,3"
                 SelectedPath="{Binding Path=TabImageFile}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=3}"
                 Grid.Row="1"
-                Height="16"
                 Margin="18,0,5,0"
                 Padding="0"/>
             <qt:MarginCombo
                 Grid.Column="1"
                 Grid.Row="1"
                 HorizontalAlignment="Left"
-                Margin="5,1"
+                Margin="5,3"
                 Value="{Binding Path=TabSizeMargin}"
                 Width="120"/>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=4}"
                 Grid.Column="2"
                 Grid.Row="1"
-                Height="16"
                 Margin="18,0,5,0"
                 Padding="0"/>
             <qt:Spinner
                 Grid.Column="3"
                 Grid.Row="1"
                 HorizontalAlignment="Left"
-                Margin="5,1"
+                Margin="5,3"
                 Max="20"
                 Min="0"
-                Value="{Binding Path=OverlapPixels}"
-                Width="80"/>
+                Value="{Binding Path=OverlapPixels}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=5}"
                 Grid.Row="2"
-                Height="16"
                 Margin="18,0,5,0"
                 Padding="0"/>
             <qt:MarginCombo
                 Grid.Column="1"
                 Grid.Row="2"
-                Margin="5,1"
+                Margin="5,3"
                 Value="{Binding Path=TabContentMargin}"
                 Width="120"/>
             <CheckBox x:Name="chkHitTestTransparent"
@@ -123,7 +116,6 @@
                 Grid.Column="2"
                 Grid.ColumnSpan="2"
                 Grid.Row="2"
-                Height="16"
                 IsChecked="{Binding Path=HitTestTransparent}"
                 Margin="18,0,0,0"
                 />
@@ -178,16 +170,15 @@
             <Label
                 Content="{qt:Resx Key=Options_TabButtonImages, Index=2}"
                 Grid.Row="1"
-                Height="18"
                 Margin="18,2,5,2"
                 Padding="0"/>
-            <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" Margin="0,1"
+            <WrapPanel Grid.Column="1" Grid.Row="1" Margin="0,1"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkUseCloseButtonImage}">
-                <qt:Spinner Min="-50" Max="50" Value="{Binding Path=CloseButtonImageOffsetX}" Width="55"/>
+                <qt:Spinner Min="-50" Max="50" Value="{Binding Path=CloseButtonImageOffsetX}"/>
                 <Label Content="X" Padding="5,1"/>
-                <qt:Spinner Min="-50" Max="50" Value="{Binding Path=CloseButtonImageOffsetY}" Width="55"/>
+                <qt:Spinner Min="-50" Max="50" Value="{Binding Path=CloseButtonImageOffsetY}"/>
                 <Label Content="Y" Padding="5,1"/>
-            </StackPanel>
+            </WrapPanel>
             <CheckBox x:Name="chkUseLockIconImage"
                 Content="{qt:Resx Key=Options_TabButtonImages, Index=3}"
                 Grid.Row="2"
@@ -205,22 +196,20 @@
             <Label
                 Content="{qt:Resx Key=Options_TabButtonImages, Index=4}"
                 Grid.Row="3"
-                Height="18"
                 Margin="18,2,5,2"
                 Padding="0"/>
-            <StackPanel Grid.Column="1" Grid.Row="3" Orientation="Horizontal" Margin="0,1"
+            <WrapPanel Grid.Column="1" Grid.Row="3" Margin="0,1"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkUseLockIconImage}">
-                <qt:Spinner Min="-50" Max="50" Value="{Binding Path=LockIconImageOffsetX}" Width="55"/>
+                <qt:Spinner Min="-50" Max="50" Value="{Binding Path=LockIconImageOffsetX}"/>
                 <Label Content="X" Padding="5,1"/>
-                <qt:Spinner Min="-50" Max="50" Value="{Binding Path=LockIconImageOffsetY}" Width="55"/>
+                <qt:Spinner Min="-50" Max="50" Value="{Binding Path=LockIconImageOffsetY}"/>
                 <Label Content="Y" Padding="5,1"/>
-            </StackPanel>
+            </WrapPanel>
         </Grid>
         <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=7}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <Grid
-            Height="50"
             Margin="13,1,0,1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -232,20 +221,18 @@
             </Grid.RowDefinitions>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=8}"
-                Height="16"
                 Margin="0,0,5,0"
                 Padding="0"/>
-            <StackPanel
+            <WrapPanel
                 Grid.Column="1"
-                Margin="5,0,0,0"
-                Orientation="Horizontal">
+                Margin="5,4"
+                VerticalAlignment="Center">
                 <qt:Spinner 
                     Min="0"
                     Max="100"
                     Value="{Binding Path=TabHeight}"/>
                 <Label
                     Content="{qt:Resx Key=Options_Page06_Appearance, Index=9}"
-                    Height="16"
                     Margin="18,0,5,0"
                     Padding="0"/>
                 <qt:Spinner 
@@ -254,36 +241,32 @@
                     Value="{Binding Path=TabMinWidth}"/>
                 <Label
                     Content="{qt:Resx Key=Options_Page06_Appearance, Index=10}"
-                    Height="16"
                     Margin="18,0,5,0"
                     Padding="0"/>
                 <qt:Spinner 
                     Min="50"
                     Max="999"
                     Value="{Binding Path=TabMaxWidth}"/>
-            </StackPanel>
+            </WrapPanel>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=11}"
                 Grid.Row="1"
-                Height="16"
                 Margin="0,0,5,0"
                 Padding="0"/>
-            <StackPanel
+            <WrapPanel
                 Grid.Column="1"
                 Grid.Row="1"
-                Margin="5,0,0,0"
-                Orientation="Horizontal">
+                Margin="5,4"
+                VerticalAlignment="Center">
                 <qt:RadioButtonEx
                     Content="{qt:Resx Key=Options_Page06_Appearance, Index=12}"
-                    Height="16"
                     IsChecked="{Binding Path=FixedWidthTabs, Converter={StaticResource BoolInverterConverter}}"
                     Margin="0,0,20,0"/>
                 <qt:RadioButtonEx
                     Content="{qt:Resx Key=Options_Page06_Appearance, Index=13}"
-                    Height="16"
                     IsChecked="{Binding Path=FixedWidthTabs}"
                     Margin="0,0,10,0"/>
-            </StackPanel>
+            </WrapPanel>
         </Grid>
         <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=14}"
@@ -292,7 +275,7 @@
             Margin="13,1,0,1">
             <Grid.Resources>
                 <Style x:Key="ColorTileStyle" TargetType="Rectangle">
-                    <Setter Property="Stroke"           Value="Black"/>
+                    <Setter Property="Stroke"           Value="{DynamicResource OptDim}"/>
                     <Setter Property="StrokeThickness"  Value="1"/>
                     <Setter Property="Height"           Value="16"/>
                     <Setter Property="Width"            Value="16"/>
@@ -319,24 +302,21 @@
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=15}"
                 Grid.Column="1"
-                Height="16"
                 Padding="0"/>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=16}"
                 Grid.Column="1"
                 Grid.Row="1"
-                Height="16"
                 Padding="0"/>
             <ToggleButton x:Name="btnTabTextColor"
                 Checked="btnShadTextColor_OnChecked"
                 ContextMenuService.Placement="Bottom"
                 Grid.Column="2"
-                Height="24"
                 HorizontalAlignment="Left"
                 HorizontalContentAlignment="Stretch"
                 IsChecked="{Binding ElementName=ctxTabTextColor, Path=IsOpen, Mode=TwoWay}"
-                Margin="10,5,30,5"
-                Width="134"
+                Margin="10,5,20,5"
+                MinWidth="134"
                 VerticalAlignment="Center">
                 <DockPanel LastChildFill="True">
                     <TextBlock
@@ -393,12 +373,11 @@
                 ContextMenuService.Placement="Bottom"
                 Grid.Row="1"
                 Grid.Column="2"
-                Height="24"
                 HorizontalAlignment="Left"
                 HorizontalContentAlignment="Stretch"
                 IsChecked="{Binding ElementName=ctxShadowTextColor, Path=IsOpen, Mode=TwoWay}"
-                Margin="10,5,30,5"
-                Width="100"
+                Margin="10,5,20,5"
+                MinWidth="100"
                 VerticalAlignment="Center">
                 <DockPanel LastChildFill="True">
                     <TextBlock
@@ -443,11 +422,10 @@
                     </ContextMenu>
                 </ToggleButton.ContextMenu>
             </ToggleButton>
-            <StackPanel
+            <WrapPanel
                 Grid.Column="1"
                 Grid.ColumnSpan="4"
                 Grid.Row="2"
-                Orientation="Horizontal"
                 IsEnabled="{Binding ElementName=chkTextShadow, Path=IsChecked}"
                 Margin="0,0,0,4">
                 <TextBlock
@@ -469,50 +447,44 @@
                     IsChecked="{Binding Path=TabHotTitleShadow}"
                     Margin="0,0,10,0"
                     VerticalAlignment="Center"/>
-            </StackPanel>
+            </WrapPanel>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=20}"
                 Grid.Column="3"
-                Height="16"
                 Padding="0"/>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=21}"
                 Grid.Column="3"
                 Grid.Row="1"
-                Height="16"
                 Padding="0"/>
             <Button x:Name="btnTextFont"
                 Click="btnFontChoose_Click" 
                 Content="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource FontStringConverter}}"
                 Grid.Column="4"
                 Grid.Row="0"
-                Height="23"
                 HorizontalAlignment="Stretch"
                 Margin="10, 5"
                 Tag="{Binding Path=TabTextFont, Mode=TwoWay}"
                 VerticalAlignment="Center"/>
-            <StackPanel 
-                Orientation="Horizontal"
+            <WrapPanel 
                 Grid.Column="4"
-                Grid.Row="1">
+                Grid.Row="1"
+                VerticalAlignment="Center">
                 <qt:RadioButtonEx x:Name="radTabTextCenteredNo"
                     Content="{qt:Resx Key=Options_Page06_Appearance, Index=22}"
-                    Height="16"
                     IsChecked="{Binding Path=TabTextCentered, Converter={StaticResource BoolInverterConverter}}"
                     Margin="6, 3"
                     VerticalAlignment="Center"/>
                 <qt:RadioButtonEx x:Name="radTabTextCenteredYes"
                     Content="{qt:Resx Key=Options_Page06_Appearance, Index=23}"
-                    Height="16"
                     IsChecked="{Binding Path=TabTextCentered}"
                     Margin="6, 3"
                     VerticalAlignment="Center"/>
 				<CheckBox x:Name="SkinAutoColorChangeClose"
 							Content="Disable auto text color"
-							Height="16"
 							Margin="6, 3"
 							IsChecked="{Binding Path=SkinAutoColorChangeClose}"/>	
-            </StackPanel>
+            </WrapPanel>
         </Grid>
         <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=24}"
@@ -533,7 +505,6 @@
             </Grid.ColumnDefinitions>
             <CheckBox x:Name="chkUseRebarImage"
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=25}"
-                Height="16"
                 Margin="0,0,15,0"
                 IsChecked="{Binding Path=UseRebarImage}"/>
             <qt:FileFolderEntryBox
@@ -547,7 +518,6 @@
             <CheckBox x:Name="chkUseRebarBGColor"
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=26}"
                 Grid.Row="1"
-                Height="16"
                 IsChecked="{Binding Path=UseRebarBGColor}"
                 Margin="0,0,15,0"/>
             <Button x:Name="btnRebarBGColorChoose"
@@ -555,30 +525,24 @@
                 Click="btnRebarBGColorChoose_Click"
                 Grid.Column="1"
                 Grid.Row="1"
-                Height="22"
-                HorizontalAlignment="Left"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkUseRebarBGColor}"
-                Margin="0,2"
                 Tag="{Binding Path=RebarColor, Mode=TwoWay}"
-                Width="22" />
+                Style="{StaticResource ColorButtonStyle}" />
             <CheckBox
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=27}"
                 Grid.Row="2"
                 Grid.ColumnSpan="2"
-                Height="16"
                 IsChecked="{Binding Path=RebarImageSeperateBars}"
                 Margin="0,0,15,0"/>
             <Label
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=28}"
                 Grid.Column="2"
                 Grid.Row="1"
-                Height="16"
                 Margin="0,0,15,0"
                 Padding="0"/>
             <ComboBox x:Name="cmbRebarStretchMode"
                 Grid.Column="3"
                 Grid.Row="1"
-                Height="23"
                 HorizontalAlignment="Stretch"
                 SelectedValue="{Binding Path=RebarStretchMode}"
                 SelectedValuePath="Tag">
@@ -596,17 +560,15 @@
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=29}"
                 Grid.Column="2"
                 Grid.Row="2"
-                Height="16"
                 Margin="0,0,15,0"
                 Padding="0"/>
             <qt:MarginCombo x:Name="mcbRebarMargin"
                 Grid.Column="3"
                 Grid.Row="2"
-                Height="23"
                 HorizontalAlignment="Stretch"
                 Value="{Binding Path=RebarSizeMargin}">
                 <qt:MarginCombo.Style>
-                    <Style TargetType="{x:Type qt:MarginCombo}">
+                    <Style TargetType="{x:Type qt:MarginCombo}" BasedOn="{StaticResource {x:Type qt:MarginCombo}}">
                         <Setter Property="IsEnabled" Value="False" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding Path=SelectedValue, ElementName=cmbRebarStretchMode}">
@@ -623,23 +585,20 @@
         <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=30}"
             Style="{StaticResource SectionHeaderStyle}"/>
-        <StackPanel
-            Margin="13,1,0,1"
-            Orientation="Horizontal">
+        <WrapPanel
+            Margin="13,1,0,1">
             <Button
 				x:Name="btnImportSkin"
                 Click="btnImportSkin_Click"
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=31}"
-                Height="23"
                 Margin="0,0,10,0"
-                Width="100"/>
+                MinWidth="100"/>
             <Button
 				x:Name="btnExportSkin"
                 Click="btnExportSkin_Click"
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=32}"
-                Height="23"
                 Margin="0,0,10,0"
-                Width="100"/>
-        </StackPanel>
+                MinWidth="100"/>
+        </WrapPanel>
     </StackPanel>
 </qt:OptionsDialogTab>

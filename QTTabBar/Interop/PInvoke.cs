@@ -74,6 +74,8 @@ namespace QTTabBarLib.Interop {
         public static extern int DwmExtendFrameIntoClientArea(IntPtr hWnd, ref MARGINS pMarInset);
         [DllImport("dwmapi.dll")]
         public static extern int DwmIsCompositionEnabled(out bool pfEnabled);
+        [DllImport("dwmapi.dll")]
+        public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
         [DllImport("dwmapi.dll", PreserveSig = true)]
         public static extern int DwmGetColorizationColor(out uint colorizationColor, out bool opaqueBlend);
         [DllImport("user32.dll")]

@@ -319,11 +319,11 @@ namespace QTTabBarLib {
             }}
             public Color BackgroundColor { get {
                 if(StatusVisibility == Visibility.Visible) return Color.FromArgb(0x10, 0x60, 0xA0, 0xFF);
-                if(!Enabled) return Color.FromArgb(0x10, 0x00, 0x00, 0x00);
+                if(!Enabled) return Color.FromArgb(0x10, 0x80, 0x80, 0x80);
                 return Colors.Transparent;
             }}
             public Color StatusColor { get {
-                if(EnableOnClose || InstallOnClose) return Color.FromRgb(0x20, 0x80, 0x20);
+                if(EnableOnClose || InstallOnClose) return Color.FromRgb(0x30, 0x98, 0x30);
                 if(DisableOnClose || UninstallOnClose) return Color.FromRgb(0x80, 0x80, 0x80);
                 return Colors.Transparent;
             }}

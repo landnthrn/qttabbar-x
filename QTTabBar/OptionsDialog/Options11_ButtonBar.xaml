@@ -35,19 +35,17 @@
 
     <DockPanel
         LastChildFill="True"
-        Margin="14,5,10,16">
-        <StackPanel
+        Margin="20,14,20,20">
+        <DockPanel
             DockPanel.Dock="Top"
-            Margin="0,0,0,4"
-            Orientation="Horizontal">
+            Margin="0,0,0,4">
             <Image
                 Source="{Binding Source={x:Static qt:Resources_Image.imgTabBBar}, Converter={StaticResource BitmapToImageSourceConverter}}"
                 Style="{StaticResource PageHeaderImageStyle}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=0}"
-                FontSize="13"
-                VerticalAlignment="Bottom"/>
-        </StackPanel>
+                Style="{StaticResource PageHeaderStyle}"/>
+        </DockPanel>
         <Label
             Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=1}"
             DockPanel.Dock="Top"
@@ -60,28 +58,24 @@
                 Style="{StaticResource SectionHeaderStyle}"/>
             <CheckBox x:Name="chkLargeButtons"
                 Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=3}"
-                Height="16"
                 HorizontalAlignment="Left"
                 IsChecked="{Binding Path=LargeButtons}"
-                Margin="13,1,0,1"/>
+                Margin="13,4,0,4"/>
             <CheckBox x:Name="chkShowButtonLabels"
                 Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=4}"
-                Height="16"
                 HorizontalAlignment="Left"
                 IsChecked="{Binding Path=ShowButtonLabels}"
-                Margin="13,1,0,1"/>
+                Margin="13,4,0,4"/>
             <CheckBox x:Name="chkLockDropDownButtons"
                 Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=5}"
-                Height="16"
                 HorizontalAlignment="Left"
                 IsChecked="{Binding Path=LockDropDownButtons}"
-                Margin="13,1,0,1"/>
+                Margin="13,4,0,4"/>
             <CheckBox x:Name="chkLockSearchBarWidth"
                 Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=6}"
-                Height="16"
                 HorizontalAlignment="Left"
                 IsChecked="{Binding Path=LockSearchBarWidth}"
-                Margin="13,1,0,1"/>
+                Margin="13,4,0,4"/>
             <Label
                 Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=7}"
                 Style="{StaticResource SectionHeaderStyle}" />
@@ -89,11 +83,11 @@
 				x:Name="btnImgPath"
                 FilterText="{qt:Resx Key=FileFilters, Index=0}"
                 FilterExtensions="*.png;*.bmp;*.jpg;*.gif"
-                Margin="13,1,0,1"
+                Margin="13,4,0,4"
                 SelectedPath="{Binding Path=ImageStripPath}"/>
         </StackPanel>
         <qt:RestrictDesiredSize MinHeight="200">
-            <Grid Margin="8">
+            <Grid Margin="13,0,0,0">
                 <Grid.Resources>
                     <!-- DataTemplate for the Button Bar editing list boxes -->
                     <DataTemplate x:Key="ButtonBarItemTemplate">
@@ -196,7 +190,7 @@
                         Grid.Column="3"
                         Margin="8,4"
                         VerticalAlignment="Bottom"
-                        Width="30"/>
+                        Width="36"/>
                 <Button x:Name="btnBBarDown"
                     Click="btnBBarDown_Click"
                     Content="&#9660;"
@@ -204,7 +198,7 @@
                     Grid.Row="1"
                     Margin="8,4"
                     VerticalAlignment="Top"
-                    Width="30"/>
+                    Width="36"/>
             </Grid>
         </qt:RestrictDesiredSize>
     </DockPanel>

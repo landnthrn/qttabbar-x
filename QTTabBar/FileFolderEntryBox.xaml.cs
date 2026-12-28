@@ -203,7 +203,7 @@ namespace QTTabBarLib {
             }
 
             //txtLocation.FontStyle = b ? FontStyles.Italic : FontStyles.Normal;
-            txtLocation.Foreground = b ? Brushes.DarkGray : Brushes.Black;
+            txtLocation.SetResourceReference(ForegroundProperty, b ? "OptDim" : "OptText");
             watermarkVisible = b;
 
             string text;

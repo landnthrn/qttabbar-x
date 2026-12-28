@@ -34,19 +34,17 @@
     </UserControl.Resources>
 
     <StackPanel
-        Margin="14,5,10,0"
+        Margin="20,14,20,20"
         Orientation="Vertical">
-        <StackPanel
-            Margin="0,0,0,4"
-            Orientation="Horizontal">
+        <DockPanel
+            Margin="0,0,0,4">
             <Image
                 Source="{Binding Source={x:Static qt:Resources_Image.imgTabTooltips}, Converter={StaticResource BitmapToImageSourceConverter}}"
                 Style="{StaticResource PageHeaderImageStyle}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=0}"
-                FontSize="13"
-                VerticalAlignment="Bottom"/>
-        </StackPanel>
+                Style="{StaticResource PageHeaderStyle}"/>
+        </DockPanel>
         <Label
             Content="{qt:Resx Key=Options_Page04_Tooltips, Index=1}"
             Style="{StaticResource SectionHeaderStyle}"/>
@@ -91,13 +89,11 @@
             IsChecked="{Binding Path=ShowDetailedTooltip}"
             IsEnabled="{Binding Path=IsChecked, ElementName=chkShowPreviewInfo}"
             Style="{StaticResource IndentedCheckStyle}"/>
-        <StackPanel
+        <WrapPanel
             IsEnabled="{Binding Path=IsChecked, ElementName=chkShowTooltipPreviews}"
-            Margin="31,1,0,1"
-            Orientation="Horizontal">
+            Margin="37,1,0,1">
             <Label
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=10}"
-                Height="16"
                 Padding="0"/>
             <qt:Spinner
                 Min="128"
@@ -106,7 +102,6 @@
                 Value="{Binding Path=PreviewMaxWidth}"/>
             <Label
                 Content="x"
-                Height="16"
                 Margin="0"
                 Padding="0"/>
             <qt:Spinner
@@ -114,30 +109,25 @@
                 Max="1200"
                 Margin="8,1"
                 Value="{Binding Path=PreviewMaxHeight}"/>
-        </StackPanel>
-        <StackPanel
+        </WrapPanel>
+        <WrapPanel
             IsEnabled="{Binding Path=IsChecked, ElementName=chkShowTooltipPreviews}"
-            Margin="31,1,0,1"
-            Orientation="Horizontal">
+            Margin="37,1,0,1">
             <Label
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=11}"
-                Height="16"
                 Padding="0"/>
             <Button
                 Click="btnFontChoose_Click"
                 Content="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource FontStringConverter}}"
-                Height="23"
                 Margin="8,1"
                 Tag="{Binding Path=PreviewFont, Mode=TwoWay}"
-                Width="200"/>
-        </StackPanel>
-        <StackPanel
+                MinWidth="200"/>
+        </WrapPanel>
+        <WrapPanel
             IsEnabled="{Binding Path=IsChecked, ElementName=chkShowTooltipPreviews}"
-            Margin="31,1,0,1"
-            Orientation="Horizontal">
+            Margin="37,1,0,1">
             <Label
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=14}"
-                Height="16"
                 Padding="0"/>
             <qt:Spinner
                 Min="50"
@@ -146,7 +136,6 @@
                 Value="{Binding Path=PreviewDelay}"/>
             <Label
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=15}"
-                Height="16"
                 Margin="24,0,0,0"
                 Padding="0"/>
             <qt:Spinner
@@ -156,17 +145,14 @@
                 Value="{Binding Path=PreviewOpacity}"/>
             <Label
                 Content="%"
-                Height="16"
                 Margin="0"
                 Padding="0"/>
-        </StackPanel>
-        <StackPanel
+        </WrapPanel>
+        <WrapPanel
             IsEnabled="{Binding Path=IsChecked, ElementName=chkShowTooltipPreviews}"
-            Margin="31,1,0,1"
-            Orientation="Horizontal">
+            Margin="37,1,0,1">
             <Label
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=16}"
-                Height="16"
                 Padding="0"/>
             <qt:Spinner
                 Min="8"
@@ -177,10 +163,9 @@
                 x:Name="btnClearPreviewCache"
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=17}"
                 Click="btnClearPreviewCache_Click"
-                Height="23"
                 Margin="24,1,0,1"
                 MinWidth="120"/>
-        </StackPanel>
+        </WrapPanel>
         <Grid Margin="13,15,0,1">
             <Grid.Resources>
                 <!-- DataTemplate for the file extension listboxes -->
@@ -201,12 +186,12 @@
                             Text="{Binding Path=FriendlyName}"
                             VerticalAlignment="Center"
                             Margin="0,2,0,0"
-                            FontSize="10">
+                            FontSize="11">
                             <TextBlock.Style>
                                 <Style TargetType="{x:Type TextBlock}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding Path=IsSelected}" Value="False">
-                                            <Setter Property="Foreground" Value="Gray"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource OptDim}"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -216,9 +201,9 @@
                 </DataTemplate>
             </Grid.Resources>
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="80"/>
-                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
@@ -229,20 +214,17 @@
             </Grid.RowDefinitions>
             <Label
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=12}"
-                Height="16"
                 Padding="0"
                 Margin="2,0"
                 FontWeight="Bold"/>
             <Label
                 Content="{qt:Resx Key=Options_Page04_Tooltips, Index=13}"
-                Height="16"
                 Padding="0"
                 Margin="2,0"
                 FontWeight="Bold"
                 Grid.Column="2"/>
             <ListBox x:Name="lstTextFileTypes"
                 ItemTemplate="{StaticResource FileTypeItemTemplate}"
-                Width="175"
                 Height="200"
                 Grid.Row="1"
                 Grid.RowSpan="3"
@@ -251,7 +233,7 @@
                 SelectionMode="Extended"
                 KeyDown="lstTextFileTypes_OnKeyDown">
                 <ListBox.ItemContainerStyle>
-                    <Style TargetType="{x:Type ListBoxItem}">
+                    <Style TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                         <Setter Property="IsSelected" Value="{Binding Path=IsSelected, Mode=TwoWay}" />
                         <Setter Property="Tag" Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}" />
                         <EventSetter Event="Selected" Handler="ListViewItem_Selected" />
@@ -263,37 +245,30 @@
                 Content="{qt:Resx Key=DialogButtons, Index=7}"
                 Grid.Column="1"
                 Grid.Row="1"
-                Height="23"
-                HorizontalAlignment="Left"
-                Margin="2"
+                Margin="6,2,16,2"
                 VerticalAlignment="Top"
-                Width="60"
+                MinWidth="75"
                 Click="btnAddTextFileTypes_Click"/>
             <Button
                 x:Name="btnRemoveTextFileTypes"
                 Content="{qt:Resx Key=DialogButtons, Index=9}"
                 Grid.Column="1"
                 Grid.Row="2"
-                Height="23"
-                HorizontalAlignment="Left"
-                Margin="2"
+                Margin="6,2,16,2"
                 VerticalAlignment="Top"
-                Width="60"
+                MinWidth="75"
                 Click="btnRemoveTextFileTypes_Click"/>
             <Button
                 x:Name="btnResetTextFileTypes"
                 Content="{qt:Resx Key=DialogButtons, Index=6}"
                 Grid.Column="1"
                 Grid.Row="3"
-                Height="23"
-                HorizontalAlignment="Left"
-                Margin="2"
+                Margin="6,2,16,2"
                 VerticalAlignment="Bottom"
-                Width="60"
+                MinWidth="75"
                 Click="btnResetTextFileTypes_Click"/>
             <ListBox x:Name="lstMediaFileTypes"
                 ItemTemplate="{StaticResource FileTypeItemTemplate}"
-                Width="175"
                 Height="200"
                 Grid.Row="1"
                 Grid.RowSpan="3"
@@ -302,7 +277,7 @@
                 SelectionMode="Extended"
                 KeyDown="lstMediaFileTypes_OnKeyDown">
                 <ListBox.ItemContainerStyle>
-                    <Style TargetType="{x:Type ListBoxItem}">
+                    <Style TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                         <Setter Property="IsSelected" Value="{Binding Path=IsSelected, Mode=TwoWay}" />
                         <Setter Property="Tag" Value="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}" />
                         <EventSetter Event="Selected" Handler="ListViewItem_Selected" />
@@ -314,33 +289,27 @@
                 Content="{qt:Resx Key=DialogButtons, Index=7}"
                 Grid.Column="3"
                 Grid.Row="1"
-                Height="23"
-                HorizontalAlignment="Left"
-                Margin="2"
+                Margin="6,2,16,2"
                 VerticalAlignment="Top"
-                Width="60"
+                MinWidth="75"
                 Click="btnAddMediaFileTypes_Click"/>
             <Button
                 x:Name="btnRemoveMediaFileTypes"
                 Content="{qt:Resx Key=DialogButtons, Index=9}"
                 Grid.Column="3"
                 Grid.Row="2"
-                Height="23"
-                HorizontalAlignment="Left"
-                Margin="2"
+                Margin="6,2,16,2"
                 VerticalAlignment="Top"
-                Width="60"
+                MinWidth="75"
                 Click="btnRemoveMediaFileTypes_Click"/>
             <Button
                 x:Name="btnResetMediaFileTypes"
                 Content="{qt:Resx Key=DialogButtons, Index=6}"
                 Grid.Column="3"
                 Grid.Row="3"
-                Height="23"
-                HorizontalAlignment="Left"
-                Margin="2"
+                Margin="6,2,16,2"
                 VerticalAlignment="Bottom"
-                Width="60" Click="btnResetMediaFileTypes_Click" />
+                MinWidth="75" Click="btnResetMediaFileTypes_Click" />
         </Grid>
     </StackPanel>
 </qt:OptionsDialogTab>
