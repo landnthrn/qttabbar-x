@@ -75,6 +75,8 @@ namespace QTTabBarLib {
         private int tabDuplicateDropIndex = -1;
         private Rectangle tabDragStartRect;
         private bool tabDragCrossedLine;
+        private QTabItem tabDragOutItem;
+        private Cursor curTabDragOut;
         private DropTargetWrapper dropTargetWrapper;
         private NativeWindowController explorerController;
         
@@ -1133,6 +1135,11 @@ namespace QTTabBarLib {
                         md5Form = null;
                     }
                     Cursor = Cursors.Default;
+                    if((curTabDragOut != null) && (curTabDragOut != Cursors.Default)) {
+                        PInvoke.DestroyIcon(curTabDragOut.Handle);
+                        GC.SuppressFinalize(curTabDragOut);
+                        curTabDragOut = null;
+                    }
                     if((curTabDrag != null) && (curTabDrag != Cursors.Default)) {
                         PInvoke.DestroyIcon(curTabDrag.Handle);
                         GC.SuppressFinalize(curTabDrag);
@@ -4173,6 +4180,11 @@ namespace QTTabBarLib {
         private bool HandleKEYDOWN(Keys key, bool fRepeat) {
             Keys mkey = key | ModifierKeys;
 
+            if(key == Keys.Escape && (tabDragOutItem != null || (NowTabDragging && tabDuplicateDropIndex >= 0))) {
+                ResetTabDrag();
+                return true;
+            }
+
             switch(key) {
                 case Keys.Enter:
                     return false;
@@ -4624,6 +4636,7 @@ namespace QTTabBarLib {
             tabControl1.MouseDown += tabControl1_MouseDown;
             tabControl1.MouseUp += tabControl1_MouseUp;
             tabControl1.MouseMove += tabControl1_MouseMove;
+            tabControl1.MouseCaptureChanged += tabControl1_MouseCaptureChanged;
             tabControl1.MouseDoubleClick += tabControl1_MouseDoubleClick;
             tabControl1.ItemDrag += tabControl1_ItemDrag;
             tabControl1.PointedTabChanged += tabControl1_PointedTabChanged;
@@ -7179,26 +7192,29 @@ namespace QTTabBarLib {
             return item != null && Config.DragDrop.TabDragSourceEnabled && !string.IsNullOrEmpty(item.CurrentPath);
         }
 
+        private static bool IsDragOutToNewWindow() {
+            bool alt = (ModifierKeys & Keys.Alt) == Keys.Alt;
+            return Config.DragDrop.TabDragSourceCreatesWindow != alt;
+        }
+
+        // called for every mouse move past the drag-out line. the new window opens when the
+        // button is released (tabControl1_MouseUp), but a folder drag has to start right away.
         private void tabControl1_ItemDrag(object sender, ItemDragEventArgs e) {
             QTabItem item = (QTabItem)e.Item;
-            string currentPath = item.CurrentPath;
-            if(!Config.DragDrop.TabDragSourceEnabled || string.IsNullOrEmpty(currentPath)) {
+            if(!CanDragTabOut(item)) {
                 return;
             }
-
-            bool newWindow = Config.DragDrop.TabDragSourceCreatesWindow;
-            if((ModifierKeys & Keys.Alt) == Keys.Alt) {
-                newWindow = !newWindow;
+            if(IsDragOutToNewWindow()) {
+                tabDragOutItem = item;
+                tabDragCrossedLine = true;
+                tabDuplicateDropIndex = -1;
+                // the Cursor property has no effect while the captured mouse is outside of the bar.
+                Cursor.Current = curTabDragOut ?? (curTabDragOut = CreateDragOutCursor());
+                return;
             }
-
-            if(newWindow) {
-                using(IDLWrapper wrapper = new IDLWrapper(item.CurrentIDL)) {
-                    if(wrapper.Available) {
-                        OpenNewWindow(wrapper);
-                    }
-                }
-            }
-            else if(Directory.Exists(currentPath)) {
+            string currentPath = item.CurrentPath;
+            ResetTabDrag();
+            if(Directory.Exists(currentPath)) {
                 Interlocked.Increment(ref tabDragSourceDepth);
                 try {
                     ShellMethods.DoDragDrop(currentPath, this);
@@ -7207,12 +7223,65 @@ namespace QTTabBarLib {
                     Interlocked.Decrement(ref tabDragSourceDepth);
                 }
             }
+        }
+
+        private void ResetTabDrag() {
+            tabControl1.EndItemDrag();
+            tabDragOutItem = null;
+            tabDragCrossedLine = false;
             NowTabDragging = false;
             DraggingTab = null;
             DraggingDestRect = Rectangle.Empty;
             tabDuplicateDropIndex = -1;
             Cursor = Cursors.Default;
+            Cursor.Current = Cursors.Default;
         }
+
+        private void tabControl1_MouseCaptureChanged(object sender, EventArgs e) {
+            if(tabControl1.Capture) return;
+            tabControl1.EndItemDrag();
+            if(tabDragOutItem != null || tabDuplicateDropIndex >= 0) {
+                ResetTabDrag();
+            }
+        }
+
+        // an arrow with a small window next to it.
+        private static Cursor CreateDragOutCursor() {
+            Size size = SystemInformation.CursorSize;
+            using(Bitmap bmp = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb)) {
+                using(Graphics g = Graphics.FromImage(bmp))
+                using(Pen border = new Pen(Color.FromArgb(32, 32, 32)))
+                using(Brush title = new SolidBrush(Color.FromArgb(109, 73, 253))) {
+                    Cursors.Arrow.Draw(g, new Rectangle(Point.Empty, size));
+                    Rectangle window = new Rectangle(size.Width * 13 / 32, size.Height * 15 / 32,
+                            size.Width * 17 / 32, size.Height * 14 / 32);
+                    g.FillRectangle(Brushes.White, window);
+                    g.FillRectangle(title, window.X, window.Y, window.Width, size.Height * 5 / 32);
+                    g.DrawRectangle(border, window);
+                }
+                IntPtr hIcon = bmp.GetHicon();
+                ICONINFO info;
+                bool ok = GetIconInfo(hIcon, out info);
+                PInvoke.DestroyIcon(hIcon);
+                if(!ok) return Cursors.Default;
+                info.fIcon = false;
+                info.xHotspot = Cursors.Arrow.HotSpot.X;
+                info.yHotspot = Cursors.Arrow.HotSpot.Y;
+                try {
+                    return new Cursor(PInvoke.CreateIconIndirect(ref info));
+                }
+                catch(ArgumentException) {
+                    return Cursors.Default;
+                }
+                finally {
+                    PInvoke.DeleteObject(info.hbmColor);
+                    PInvoke.DeleteObject(info.hbmMask);
+                }
+            }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetIconInfo(IntPtr hIcon, out ICONINFO info);
 
         /**
          * bug ��ֻ��һ����ǩ��ʱ�򣬵����ǩ�հ״�ʶ��Ϊ��ǩ
@@ -7243,6 +7312,7 @@ namespace QTTabBarLib {
         private void tabControl1_MouseDown(object sender, MouseEventArgs e) {
             QTabItem tabMouseOn = tabControl1.GetTabMouseOn();
             DraggingTab = null;
+            tabDragOutItem = null;
             tabDuplicateDropIndex = -1;
             tabDragCrossedLine = false;
             if(tabMouseOn != null) {
@@ -7273,6 +7343,13 @@ namespace QTTabBarLib {
 
         private void tabControl1_MouseMove(object sender, MouseEventArgs e) {
             RECT rect;
+            if(tabDragOutItem != null) {
+                if(tabControl1.IsPastDragOutLine(e.Location)) return;
+                // moved back towards the tab row: not a drag-out anymore.
+                tabDragOutItem = null;
+                Cursor = Cursors.Default;
+                Cursor.Current = Cursors.Default;
+            }
             if((tabControl1.Capture && (((e.X < 0) || (e.Y < 0)) || ((e.X > tabControl1.Width) || (e.Y > tabControl1.Height)))) && (PInvoke.GetWindowRect(ReBarHandle, out rect) && !PInvoke.PtInRect(ref rect, tabControl1.PointToScreen(e.Location)))) {
                 Cursor = Cursors.Default;
                 tabDuplicateDropIndex = -1;
@@ -7362,6 +7439,21 @@ namespace QTTabBarLib {
             if (null == tabControl1 || tabControl1.IsDisposed)
             {
                 // ��������һ����ǩ�������bug
+                return;
+            }
+            if(tabDragOutItem != null) {
+                QTabItem dragOutItem = tabDragOutItem;
+                bool openWindow = tabControl1.IsPastDragOutLine(e.Location) && IsDragOutToNewWindow() &&
+                        tabControl1.TabPages.Contains(dragOutItem);
+                ResetTabDrag();
+                TryCallButtonBar(bbar => bbar.RefreshButtons());
+                if(openWindow) {
+                    using(IDLWrapper wrapper = new IDLWrapper(dragOutItem.CurrentIDL)) {
+                        if(wrapper.Available) {
+                            OpenNewWindow(wrapper);
+                        }
+                    }
+                }
                 return;
             }
             QTabItem tabMouseOn = tabControl1.GetTabMouseOn();

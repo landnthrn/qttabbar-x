@@ -1690,18 +1690,21 @@ namespace QTTabBarLib {
             get { return draggingTab != null; }
         }
 
+        internal void EndItemDrag() {
+            draggingTab = null;
+        }
+
         internal bool IsPastDragOutLine(Point clientPoint) {
             return TabDragRules.IsPast(ClientRectangle, clientPoint, TabDragRules.DragOutDistance,
                     WindowUtils.GetWindowDpi(Handle));
         }
 
+        // ItemDrag is raised for every move past the drag-out line, until EndItemDrag is called.
         protected override void OnMouseMove(MouseEventArgs e) {
             int num;
             if((e.Button == MouseButtons.Right || e.Button == MouseButtons.Left) &&
                     ItemDrag != null && draggingTab != null && IsPastDragOutLine(e.Location)) {
-                QTabItem dragItem = draggingTab;
-                draggingTab = null;
-                ItemDrag(this, new ItemDragEventArgs(e.Button, dragItem));
+                ItemDrag(this, new ItemDragEventArgs(e.Button, draggingTab));
             }
             QTabItem tabMouseOn = GetTabMouseOn(out num);
             InvalidateTabsOnMouseMove(tabMouseOn, num, e.Location);
