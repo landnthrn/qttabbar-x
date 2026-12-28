@@ -17,5 +17,6 @@
     <ProjectReference Include="..\QTTabBar\QTTabBar.csproj" />
     <Compile Include="..\QTTabBar\TabSkinGeometry.cs" Link="TabSkinGeometry.cs" />
     <Compile Include="..\QTTabBar\TabButtonImageGeometry.cs" Link="TabButtonImageGeometry.cs" />
+    <Compile Include="..\QTTabBar\TabDragRules.cs" Link="TabDragRules.cs" />
   </ItemGroup>
 </Project>
