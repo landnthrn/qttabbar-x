@@ -57,9 +57,15 @@ namespace QTTabBarLib {
             TryCallButtonBar(bbar => bbar.RefreshButtons());
         }
 
-        // also locked tabs. an explorer window needs a tab, so when all are chosen, the open one stays.
+        // also locked tabs. an explorer window needs a tab, so when all are closed, it gets a new one first.
         private void CloseChosenTabs(List<QTabItem> tabs) {
-            if(tabControl1.TabPages.All(tabs.Contains)) tabs.Remove(CurrentTab);
+            if(tabControl1.TabPages.All(tabs.Contains)) {
+                int count = tabControl1.TabCount;
+                using(IDLWrapper wrapper = new IDLWrapper(Config.Window.DefaultLocation)) {
+                    OpenNewTab(wrapper, true, true);
+                }
+                if(tabControl1.TabCount == count) tabs.Remove(CurrentTab);
+            }
             CloseTabs(tabs, true);
         }
 
