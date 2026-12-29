@@ -1453,9 +1453,9 @@ namespace QTTabBarLib {
                         while(tsmiAddToGroup.DropDownItems.Count > 0) {
                             tsmiAddToGroup.DropDownItems[0].Dispose();
                         }
-                        foreach(Group g in GroupsManager.Groups.Where(g => g.Paths.Count > 0)) {
+                        foreach(Group g in GroupsManager.Groups) {
                             tsmiAddToGroup.DropDownItems.Add(new ToolStripMenuItem(g.Name) {
-                                ImageKey = QTUtility.GetImageKey(g.Paths[0], null),
+                                ImageKey = g.ImageKey,
                                 Tag = g.Name
                             });
                         }

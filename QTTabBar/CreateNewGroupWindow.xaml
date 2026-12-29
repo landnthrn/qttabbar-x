@@ -61,7 +61,14 @@
                 Visibility="Collapsed">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Path=Name, Mode=OneTime}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Image
+                                Height="16"
+                                Margin="0,0,8,0"
+                                Source="{Binding Path=Icon, Mode=OneTime, Converter={StaticResource BitmapToImageSourceConverter}}"
+                                Width="16"/>
+                            <TextBlock Text="{Binding Path=Name, Mode=OneTime}"/>
+                        </StackPanel>
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>

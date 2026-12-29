@@ -43,6 +43,15 @@ namespace QTTabBarLib {
             if(locked) LockedPaths.Add(path);
         }
 
+        // the icon of the first folder.
+        public string ImageKey {
+            get { return Paths.Count == 0 ? QTUtility.IMAGEKEY_FOLDER : QTUtility.GetImageKey(Paths[0], null); }
+        }
+
+        public System.Drawing.Image Icon {
+            get { return QTUtility.ImageListGlobal.Images[ImageKey]; }
+        }
+
         public IEnumerable<KeyValuePair<string, bool>> GetPathsWithLocks() {
             return Paths.Zip(GroupLocks.Match(Paths, LockedPaths),
                     (path, locked) => new KeyValuePair<string, bool>(path, locked));

@@ -26,6 +26,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
 using Image = System.Drawing.Image;
 
 namespace QTTabBarLib {
@@ -178,13 +179,21 @@ namespace QTTabBarLib {
             ContextMenu menu = new ContextMenu { PlacementTarget = btnAddToGroup, Placement = PlacementMode.Bottom };
             foreach(Group group in GroupsManager.Groups) {
                 string name = group.Name;
-                MenuItem item = new MenuItem { Header = name.Replace("_", "__") };
+                MenuItem item = new MenuItem { Header = name.Replace("_", "__"), Icon = MenuIcon(group.Icon) };
                 item.Click += (o, args) => AddToGroup(name);
                 menu.Items.Add(item);
             }
             btnAddToGroup.ContextMenu = menu;
             menu.Closed += (o, args) => btnAddToGroup.ContextMenu = null;
             menu.IsOpen = true;
+        }
+
+        private static System.Windows.Controls.Image MenuIcon(Image icon) {
+            return new System.Windows.Controls.Image {
+                Source = (ImageSource)new OptionsDialog.BitmapToImageSourceConverter().Convert(icon, typeof(ImageSource), null, null),
+                Width = 16,
+                Height = 16
+            };
         }
 
         private void AddToGroup(string name) {

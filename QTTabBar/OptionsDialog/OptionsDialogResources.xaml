@@ -987,10 +987,14 @@
                                 Foreground="{DynamicResource OptDim}"
                                 Margin="24,0,0,0"
                                 Text="{TemplateBinding InputGestureText}"/>
+                            <ContentPresenter x:Name="icon" ContentSource="Icon" Margin="0,0,8,0"/>
                             <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="icon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="back" Property="Background" Value="{DynamicResource OptHover}"/>
                         </Trigger>
