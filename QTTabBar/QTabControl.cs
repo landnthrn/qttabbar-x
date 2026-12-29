@@ -20,6 +20,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
 using QTTabBarLib.Interop;
@@ -1699,6 +1700,34 @@ namespace QTTabBarLib {
             draggingTab = null;
         }
 
+        // the line that shows where a tab from another window would land.
+        private Rectangle landingLine;
+
+        internal int MarkLanding(Point clientPoint) {
+            Rectangle line;
+            int index = TabDragRules.FindLanding(Enumerable.Range(0, tabPages.Count).Select(GetItemRectangle).ToList(),
+                    clientPoint, TabDragRules.Scale(3, WindowUtils.GetWindowDpi(Handle)), out line);
+            SetLandingLine(line);
+            return index;
+        }
+
+        internal void ClearLanding() {
+            SetLandingLine(Rectangle.Empty);
+        }
+
+        private void SetLandingLine(Rectangle line) {
+            if(line == landingLine) return;
+            landingLine = line;
+            Invalidate();
+        }
+
+        private void DrawLandingLine(Graphics g) {
+            if(landingLine.IsEmpty) return;
+            using(Brush brush = new SolidBrush(AccentColor.Link(AccentColor.Current, MenuColors.Current.Back))) {
+                g.FillRectangle(brush, landingLine);
+            }
+        }
+
         internal bool IsPastDragOutLine(Point clientPoint) {
             return TabDragRules.IsPast(ClientRectangle, clientPoint, TabDragRules.DragOutDistance,
                     WindowUtils.GetWindowDpi(Handle));
@@ -1844,6 +1873,7 @@ namespace QTTabBarLib {
                     QTUtility2.MakeErrorLog(exception);
                 }
             }
+            DrawLandingLine(e.Graphics);
         }
 
         private RectangleF newRect;

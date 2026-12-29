@@ -7201,7 +7201,7 @@ namespace QTTabBarLib {
                 tabDragCrossedLine = true;
                 tabDuplicateDropIndex = -1;
                 // the Cursor property has no effect while the captured mouse is outside of the bar.
-                Cursor.Current = curTabDragOut ?? (curTabDragOut = CreateDragOutCursor());
+                if(dragTargetBar == IntPtr.Zero) Cursor.Current = curTabDragOut ?? (curTabDragOut = CreateDragOutCursor());
                 return;
             }
             string currentPath = item.CurrentPath;
@@ -7218,6 +7218,7 @@ namespace QTTabBarLib {
         }
 
         private void ResetTabDrag() {
+            SetDragTarget(IntPtr.Zero);
             tabControl1.EndItemDrag();
             tabDragOutItem = null;
             tabDragCrossedLine = false;
@@ -7335,6 +7336,7 @@ namespace QTTabBarLib {
 
         private void tabControl1_MouseMove(object sender, MouseEventArgs e) {
             RECT rect;
+            if(DragOverOtherBar()) return;
             if(tabDragOutItem != null) {
                 if(tabControl1.IsPastDragOutLine(e.Location)) return;
                 // moved back towards the tab row: not a drag-out anymore.
@@ -7437,9 +7439,14 @@ namespace QTTabBarLib {
                 QTabItem dragOutItem = tabDragOutItem;
                 bool openWindow = tabControl1.IsPastDragOutLine(e.Location) && IsDragOutToNewWindow() &&
                         tabControl1.TabPages.Contains(dragOutItem);
+                IntPtr otherBar = dragTargetBar;
+                bool copy = IsCopyToOtherBar;
                 ResetTabDrag();
                 TryCallButtonBar(bbar => bbar.RefreshButtons());
-                if(openWindow) {
+                if(otherBar != IntPtr.Zero) {
+                    GiveTab(dragOutItem, otherBar, copy);
+                }
+                else if(openWindow) {
                     OpenTabsInNewWindow(new List<QTabItem> { dragOutItem });
                 }
                 return;

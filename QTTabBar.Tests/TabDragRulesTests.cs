@@ -17,6 +17,30 @@ namespace QTTabBar.Tests {
             Assert.AreEqual(dragOut, TabDragRules.Scale(TabDragRules.DragOutDistance, dpi));
         }
 
+        // two rows: 0 1 2 above 3 4.
+        [DataTestMethod]
+        [DataRow(10, 15, 0, 0)]
+        [DataRow(60, 15, 1, 100)]
+        [DataRow(130, 15, 1, 100)]
+        [DataRow(500, 15, 3, 300)]
+        [DataRow(10, -20, 0, 0)]
+        [DataRow(10, 45, 3, 0)]
+        [DataRow(500, 90, 5, 200)]
+        public void DroppedTabLandsBetweenTabsOfTheNearestRow(int x, int y, int index, int lineAt) {
+            Rectangle[] tabs = new Rectangle[5];
+            for(int i = 0; i < tabs.Length; i++) tabs[i] = new Rectangle(i % 3 * 100, i / 3 * 30, 100, 30);
+            Rectangle line;
+            Assert.AreEqual(index, TabDragRules.FindLanding(tabs, new Point(x, y), 2, out line));
+            Assert.AreEqual(new Rectangle(System.Math.Max(0, lineAt - 1), y < 30 ? 0 : 30, 2, 30), line);
+        }
+
+        [TestMethod]
+        public void DroppedTabIsTheFirstWithoutOthers() {
+            Rectangle line;
+            Assert.AreEqual(0, TabDragRules.FindLanding(new Rectangle[0], new Point(5, 5), 2, out line));
+            Assert.IsTrue(line.IsEmpty);
+        }
+
         [TestMethod]
         public void PointInsideIsNeverPast() {
             Assert.IsFalse(TabDragRules.IsPast(Tab, new Point(140, 20), TabDragRules.DragOutDistance, 96));

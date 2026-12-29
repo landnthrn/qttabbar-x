@@ -116,6 +116,9 @@ namespace QTTabBarLib {
             bool TryExecuteOnMainProcess(byte[] encodedAction);
 
             [OperationContract]
+            bool TryExecuteOnTabBar(IntPtr tabBarHandle, byte[] encodedAction);
+
+            [OperationContract]
             void ExecuteOnServerProcess(byte[] encodedAction, bool doAsync);
 
             [OperationContract]
@@ -252,6 +255,12 @@ namespace QTTabBarLib {
                 }
 
                 return false;
+            }
+
+            public bool TryExecuteOnTabBar(IntPtr tabBarHandle, byte[] encodedAction) {
+                CheckConnections();
+                ICommClient target;
+                return sdInstances.TryGetValue(tabBarHandle, out target) && target.TryExecute(encodedAction);
             }
 
             public void ExecuteOnServerProcess(byte[] encodedAction, bool doAsync) {
@@ -654,11 +663,41 @@ namespace QTTabBarLib {
             }
         }
 
+        // runs a request in the process of a certain tab bar. the request has to queue its work there.
+        internal static bool TryDispatchTo(IntPtr tabBarHandle, Func<bool> request) {
+            try {
+                bool isLocal;
+                using(new Keychain(rwLockTabBar, false)) {
+                    QTTabBarClass tabbar;
+                    isLocal = sdTabHandles.TryGetValue(tabBarHandle, out tabbar);
+                }
+                if(isLocal) return request();
+                ICommService service = GetChannel();
+                return service != null && service.TryExecuteOnTabBar(tabBarHandle, DelToByte(request));
+            }
+            catch(Exception ex) {
+                QTUtility2.MakeErrorLog(ex, "TryDispatchTo");
+                return false;
+            }
+        }
+
+        internal static bool TryLocalBeginInvoke(IntPtr tabBarHandle, Action<QTTabBarClass> action) {
+            QTTabBarClass instance;
+            using(new Keychain(rwLockTabBar, false)) {
+                if(!sdTabHandles.TryGetValue(tabBarHandle, out instance)) return false;
+            }
+            return TryBeginInvoke(instance, action);
+        }
+
         private static bool TryLocalBeginInvokeMain(Action<QTTabBarClass> action) {
             QTTabBarClass instance;
             using(new Keychain(rwLockTabBar, false)) {
                 instance = sdTabHandles.Count == 0 ? null : sdTabHandles.Peek();
             }
+            return TryBeginInvoke(instance, action);
+        }
+
+        private static bool TryBeginInvoke(QTTabBarClass instance, Action<QTTabBarClass> action) {
             if(instance == null || instance.IsDisposed || !instance.IsHandleCreated) {
                 return false;
             }
@@ -668,7 +707,7 @@ namespace QTTabBarLib {
                 return true;
             }
             catch(InvalidOperationException ex) {
-                QTUtility2.log("TryLocalBeginInvokeMain rejected unavailable instance: "
+                QTUtility2.log("TryBeginInvoke rejected unavailable instance: "
                         + ex.Message);
                 return false;
             }
@@ -705,6 +744,7 @@ namespace QTTabBarLib {
                 dictTabInstances[Thread.CurrentThread] = tabbar;
                 sdTabHandles.Push(handle, tabbar);
             }
+            QTTabBarClass.MarkAsTabBar(handle, true);
             ICommService service = GetChannel();
             if(service != null) service.PushInstance(handle);
         }
@@ -720,6 +760,7 @@ namespace QTTabBarLib {
                 QTTabBarClass tabbar;
                 if(dictTabInstances.TryGetValue(Thread.CurrentThread, out tabbar)) {
                     IntPtr handle = tabbar.Handle;
+                    QTTabBarClass.MarkAsTabBar(handle, false);
                     dictTabInstances.Remove(Thread.CurrentThread);
                     sdTabHandles.Remove(handle);
                     ICommService service = GetChannel();

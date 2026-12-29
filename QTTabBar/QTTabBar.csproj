@@ -526,6 +526,7 @@
     <Compile Include="DefaultButtonBar.cs" />
     <Compile Include="ExtraPluginIds.cs" />
     <Compile Include="MovedTabs.cs" />
+    <Compile Include="DraggedTab.cs" />
     <Compile Include="TabManager.cs" />
     <Compile Include="FoldersDialog.cs" />
     <Compile Include="RestoredTabs.cs" />
