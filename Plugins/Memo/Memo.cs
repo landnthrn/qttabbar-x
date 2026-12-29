@@ -49,7 +49,13 @@ namespace QuizoPlugins {
         }
 
         public void OnMenuItemClick(MenuType menuType, string menuText, ITab tab) {
-            ShowMemoForm(tab.Address.Path, true);
+            string path = tab.Address.Path;
+            if(memoForm != null && memoForm.Shows(path)) {
+                memoForm.HideMemoForm();
+            }
+            else {
+                ShowMemoForm(path, true);
+            }
         }
 
         public void OnOption() {

@@ -242,6 +242,10 @@ namespace QuizoPlugins {
             richTextBox1.Focus();
         }
 
+        public bool Shows(string path) {
+            return fNowShown && Visible && string.Equals(currentPath, path, StringComparison.OrdinalIgnoreCase);
+        }
+
         public void HideMemoForm() {
             try {
                 if(fNowShown) {
