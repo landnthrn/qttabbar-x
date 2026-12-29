@@ -2275,10 +2275,9 @@ namespace QTTabBarLib {
             return path.Length == 0 || QTUtility2.IsShellPathButNotFileSystem(path) ? null : path;
         }
 
-        // opens tabs together in a new window, with their locks. depending on the setting, they leave this one,
-        // unless it would have no tab left.
+        // opens tabs together in a new window, with their locks. depending on the setting, they leave this one.
         private void OpenTabsInNewWindow(List<QTabItem> tabs) {
-            OpenTabsInNewWindow(tabs, Config.DragDrop.TabLeavesWindow && tabControl1.TabCount > tabs.Count);
+            OpenTabsInNewWindow(tabs, Config.DragDrop.TabLeavesWindow);
         }
 
         private void OpenTabsInNewWindow(List<QTabItem> tabs, bool leave) {
@@ -2300,7 +2299,7 @@ namespace QTTabBarLib {
                     return;
                 }
             }
-            if(leave) CloseTabs(tabs, true, true);
+            if(leave) CloseChosenTabs(tabs, true);
         }
 
         // the rest of the tabs that came with the folder this window was opened with.

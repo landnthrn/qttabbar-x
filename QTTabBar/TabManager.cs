@@ -37,7 +37,7 @@ namespace QTTabBarLib {
                     OpenTogether = OpenTabsInNewWindow,
                     OpenSeparately = OpenInSeparateWindows,
                     CloneWindow = tabs => OpenTabsInNewWindow(tabs, false),
-                    CloseAll = CloseChosenTabs
+                    CloseAll = tabs => CloseChosenTabs(tabs, false)
                 };
                 window.ShowDialog();
                 afterwards = window.Afterwards;
@@ -59,7 +59,8 @@ namespace QTTabBarLib {
         }
 
         // also locked tabs. an explorer window needs a tab, so when all are closed, it gets a new one first.
-        private void CloseChosenTabs(List<QTabItem> tabs) {
+        // tabs that moved to another window don't count as recently closed.
+        private void CloseChosenTabs(List<QTabItem> tabs, bool moved) {
             if(tabControl1.TabPages.All(tabs.Contains)) {
                 int count = tabControl1.TabCount;
                 using(IDLWrapper wrapper = new IDLWrapper(Config.Window.DefaultLocation)) {
@@ -67,7 +68,7 @@ namespace QTTabBarLib {
                 }
                 if(tabControl1.TabCount == count) tabs.Remove(CurrentTab);
             }
-            CloseTabs(tabs, true);
+            CloseTabs(tabs, true, moved);
         }
 
         // one at a time: opened together, some of them would be pulled back in as tabs.
