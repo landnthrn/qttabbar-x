@@ -166,6 +166,11 @@
                 Padding="4,3"/>
         </UniformGrid>
         <UniformGrid Margin="-4,0,-4,8" Rows="1">
+            <Button
+                Click="btnCloneWindow_Click"
+                Content="{qt:Resx Key=TabManager, Index=19}"
+                Margin="4,0"
+                Padding="4,3"/>
             <Button x:Name="btnNewWindow"
                 Click="btnNewWindow_Click"
                 Content="{qt:Resx Key=TabManager, Index=7}"
@@ -174,11 +179,6 @@
             <Button x:Name="btnSeparateWindows"
                 Click="btnSeparateWindows_Click"
                 Content="{qt:Resx Key=TabManager, Index=8}"
-                Margin="4,0"
-                Padding="4,3"/>
-            <Button
-                Click="btnCloneWindow_Click"
-                Content="{qt:Resx Key=TabManager, Index=19}"
                 Margin="4,0"
                 Padding="4,3"/>
         </UniformGrid>
