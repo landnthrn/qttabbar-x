@@ -23,6 +23,7 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 
 namespace QTTabBarLib {
+    // makes a group from tabs, or adds them to one that exists.
     internal partial class CreateNewGroupWindow : Window {
         private readonly QTabItem clickedTab;
         private readonly List<QTabItem> tabs;
@@ -35,7 +36,7 @@ namespace QTTabBarLib {
             cmbTabs.Visibility = lblTabs.Visibility = Visibility.Collapsed;
         }
 
-        public CreateNewGroupWindow(QTabItem clickedTab, IEnumerable<QTabItem> tabs, IntPtr owner) {
+        public CreateNewGroupWindow(QTabItem clickedTab, IEnumerable<QTabItem> tabs, IntPtr owner, bool addToExisting = false) {
             this.clickedTab = clickedTab;
             this.tabs = tabs.ToList();
             WpfResourceLoader.LoadComponent(this, "createnewgroupwindow.xaml");
@@ -45,8 +46,21 @@ namespace QTTabBarLib {
                 ((ComboBoxItem)cmbTabs.Items[i]).IsEnabled = ChosenTabs(i).Any();
             }
             txtName.Text = QTUtility2.MakePathDisplayText(clickedTab.CurrentPath, false);
+            if(addToExisting) {
+                Title = QTUtility.TextResourcesDic["TabBar_Menu"][4];
+                lblName.Content = QTUtility.TextResourcesDic["NewGroup_Tabs"][5];
+                txtName.Visibility = Visibility.Collapsed;
+                cmbGroup.Visibility = Visibility.Visible;
+                cmbGroup.ItemsSource = GroupsManager.Groups.ToList();
+                cmbGroup.SelectedIndex = 0;
+                btnOK.IsEnabled = cmbGroup.Items.Count > 0;
+            }
             Loaded += (sender, e) => {
                 Activate();
+                if(addToExisting) {
+                    cmbGroup.Focus();
+                    return;
+                }
                 txtName.Focus();
                 txtName.SelectAll();
             };
@@ -67,11 +81,17 @@ namespace QTTabBarLib {
         }
 
         private void btnOK_Click(object sender, RoutedEventArgs e) {
+            List<QTabItem> chosen = ChosenTabs(cmbTabs.SelectedIndex).ToList();
+            if(cmbGroup.Visibility == Visibility.Visible) {
+                GroupName = ((Group)cmbGroup.SelectedItem).Name;
+                GroupsManager.AddTabs(GroupName, chosen);
+                DialogResult = true;
+                return;
+            }
             string name = txtName.Text.Trim(), free = name;
             for(int i = 1; GroupsManager.GetGroup(free) != null; i++) {
                 free = name + " (" + i + ")";
             }
-            List<QTabItem> chosen = ChosenTabs(cmbTabs.SelectedIndex).ToList();
             GroupsManager.AddGroup(free, chosen.Select(tab => tab.CurrentPath),
                     chosen.Where(tab => tab.TabLocked).Select(tab => tab.CurrentPath));
             GroupName = free;

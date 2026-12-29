@@ -52,9 +52,19 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Label
+            <Label x:Name="lblName"
                 Content="{qt:Resx Key=TabBar_NewGroup, Index=1}"
                 Margin="0,4,12,4"/>
+            <ComboBox x:Name="cmbGroup"
+                Grid.Column="1"
+                Margin="0,4"
+                Visibility="Collapsed">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Path=Name, Mode=OneTime}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
             <TextBox x:Name="txtName"
                 Grid.Column="1"
                 Margin="0,4"

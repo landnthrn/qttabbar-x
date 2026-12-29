@@ -136,6 +136,20 @@ namespace QTTabBarLib {
             SaveGroups();
         }
 
+        // adds tabs with their locks. folders that are already in the group aren't added a second time.
+        // returns how many were added.
+        public static int AddTabs(string groupName, IEnumerable<QTabItem> tabs) {
+            Group group = GetGroup(groupName);
+            if(group == null) return 0;
+            int before = group.Paths.Count;
+            foreach(QTabItem tab in tabs) {
+                if(!group.Paths.Any(path => path.PathEquals(tab.CurrentPath))) group.AddPath(tab.CurrentPath, tab.TabLocked);
+            }
+            int added = group.Paths.Count - before;
+            if(added > 0) SaveGroups();
+            return added;
+        }
+
         public static bool RemoveGroup(string groupName) {
             if(!groupDict.ContainsKey(groupName)) return false;
             groupList.Remove(groupDict[groupName]);

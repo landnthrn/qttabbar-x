@@ -180,16 +180,8 @@ namespace QTTabBarLib {
             menu.IsOpen = true;
         }
 
-        // folders that are already in the group aren't added a second time.
         private void AddToGroup(string name) {
-            Group group = GroupsManager.GetGroup(name);
-            if(group == null) return;
-            int added = 0;
-            foreach(QTabItem tab in TickedTabs.Where(tab => !group.Paths.Any(path => path.PathEquals(tab.CurrentPath)))) {
-                group.AddPath(tab.CurrentPath, tab.TabLocked);
-                added++;
-            }
-            if(added > 0) GroupsManager.SaveGroups();
+            int added = GroupsManager.AddTabs(name, TickedTabs);
             txtStatus.Text = added > 0 ? Text(14, name, added) : Text(15, name);
         }
 

@@ -284,7 +284,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Groups &amp; Tabs;Tab Count;Lock/unlock;Press keys...;Clear the shortcut;Click a shortcut to change it.;Drag to reorder. Ctrl + drag copies tabs to another group.;Drag to reorder, or to move something into a folder.;Drag buttons to reorder, add or remove them.;Sort by:;Name (A-Z);Enabled first;Disabled first</value>
   </data>
   <data name="NewGroup_Tabs" xml:space="preserve">
-    <value>Tabs:;Only this tab;Add all tabs;Add all locked tabs;Add all unlocked tabs</value>
+    <value>Tabs:;Only this tab;Add all tabs;Add all locked tabs;Add all unlocked tabs;Group:;More options</value>
   </data>
   <data name="TabBar_CopyName" xml:space="preserve">
     <value>Copy name</value>

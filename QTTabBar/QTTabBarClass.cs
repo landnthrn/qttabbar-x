@@ -1455,9 +1455,12 @@ namespace QTTabBarLib {
                         }
                         foreach(Group g in GroupsManager.Groups.Where(g => g.Paths.Count > 0)) {
                             tsmiAddToGroup.DropDownItems.Add(new ToolStripMenuItem(g.Name) {
-                                ImageKey = QTUtility.GetImageKey(g.Paths[0], null)
+                                ImageKey = QTUtility.GetImageKey(g.Paths[0], null),
+                                Tag = g.Name
                             });
                         }
+                        tsmiAddToGroup.DropDownItems.Add(new ToolStripSeparator());
+                        tsmiAddToGroup.DropDownItems.Add(new ToolStripMenuItem(QTUtility.TextResourcesDic["NewGroup_Tabs"][6]));
                         tsmiAddToGroup.DropDown.ResumeLayout();
                     }
                     else {
@@ -1594,9 +1597,13 @@ namespace QTTabBarLib {
 
         // ������ǩ��
         private void CreateGroup(QTabItem contextMenuedTab) {
+            ShowGroupWindow(contextMenuedTab, false);
+        }
+
+        private void ShowGroupWindow(QTabItem contextMenuedTab, bool addToExisting) {
             NowModalDialogShown = true;
             try {
-                new CreateNewGroupWindow(contextMenuedTab, tabControl1.TabPages, ExplorerHandle).ShowDialog();
+                new CreateNewGroupWindow(contextMenuedTab, tabControl1.TabPages, ExplorerHandle, addToExisting).ShowDialog();
             }
             catch(Exception ex) {
                 QTUtility2.MakeErrorLog(ex, "CreateGroup");
@@ -5314,16 +5321,18 @@ namespace QTTabBarLib {
          * ��������ǩ���¼�
          */
         private void menuitemAddToGroup_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e) {
-            // TODO we should be using tags I think
-            string groupName = e.ClickedItem.Text;
-            string currentPath = ContextMenuedTab.CurrentPath;
-            bool addSame = ModifierKeys == Keys.Control;
+            string groupName = e.ClickedItem.Tag as string;
+            QTabItem tab = ContextMenuedTab;
+            if(groupName == null) {
+                if(e.ClickedItem is ToolStripMenuItem) BeginInvoke(new Action(() => ShowGroupWindow(tab, true)));
+                return;
+            }
             Group g = GroupsManager.GetGroup(groupName);
-            if(g == null) return;
-            if(addSame || !g.Paths.Any(p => p.PathEquals(currentPath))) {
-                g.AddPath(currentPath, ContextMenuedTab.TabLocked);
+            if(g != null && ModifierKeys == Keys.Control) {
+                g.AddPath(tab.CurrentPath, tab.TabLocked);
                 GroupsManager.SaveGroups();
             }
+            else GroupsManager.AddTabs(groupName, new QTabItem[] { tab });
         }
 
         private void menuitemExecuted_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e) {
