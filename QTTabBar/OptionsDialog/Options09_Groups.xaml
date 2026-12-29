@@ -155,11 +155,13 @@
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
-                    <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=5}" Width="190">
+                    <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=4}" Width="80">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <qt:ShortcutBox x:Name="cell"
-                                    Shortcut="{Binding Path=ShortcutKey}"
+                                <CheckBox x:Name="cell"
+                                    HorizontalAlignment="Center"
+                                    IsChecked="{Binding Path=Startup}"
+                                    VerticalAlignment="Center"
                                     Visibility="Collapsed"/>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="GroupEntry">
@@ -169,13 +171,11 @@
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
-                    <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=4}" Width="80">
+                    <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=5}" Width="190">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <CheckBox x:Name="cell"
-                                    HorizontalAlignment="Center"
-                                    IsChecked="{Binding Path=Startup}"
-                                    VerticalAlignment="Center"
+                                <qt:ShortcutBox x:Name="cell"
+                                    Shortcut="{Binding Path=ShortcutKey}"
                                     Visibility="Collapsed"/>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="GroupEntry">
