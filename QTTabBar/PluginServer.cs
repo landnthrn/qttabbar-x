@@ -720,6 +720,11 @@ namespace QTTabBarLib {
                     this.tab.Closed += tab_Closed;
                 }
 
+                // the tab manager plugin calls this by name.
+                public void OpenInNewWindow() {
+                    if(tab != null) tabBar.OpenTabInNewWindow(tab);
+                }
+
                 public bool Browse(Address address) {
                     if(tab != null) {
                         tabBar.tabControl1.SelectTab(tab);

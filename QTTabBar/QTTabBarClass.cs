@@ -2266,7 +2266,7 @@ namespace QTTabBarLib {
         }
 
         // opens the tab in a new window. depending on the setting, it leaves this one.
-        private void OpenTabInNewWindow(QTabItem tab) {
+        internal void OpenTabInNewWindow(QTabItem tab) {
             bool move = Config.DragDrop.TabLeavesWindow && tabControl1.TabCount > 1;
             using(IDLWrapper wrapper = new IDLWrapper(tab.CurrentIDL)) {
                 StaticReg.MovedLockedTab = move && tab.TabLocked ? wrapper.Path ?? "" : "";

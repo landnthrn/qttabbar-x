@@ -11,13 +11,13 @@ using QTPlugin;
 using QTPlugin.Interop;
 
 namespace TabManager {
-    [Plugin(PluginType.Background, Author = "landnthrn", Name = "Tab Manager", Version = "1.1.0.0",
+    [Plugin(PluginType.Background, Author = "landnthrn", Name = "Tab Manager", Version = "1.2.0.0",
         Description = "Lock, clone, copy, group or close several tabs at once. Right-click a tab.")]
     public class TabManagerPlugin : IPluginClient {
         private const string MenuText = "Tab Manager...";
         private IPluginServer server;
         private Timer timer;
-        private readonly Queue<Address> windows = new Queue<Address>();
+        private readonly Queue<ITab> windows = new Queue<ITab>();
 
         public void Open(IPluginServer pluginServer, IShellBrowser shellBrowser) {
             server = pluginServer;
@@ -50,7 +50,7 @@ namespace TabManager {
             try {
                 using(TabPicker picker = new TabPicker(server, index)) {
                     picker.ShowDialog(owner);
-                    foreach(Address address in picker.OpenInWindows) windows.Enqueue(address);
+                    foreach(ITab tab in picker.OpenInWindows) windows.Enqueue(tab);
                 }
             }
             finally {
@@ -63,13 +63,21 @@ namespace TabManager {
         // one at a time: opened together, QTTabBar would pull some of them back in as tabs.
         private void OpenNextWindow(object sender, EventArgs e) {
             if(server == null || windows.Count == 0) { StopTimer(); return; }
-            server.CreateWindow(windows.Dequeue());
+            OpenWindow(windows.Dequeue());
             if(windows.Count > 0 && timer == null) {
                 timer = new Timer();
                 timer.Interval = 1500;
                 timer.Tick += OpenNextWindow;
                 timer.Start();
             }
+        }
+
+        // QTTabBar's own way of opening a tab in a new window. its settings decide if the tab leaves this one.
+        private void OpenWindow(ITab tab) {
+            if(tab.Index < 0) return;
+            MethodInfo open = tab.GetType().GetMethod("OpenInNewWindow");
+            if(open == null) server.CreateWindow(tab.Address);
+            else open.Invoke(tab, null);
         }
 
         private void StopTimer() {
@@ -82,12 +90,47 @@ namespace TabManager {
 
     // colors and text are drawn by hand, so explorer theme mods can't make them unreadable.
     internal static class Look {
-        public static readonly Color Back = Color.FromArgb(28, 28, 30);
-        public static readonly Color Field = Color.FromArgb(38, 38, 41);
-        public static readonly Color Hover = Color.FromArgb(54, 54, 60);
-        public static readonly Color Text = Color.FromArgb(235, 235, 235);
-        public static readonly Color Dim = Color.FromArgb(150, 150, 155);
-        public static readonly Color Accent = Color.FromArgb(109, 73, 253);
+        public static Color Back, Field, Hover, Border, Text, Dim, Accent, AccentText;
+        public static bool Dark;
+        private static MethodInfo drawLock;
+
+        // the colors and the lock icon of QTTabBar's own menus. they aren't part of the plugin API.
+        public static void Load(IPluginServer server) {
+            Dark = true;
+            Back = Color.FromArgb(28, 28, 30);
+            Field = Color.FromArgb(38, 38, 41);
+            Hover = Color.FromArgb(54, 54, 60);
+            Border = Color.FromArgb(70, 70, 76);
+            Text = Color.FromArgb(235, 235, 235);
+            Dim = Color.FromArgb(150, 150, 155);
+            Accent = Color.FromArgb(109, 73, 253);
+            AccentText = Color.White;
+            try {
+                const BindingFlags any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                Assembly host = server.GetType().Assembly;
+                drawLock = host.GetType("QTTabBarLib.LockIcon", true).GetMethod("Draw", any);
+                Type type = host.GetType("QTTabBarLib.MenuColors", true);
+                object colors = type.GetProperty("Current", any).GetValue(null, null);
+                Func<string, Color> get = delegate(string name) { return (Color)type.GetField(name, any).GetValue(colors); };
+                Text = get("Text");
+                Dark = Text.GetBrightness() > 0.5f;
+                // the window has the color of the options window, the fields the one of the menus.
+                Back = get("Field");
+                Field = get("Back");
+                Hover = get("Hover");
+                Border = get("Border");
+                Dim = get("Dim");
+                Accent = (Color)type.GetProperty("Accent", any).GetValue(colors, null);
+                AccentText = (Color)host.GetType("QTTabBarLib.AccentColor", true).GetMethod("TextOn", any).Invoke(null, new object[] { Accent });
+            }
+            catch(Exception ex) {
+                System.Diagnostics.Trace.WriteLine("TabManager: " + ex);
+            }
+        }
+
+        public static void DrawLock(Graphics g, Rectangle area) {
+            if(drawLock != null) drawLock.Invoke(null, new object[] { g, area });
+        }
 
         public static void Draw(Graphics g, string text, Font font, Color color, RectangleF area, StringAlignment align, bool path = false) {
             using(SolidBrush brush = new SolidBrush(color))
@@ -108,7 +151,7 @@ namespace TabManager {
         }
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) {
-            using(Pen pen = new Pen(Look.Hover)) e.Graphics.DrawRectangle(pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
+            using(Pen pen = new Pen(Look.Border)) e.Graphics.DrawRectangle(pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
         }
 
         protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e) {
@@ -133,7 +176,7 @@ namespace TabManager {
             if(hot && Enabled) back = Look.Hover;
             using(SolidBrush brush = new SolidBrush(back)) e.Graphics.FillRectangle(brush, ClientRectangle);
             if(Focused || !Quiet) {
-                using(Pen pen = new Pen(Focused ? Look.Accent : Look.Hover)) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+                using(Pen pen = new Pen(Focused ? Look.Accent : Look.Border)) e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
             }
             Look.Draw(e.Graphics, Text, Font, Enabled ? Look.Text : Look.Dim, ClientRectangle, StringAlignment.Center);
         }
@@ -162,10 +205,11 @@ namespace TabManager {
         private int lastClicked = -1;
 
         // filled in when "New windows" is used. the plugin opens them after this window closes.
-        public readonly List<Address> OpenInWindows = new List<Address>();
+        public readonly List<ITab> OpenInWindows = new List<ITab>();
 
         public TabPicker(IPluginServer pluginServer, int clickedIndex) {
             server = pluginServer;
+            Look.Load(server);
             using(Graphics g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
             ITab[] tabs = server.GetTabs();
             for(int i = 0; i < tabs.Length; i++) {
@@ -229,6 +273,9 @@ namespace TabManager {
             groupName.SetBounds(S(8), (high - groupName.PreferredHeight) / 2, frame.Width - S(16), groupName.PreferredHeight);
             groupName.KeyDown += delegate(object sender, KeyEventArgs e) { if(e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; SaveGroup(null, null); } };
             frame.Controls.Add(groupName);
+            frame.Paint += delegate(object sender, PaintEventArgs e) {
+                using(Pen pen = new Pen(Look.Border)) e.Graphics.DrawRectangle(pen, 0, 0, frame.Width - 1, frame.Height - 1);
+            };
             Controls.Add(frame);
             actions.Add(AddButton("Save as new group", width - pad - add - gap - save, y, save, high, false, SaveGroup));
             addToGroup = AddButton("Add to group \u25BE", width - pad - add, y, add, high, false, ShowGroups);
@@ -252,7 +299,7 @@ namespace TabManager {
 
         protected override void OnHandleCreated(EventArgs e) {
             base.OnHandleCreated(e);
-            try { int on = 1; if(DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); }
+            try { int on = Look.Dark ? 1 : 0; if(DwmSetWindowAttribute(Handle, 20, ref on, 4) != 0) DwmSetWindowAttribute(Handle, 19, ref on, 4); }
             catch { }
         }
 
@@ -283,17 +330,17 @@ namespace TabManager {
             using(Pen pen = new Pen(row.Ticked ? Look.Accent : Look.Dim)) e.Graphics.DrawRectangle(pen, box);
             if(row.Ticked) {
                 e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                using(Pen pen = new Pen(Color.White, 1.8f * scale)) {
+                using(Pen pen = new Pen(Look.AccentText, 1.8f * scale)) {
                     e.Graphics.DrawLines(pen, new PointF[] {
                         new PointF(box.X + size * .22f, box.Y + size * .52f), new PointF(box.X + size * .43f, box.Y + size * .73f), new PointF(box.X + size * .8f, box.Y + size * .3f) });
                 }
                 e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.Default;
             }
 
-            int left = box.Right + S(8), names = S(190), locks = S(56);
+            int left = box.Right + S(8), names = S(190), locks = S(30);
             Look.Draw(e.Graphics, row.Name, Font, Look.Text, new RectangleF(left, r.Y, names, r.Height), StringAlignment.Near);
             Look.Draw(e.Graphics, row.Path.StartsWith("::") ? "" : row.Path, Font, Look.Dim, new RectangleF(left + names, r.Y, r.Right - left - names - locks, r.Height), StringAlignment.Near, true);
-            if(row.Locked) Look.Draw(e.Graphics, "locked", Font, Look.Text, new RectangleF(r.Right - locks, r.Y, locks - S(8), r.Height), StringAlignment.Far);
+            if(row.Locked) Look.DrawLock(e.Graphics, new Rectangle(r.Right - S(24), r.Y + (r.Height - S(16)) / 2, S(16), S(16)));
         }
 
         private void ClickRow(object sender, MouseEventArgs e) {
@@ -430,7 +477,7 @@ namespace TabManager {
         }
 
         private void NewWindows(object sender, EventArgs e) {
-            foreach(Row row in Ticked()) OpenInWindows.Add(row.Tab.Address);
+            foreach(Row row in Ticked()) OpenInWindows.Add(row.Tab);
             Close();
         }
 
