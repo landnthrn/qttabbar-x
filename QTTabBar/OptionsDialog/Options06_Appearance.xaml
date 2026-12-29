@@ -48,25 +48,54 @@
         <Label
             Content="{qt:Resx Key=Options_Accent, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>
-        <RadioButton
-            Content="{qt:Resx Key=Options_Accent, Index=1}"
-            GroupName="Accent"
-            IsChecked="{Binding Path=UseCustomAccentColor, Converter={StaticResource BoolInverterConverter}}"
-            Style="{StaticResource RadioStyle}"/>
-        <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="radCustomAccent"
-                Content="{qt:Resx Key=Options_Accent, Index=2}"
-                GroupName="Accent"
-                IsChecked="{Binding Path=UseCustomAccentColor}"
-                Style="{StaticResource RadioStyle}"/>
-            <Button
-                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
-                Click="btnColorChoose_Click"
-                IsEnabled="{Binding Path=IsChecked, ElementName=radCustomAccent}"
-                Margin="12,0,0,0"
-                Style="{StaticResource ColorButtonStyle}"
-                Tag="{Binding Path=CustomAccentColor, Mode=TwoWay}"/>
-        </StackPanel>
+        <Grid Margin="13,2,0,2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Label
+                Content="{qt:Resx Key=Options_Accent, Index=3}"
+                Margin="0,0,16,0"/>
+            <WrapPanel Grid.Column="1">
+                <RadioButton
+                    Content="{qt:Resx Key=Options_Accent, Index=1}"
+                    GroupName="Accent"
+                    IsChecked="{Binding Path=UseCustomAccentColor, Converter={StaticResource BoolInverterConverter}}"
+                    Margin="0,3,16,3"
+                    VerticalAlignment="Center"/>
+                <RadioButton x:Name="radCustomAccent"
+                    Content="{qt:Resx Key=Options_Accent, Index=2}"
+                    GroupName="Accent"
+                    IsChecked="{Binding Path=UseCustomAccentColor}"
+                    VerticalAlignment="Center"/>
+                <Button
+                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                    Click="btnColorChoose_Click"
+                    IsEnabled="{Binding Path=IsChecked, ElementName=radCustomAccent}"
+                    Margin="12,0,0,0"
+                    Style="{StaticResource ColorButtonStyle}"
+                    Tag="{Binding Path=CustomAccentColor, Mode=TwoWay}"/>
+            </WrapPanel>
+            <Label
+                Content="{qt:Resx Key=Options_Accent, Index=4}"
+                Grid.Row="1"
+                Margin="0,6,16,0"/>
+            <ComboBox x:Name="cmbColorMode"
+                Grid.Column="1"
+                Grid.Row="1"
+                HorizontalAlignment="Left"
+                Margin="0,6,0,0"
+                MinWidth="220"
+                SelectedIndex="{Binding Path=ColorMode}">
+                <ComboBoxItem Content="{qt:Resx Key=Options_Accent, Index=5}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_Accent, Index=6}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_Accent, Index=7}"/>
+            </ComboBox>
+        </Grid>
         <Label
             Content="{qt:Resx Key=Options_TabLook, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>

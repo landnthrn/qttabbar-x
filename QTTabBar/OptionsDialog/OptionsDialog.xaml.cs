@@ -246,14 +246,26 @@ namespace QTTabBarLib {
             SetColor(colors, "OptAccentHover", AccentColor.Mix(fill, text, 0.15));
             SetColor(colors, "OptAccentText",  AccentColor.TextOn(fill));
 
-            window.SourceInitialized += (sender, args) => {
-                IntPtr hwnd = new WindowInteropHelper(window).Handle;
-                int value = dark ? 1 : 0;
-                // dark title bar. the number was 19 in older versions of windows 10.
-                if(PInvoke.DwmSetWindowAttribute(hwnd, 20, ref value, sizeof(int)) != 0) {
-                    PInvoke.DwmSetWindowAttribute(hwnd, 19, ref value, sizeof(int));
-                }
-            };
+            if(new WindowInteropHelper(window).Handle != IntPtr.Zero) {
+                ApplyTitleBar(window, dark);
+            }
+            else {
+                window.SourceInitialized += (sender, args) => ApplyTitleBar(window, dark);
+            }
+        }
+
+        private static void ApplyTitleBar(Window window, bool dark) {
+            IntPtr hwnd = new WindowInteropHelper(window).Handle;
+            int value = dark ? 1 : 0;
+            // dark title bar. the number was 19 in older versions of windows 10.
+            if(PInvoke.DwmSetWindowAttribute(hwnd, 20, ref value, sizeof(int)) != 0) {
+                PInvoke.DwmSetWindowAttribute(hwnd, 19, ref value, sizeof(int));
+            }
+            if(window.IsActive) {
+                // windows 10 only draws the title bar again when the window is activated.
+                PInvoke.SendMessage(hwnd, WM.NCACTIVATE, IntPtr.Zero, IntPtr.Zero);
+                PInvoke.SendMessage(hwnd, WM.NCACTIVATE, (IntPtr)1, IntPtr.Zero);
+            }
         }
 
         private static void SetColor(ResourceDictionary colors, string key, System.Drawing.Color color) {
@@ -391,6 +403,8 @@ namespace QTTabBarLib {
             foreach(OptionsDialogTab tab in tabbedPanel.Items) {
                 tab.CommitConfig();
             }
+            bool dark = QTUtility.IsNightMode(WorkingConfig.skin.ColorMode);
+            if(dark != QTUtility.InNightMode) WorkingConfig.skin.ChangeDefaultColors(dark);
             ConfigManager.LoadedConfig = QTUtility2.DeepClone(WorkingConfig);
             ConfigManager.WriteConfig();
             ConfigManager.UpdateConfig();

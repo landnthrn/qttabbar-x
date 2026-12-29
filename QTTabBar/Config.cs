@@ -645,6 +645,7 @@ namespace QTTabBarLib {
             public bool RebarImageSeperateBars   { get; set; }
             public Padding RebarSizeMargin       { get; set; }
             public bool OriginalTabLook          { get; set; }
+            public int ColorMode                 { get; set; }  // 0: same as windows, 1: light, 2: dark
             public bool UseCustomAccentColor     { get; set; }
             public Color CustomAccentColor       { get; set; }
             public bool UseFluentExplorerGlass   { get; set; }
@@ -746,13 +747,37 @@ namespace QTTabBarLib {
                 FluentGlassSuppressQtChildErase = true;
                 ActiveTabInBold = true;
                 // the colors don't follow the light/dark mode by default, so start with the ones that fit now.
-                SwitchNighMode(QTUtility.getNightMode());
+                SwitchNighMode(QTUtility.IsNightMode(ColorMode));
                 SkinAutoColorChangeClose = true;  // �Ƿ�ر��Զ���ɫ��
                 DrawHorizontalExplorerBarBgColor = false; // 
                 DrawVerticalExplorerBarBgColor = false; // 
             }
 			
 			// �л���ɫ����ģʽʱ���л���ɫ
+            // for a change of ColorMode. colors that were picked by hand stay.
+            internal void ChangeDefaultColors(bool dark) {
+                bool keep = SkinAutoColorChangeClose;
+                if(keep) {
+                    _Skin before = new _Skin { SkinAutoColorChangeClose = false };
+                    before.SwitchNighMode(!dark);
+                    if(!TabBarColors.SequenceEqual(before.TabBarColors)) return;
+                }
+                bool useRebarColor = UseRebarBGColor;
+                SkinAutoColorChangeClose = false;
+                SwitchNighMode(dark);
+                SkinAutoColorChangeClose = keep;
+                if(keep) UseRebarBGColor = useRebarColor;
+            }
+
+            private IEnumerable<int> TabBarColors {
+                get {
+                    return new[] {
+                        ToolBarTextColor, TabTextActiveColor, TabTextInactiveColor, TabTextHotColor,
+                        TabShadActiveColor, TabShadInactiveColor, TabShadHotColor, RebarColor
+                    }.Select(color => color.ToArgb());
+                }
+            }
+
             internal void SwitchNighMode(bool isNighMode)
             {
                 if (this.SkinAutoColorChangeClose)
@@ -1166,10 +1191,13 @@ namespace QTTabBarLib {
             LoadedConfig = new Config();
             QTUtility2.log("��ʼ��������Ϣ�ɹ�");
             ReadConfig();
+            QTUtility.InNightMode = QTUtility.getNightMode();
             QTUtility2.log("ע�����ȡ������Ϣ�ɹ�");
         }
 
         public static void UpdateConfig(bool fBroadcast = true) {
+            QTUtility.InNightMode = QTUtility.getNightMode();
+            ShellColors.Refresh();
             QTUtility.TextResourcesDic = Config.Lang.UseLangFile && File.Exists(Config.Lang.LangFile)
                     ? QTUtility.ReadLanguageFile(Config.Lang.LangFile)
                     : null;
@@ -1293,6 +1321,7 @@ namespace QTTabBarLib {
                 Config.Skin.TabMaxWidth = QTUtility.ValidateMinMax(Config.Skin.TabMaxWidth, 50, 999);
                 Config.Skin.OverlapPixels = QTUtility.ValidateMinMax(Config.Skin.OverlapPixels, 0, 20);
                 Config.Skin.TabTextFont = Config.Skin.TabTextFont ?? Control.DefaultFont;
+                Config.Skin.ColorMode = QTUtility.ValidateMinMax(Config.Skin.ColorMode, 0, 2);
                 Config.Skin.FluentGlassAddressMode = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressMode, 0, 2);
                 Config.Skin.FluentGlassAddressExtraPixels = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressExtraPixels, 0, 400);
                 if(Config.Skin.FluentGlassInactiveColor == Color.Empty) {

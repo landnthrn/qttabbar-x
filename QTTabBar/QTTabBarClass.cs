@@ -6336,6 +6336,7 @@ namespace QTTabBarLib {
                 else {
                     toolStrip.SuspendLayout();
                 }
+                toolStrip.BackColor = QTUtility.InNightMode ? Color.Black : Color.WhiteSmoke;
                 toolStrip.Dock = Config.Tabs.NavButtonsOnRight ? DockStyle.Right : DockStyle.Left;
                 toolStrip.ResumeLayout(false);
                 toolStrip.PerformLayout();

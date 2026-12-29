@@ -1043,6 +1043,18 @@ namespace QTTabBarLib {
         // �ж��Ƿ�Ϊ����ģʽ  Environment.OSVersion.Version.Major
         public static bool getNightMode()
         {
+            // also runs before the settings are loaded.
+            Config loaded = ConfigManager.LoadedConfig;
+            return IsNightMode(loaded == null || loaded.skin == null ? 0 : loaded.skin.ColorMode);
+        }
+
+        internal static bool IsNightMode(int colorMode)
+        {
+            return colorMode == 0 ? WindowsNightMode() : colorMode == 2;
+        }
+
+        private static bool WindowsNightMode()
+        {
             // if (Environment.OSVersion.Version.Major > 9)  {
                 /*using (RegistryKey rk = Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"))
                 {

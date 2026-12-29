@@ -293,7 +293,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X accent color;Windows accent color;Custom color:</value>
+    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;Same as Windows;Light;Dark</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
