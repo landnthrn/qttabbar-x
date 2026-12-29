@@ -207,7 +207,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
     <value>Personnalisez la barre de boutons.;Boutons;Options de la barre de boutons;Grandes icônes;Afficher les noms sur les boutons;Verrouiller l'ordre des menus des boutons déroulants;Verrouiller la taille du champ de recherche;Images de boutons personnalisés</value>
   </data>
   <data name="Options_Page12_Plugins" xml:space="preserve">
-    <value>Gérer les plugins tiers.;Installer un plugin;(Désactivé);par {0};{0} a été supprimé.;Ce plugin sera installé lorsque vous appuyez sur OK ou Appliquer.;Ce plugin sera activé lorsque vous appuyez sur OK ou Appliquer.;Ce plugin sera désactivé lorsque vous appuyez sur OK ou Appliquer.;La désinstallation de ce plugin désinstallera également les plugins suivants :;Procéder?;Activer;Désactiver</value>
+    <value>Gérer les plugins tiers.;Installer un plugin;(Désactivé);par {0};{0} a été supprimé.;Ce plugin sera installé lorsque vous appuyez sur OK ou Appliquer.;Ce plugin sera activé lorsque vous appuyez sur OK ou Appliquer.;Ce plugin sera désactivé lorsque vous appuyez sur OK ou Appliquer.;La désinstallation de ce plugin désinstallera également les plugins suivants :;Procéder?;Tout activer;Tout désactiver</value>
   </data>
   <data name="Options_Page13_Language" xml:space="preserve">
     <value>Changez la langue.;Langage principal;Utiliser le langage intégré:;Utiliser le fichier de langue:;Fichiers de langue du plug-in;Éditeur de fichiers de langue;Afficher l'éditeur de langue...;Original;Traduit;Réinitialiser toutes les entrées à leur valeur d'origine ?;Erreur lors de l'enregistrement du fichier.;Chinois simplifié;Anglais;Allemand</value>

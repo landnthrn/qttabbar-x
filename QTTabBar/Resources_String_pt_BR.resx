@@ -207,7 +207,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Personaliza a barra de botão.;Botões;Opções da barra de botão;Ícones grandes;Mostrar rótulos dos botões;Bloquear ordem dos menus do botão suspenso;Bloqueie tamanho da caixa de pesquisa;Imagens de botão personalizadas</value>
   </data>
   <data name="Options_Page12_Plugins" xml:space="preserve">
-    <value>Gerencia os plugins de terceiros.;Instalar plugin;(Desativado);por {0};{0} foi removido.;Este plugin será instalado quando você pressionar OK ou Aplicar.;Este plugin será ativado quando você pressionar OK ou Aplicar.;Este plugin será desativado quando você pressionar OK ou Aplicar.;Desinstalar este plug-in também desinstalará os seguintes plugins:;Proceder?;Ativar;Desativar</value>
+    <value>Gerencia os plugins de terceiros.;Instalar plugin;(Desativado);por {0};{0} foi removido.;Este plugin será instalado quando você pressionar OK ou Aplicar.;Este plugin será ativado quando você pressionar OK ou Aplicar.;Este plugin será desativado quando você pressionar OK ou Aplicar.;Desinstalar este plug-in também desinstalará os seguintes plugins:;Proceder?;Ativar tudo;Desativar tudo</value>
   </data>
   <data name="Options_Page13_Language" xml:space="preserve">
     <value>Altera o idioma.;Idioma principal;Usar idioma integrado:;Usar arquivo de idioma:;Arquivos de idiomas de plugin;Editor de arquivos de idioma;Mostrar Editor de Idiomas...;Original;Traduzido;Redefinir todas as entradas ao seu valor original?;Erro ao salvar o arquivo.;Chinês simplificado;Inglês;Alemão</value>

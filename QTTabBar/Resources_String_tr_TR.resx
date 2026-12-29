@@ -207,7 +207,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
     <value>Düğmeler barını özelleştirin.;Düğmeler;Düğmeler barı Seçenekleri;Büyük ikonlar;Düğmelerde etiketleri göster;Açılır düğme menülerinin sırasını kilitle;Arama kutusunun boyutunu kilitle;Özel Düğme Resimleri</value>
   </data>
   <data name="Options_Page12_Plugins" xml:space="preserve">
-    <value>Üçüncü taraf eklentileri yönetin.;Eklenti Yükle;(Devre dışı);{0} tarafından;{0} kaldırıldı.;Bu eklenti, Tamam veya Uygula'ya bastığınızda yüklenecektir.;Bu eklenti, Tamam veya Uygula'ya bastığınızda etkinleştirilecektir.;Tamam veya Uygula'ya bastığınızda bu eklenti devre dışı bırakılacaktır.;Bu eklentinin kaldırılması aşağıdaki eklentilerin de kaldırılmasına neden olacaktır:;Devam?</value>
+    <value>Üçüncü taraf eklentileri yönetin.;Eklenti Yükle;(Devre dışı);{0} tarafından;{0} kaldırıldı.;Bu eklenti, Tamam veya Uygula'ya bastığınızda yüklenecektir.;Bu eklenti, Tamam veya Uygula'ya bastığınızda etkinleştirilecektir.;Tamam veya Uygula'ya bastığınızda bu eklenti devre dışı bırakılacaktır.;Bu eklentinin kaldırılması aşağıdaki eklentilerin de kaldırılmasına neden olacaktır:;Devam?;Tümünü etkinleştir;Tümünü devre dışı bırak</value>
   </data>
   <data name="Options_Page13_Language" xml:space="preserve">
     <value>Dili değiştir.;Ana dil;Seçili dili kullan:;Dil dosyasını kullan:;Ek dil dosyaları;Dil Dosyası Düzenleyicisi;Dil Düzenleyicisini Göster...;Orijinal;Çevrildi;Tüm girişler orijinal değerlerine sıfırlansın mı?;Dosya kaydedilirken hata oluştu.;简体中文;English;Deutsch;Português;Français</value>
