@@ -7,7 +7,7 @@ using QTPlugin.Interop;
 
 namespace TabManager {
     [Plugin(PluginType.Background, Author = "landnthrn", Name = "Tab Manager", Version = "1.2.0.0",
-        Description = "Lock, clone, copy, group or close several tabs at once. Right-click a tab.")]
+        Description = "Reorder, lock, clone, copy, group or close several tabs at once. Right-click a tab.")]
     public class TabManagerPlugin : IPluginClient {
         private const string MenuText = "Tab Manager";
         private IPluginServer server;

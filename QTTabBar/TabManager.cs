@@ -32,6 +32,7 @@ namespace QTTabBarLib {
             NowModalDialogShown = true;
             try {
                 TabManagerWindow window = new TabManagerWindow(tabControl1.TabPages, clickedTab ?? CurrentTab, ExplorerHandle) {
+                    Reorder = OrderTabs,
                     Clone = tabs => tabs.ForEach(tab => CloneTabButton(tab, null, false, -1)),
                     OpenSeparately = OpenInSeparateWindows,
                     CloseAll = CloseChosenTabs
@@ -45,6 +46,14 @@ namespace QTTabBarLib {
             NowModalDialogShown = false;
             // explorer can't go to another folder while a window blocks it.
             if(afterwards != null) BeginInvoke(afterwards);
+        }
+
+        private void OrderTabs(List<QTabItem> tabs) {
+            for(int i = 0; i < tabs.Count; i++) {
+                int index = tabControl1.TabPages.IndexOf(tabs[i]);
+                if(index > i) tabControl1.TabPages.Relocate(index, i);
+            }
+            TryCallButtonBar(bbar => bbar.RefreshButtons());
         }
 
         // also locked tabs. an explorer window needs a tab, so when all are chosen, the open one stays.

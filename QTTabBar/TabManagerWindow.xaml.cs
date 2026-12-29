@@ -34,6 +34,8 @@ namespace QTTabBarLib {
         private readonly ObservableCollection<TabRow> tabs;
         private readonly TickRows rows;
 
+        // these work right away.
+        public Action<List<QTabItem>> Reorder;
         // these close the window first. the chosen one is in Afterwards.
         public Action<List<QTabItem>> Clone, OpenSeparately, CloseAll;
         public Action Afterwards { get; private set; }
@@ -45,7 +47,7 @@ namespace QTTabBarLib {
             new WindowInteropHelper(this).Owner = owner;
             lstTabs.ItemsSource = this.tabs;
             lstTabs.Height = 30 * Math.Max(5, Math.Min(this.tabs.Count, 14)) + 2;
-            rows = new TickRows(lstTabs) { Ticked = ShowCount };
+            rows = new TickRows(lstTabs) { Drop = DropRows, Ticked = ShowCount };
             TabRow clicked = this.tabs.FirstOrDefault(row => row.IsTicked);
             ShowCount();
             Loaded += (sender, e) => {
@@ -98,6 +100,11 @@ namespace QTTabBarLib {
 
         private void btnAllUnlocked_Click(object sender, RoutedEventArgs e) {
             Tick(row => !row.IsLocked, 12);
+        }
+
+        private void DropRows(RowLanding landing, IList moving, bool copy) {
+            RowMoves.Move(moving, row => tabs, tabs, landing.Index);
+            Reorder(tabs.Select(row => row.Tab).ToList());
         }
 
         private void lstTabs_KeyDown(object sender, KeyEventArgs e) {
@@ -192,13 +199,14 @@ namespace QTTabBarLib {
             txtStatus.Text = added > 0 ? Text(14, name, added) : Text(15, name);
         }
 
-        // ticks instead of the selection of the list.
+        // ticks instead of the selection of the list. dragging takes all ticked rows, or only the pressed one
+        // when that isn't ticked.
         private sealed class TickRows : ListBoxRows {
             private object last;
             public Action Ticked;
 
             public TickRows(ListBox box) : base(box) {
-                Pick = row => new List<object>();
+                Pick = row => IsMarked(row) ? MarkedRows.ToList() : new List<object> { row };
             }
 
             protected override bool IsMarked(object row) {
