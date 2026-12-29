@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Microsoft.Win32;
 
 namespace QTTabBarLib {
@@ -10,8 +12,9 @@ namespace QTTabBarLib {
     internal static class OpenHere {
         internal const string DefaultCmd = "cmd.exe";
         internal const string DefaultPowerShell = "powershell.exe -NoLogo";
+        private const int ERROR_CANCELLED = 1223;
 
-        internal static void Run(string command, string fallback, string folder) {
+        internal static void Run(string command, string fallback, string folder, bool admin) {
             if(string.IsNullOrWhiteSpace(command)) command = fallback;
             string program, arguments;
             Split(Environment.ExpandEnvironmentVariables(command.Trim()), File.Exists, out program, out arguments);
@@ -19,8 +22,21 @@ namespace QTTabBarLib {
             // never let windows look for it itself: it would also look in the folder that is being opened.
             if(path == null) throw new FileNotFoundException(program);
 
-            ProcessStartInfo info = new ProcessStartInfo(path, arguments) { WorkingDirectory = folder, UseShellExecute = true };
-            using(Process.Start(info)) { }
+            ProcessStartInfo info = admin
+                    ? new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"),
+                            ElevatedArguments(path, arguments, folder)) {
+                        Verb = "runas",
+                        WindowStyle = ProcessWindowStyle.Hidden
+                    }
+                    : new ProcessStartInfo(path, arguments) { WorkingDirectory = folder };
+            info.UseShellExecute = true;
+            try {
+                using(Process.Start(info)) { }
+            }
+            catch(Win32Exception ex) {
+                // "No" in windows' permission question.
+                if(ex.NativeErrorCode != ERROR_CANCELLED) throw;
+            }
         }
 
         // "C:\Program Files\x.exe" args, x.exe args, or an unquoted path with spaces.
@@ -43,6 +59,30 @@ namespace QTTabBarLib {
             }
             program = space < 0 ? command : command.Substring(0, space);
             arguments = space < 0 ? "" : command.Substring(space + 1).Trim();
+        }
+
+        // windows starts admin programs in its own folder, so an elevated cmd goes to the folder first
+        // and then starts the program. pushd also works for network folders.
+        internal static string ElevatedArguments(string program, string arguments, string folder) {
+            return "/d /s /c \"pushd " + QuoteForCmd(folder) + " && start \"\" " + QuoteForCmd(program) +
+                    (arguments.Length > 0 ? " " + EscapeForCmd(arguments) : "") + "\"";
+        }
+
+        // everything is safe inside of quotes, except for %. a ^ only works outside of them.
+        private static string QuoteForCmd(string text) {
+            return "\"" + text.Replace("%", "\"^%\"") + "\"";
+        }
+
+        // keeps characters like & and > from being read by cmd instead of the program.
+        private static string EscapeForCmd(string text) {
+            StringBuilder result = new StringBuilder();
+            bool quoted = false;
+            foreach(char c in text) {
+                if(c == '"') quoted = !quoted;
+                if(!quoted && "&|<>^()%".IndexOf(c) >= 0) result.Append('^');
+                result.Append(c);
+            }
+            return result.ToString();
         }
 
         private static string Find(string program) {

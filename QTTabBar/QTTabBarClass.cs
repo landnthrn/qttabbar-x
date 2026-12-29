@@ -1391,7 +1391,7 @@ namespace QTTabBarLib {
                     ShellMethods.ShowProperties(ContextMenuedTab.CurrentIDL);
                 }
                 else if(e.ClickedItem == tsmiOpenPowerShell || e.ClickedItem == tsmiOpenCmd) {
-                    OpenCommandHere(null, e.ClickedItem == tsmiOpenPowerShell);
+                    OpenCommandHere(null, e.ClickedItem == tsmiOpenPowerShell, (bool)e.ClickedItem.Tag);
                 } else if (e.ClickedItem == enableApiHook)
                 {
                     EnableApiHook();
@@ -1436,9 +1436,11 @@ namespace QTTabBarLib {
                         }
                         tsmiTabOrder.Enabled = tsmiCloseAllButThis.Enabled = true;
                     }
+                    bool admin = (ModifierKeys & Keys.Shift) != 0;
                     string[] openHereTexts = QTUtility.TextResourcesDic["TabBar_OpenHere"];
-                    tsmiOpenPowerShell.Text = openHereTexts[0];
-                    tsmiOpenCmd.Text = openHereTexts[1];
+                    tsmiOpenPowerShell.Text = openHereTexts[admin ? 2 : 0];
+                    tsmiOpenCmd.Text = openHereTexts[admin ? 3 : 1];
+                    tsmiOpenPowerShell.Tag = tsmiOpenCmd.Tag = admin;
                     tsmiOpenPowerShell.Enabled = tsmiOpenCmd.Enabled = GetRealFolder(ContextMenuedTab) != null;
                     tsmiClose.Enabled = !ContextMenuedTab.TabLocked;
                     tsmiLockThis.Text = ContextMenuedTab.TabLocked ? QTUtility.ResMain[20] : QTUtility.ResMain[6];
@@ -2116,7 +2118,7 @@ namespace QTTabBarLib {
                     break;
                 /***** add by qwop start ***/
                 case BindAction.OpenCmd:  // ��������ʾ��
-                    OpenCommandHere(tab, false);
+                    OpenCommandHere(tab, false, false);
                     break;
                 case BindAction.ItemsOpenInNewTabNoSel: // ��ѡ�е��ļ��� ����ǩҳ(������)
                     Address[] addressArray;
@@ -2231,7 +2233,7 @@ namespace QTTabBarLib {
         private static extern bool SetFocus(IntPtr hWnd);
 
         // tab: null for the tab whose right-click menu is open.
-        private void OpenCommandHere(QTabItem tab, bool powerShell) {
+        private void OpenCommandHere(QTabItem tab, bool powerShell, bool admin) {
             string folder = GetRealFolder(tab ?? ContextMenuedTab);
             if(folder == null || !Directory.Exists(folder)) {
                 QTUtility.SoundPlay();
@@ -2239,10 +2241,10 @@ namespace QTTabBarLib {
             }
             try {
                 if(powerShell) {
-                    OpenHere.Run(Config.Misc.PowerShellCommand, OpenHere.DefaultPowerShell, folder);
+                    OpenHere.Run(Config.Misc.PowerShellCommand, OpenHere.DefaultPowerShell, folder, admin);
                 }
                 else {
-                    OpenHere.Run(Config.Misc.CmdCommand, OpenHere.DefaultCmd, folder);
+                    OpenHere.Run(Config.Misc.CmdCommand, OpenHere.DefaultCmd, folder, admin);
                 }
             }
             catch(Exception ex) {

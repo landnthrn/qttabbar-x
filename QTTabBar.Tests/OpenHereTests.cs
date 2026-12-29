@@ -22,5 +22,17 @@ namespace QTTabBar.Tests {
             CollectionAssert.AreEqual(new[] { @"C:\Program Files\x.exe", "" },
                     Split(@"C:\Program Files\x.exe", @"C:\Program Files\x.exe"));
         }
+
+        [TestMethod]
+        public void OddFolderNamesStayInsideTheirQuotes() {
+            Assert.AreEqual("/d /s /c \"pushd \"C:\\a & b's\" && start \"\" \"C:\\x.exe\"\"",
+                    OpenHere.ElevatedArguments(@"C:\x.exe", "", @"C:\a & b's"));
+            StringAssert.Contains(OpenHere.ElevatedArguments(@"C:\x.exe", "", @"C:\100%TEMP%"), "\"C:\\100\"^%\"TEMP\"^%\"\"");
+        }
+
+        [TestMethod]
+        public void ArgumentsReachTheProgramUnchanged() {
+            StringAssert.Contains(OpenHere.ElevatedArguments(@"C:\x.exe", "-c \"a & b\" & c", @"C:\"), "\"C:\\x.exe\" -c \"a & b\" ^& c");
+        }
     }
 }
