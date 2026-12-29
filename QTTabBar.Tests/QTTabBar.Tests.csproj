@@ -23,5 +23,6 @@
     <Compile Include="..\QTTabBar\OpenHere.cs" Link="OpenHere.cs" />
     <Compile Include="..\QTTabBar\RowMoves.cs" Link="RowMoves.cs" />
     <Compile Include="..\QTTabBar\PathShortener.cs" Link="PathShortener.cs" />
+    <Compile Include="..\QTTabBar\RestoredTabs.cs" Link="RestoredTabs.cs" />
   </ItemGroup>
 </Project>

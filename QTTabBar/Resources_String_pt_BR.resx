@@ -289,4 +289,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
   <data name="TabBar_CopyName" xml:space="preserve">
     <value>Copy name</value>
   </data>
+  <data name="Options_Session" xml:space="preserve">
+    <value>Merge duplicate tabs when restoring</value>
+  </data>
 </root>

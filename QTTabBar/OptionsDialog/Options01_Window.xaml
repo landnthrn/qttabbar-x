@@ -160,6 +160,11 @@
                     Path="Tag"/>
             </qt:RadioButtonEx.IsCheckedReal>
         </qt:RadioButtonEx>
+        <CheckBox
+            Content="{qt:Resx Key=Options_Session, Index=0}"
+            IsChecked="{Binding Path=MergeDuplicateTabs}"
+            IsEnabled="{Binding Path=IsChecked, ElementName=radRestoreTabsOff, Converter={StaticResource BoolInverterConverter}}"
+            Style="{StaticResource CheckStyle}"/>
         <Label x:Name="lblCloseButton"
             Content="{qt:Resx Key=Options_Page01_Window, Index=9}"
             Style="{StaticResource SectionHeaderStyle}">

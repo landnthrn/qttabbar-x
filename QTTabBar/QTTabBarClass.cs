@@ -6698,110 +6698,36 @@ namespace QTTabBarLib {
 
         // �ָ���ǩ
         private void RestoreTabsOnInitialize(int iIndex, string openingPath) {
-            QTUtility2.log(  "QTTabBarClass RestoreTabsOnInitialize" );
             QTUtility.RefreshLockedTabsList();
             // TODO: unjank
             TabPos num = Config.Tabs.NewTabPosition;
             Config.Tabs.NewTabPosition = TabPos.Rightmost;
             try {
-                if(iIndex == 1) {
-                    /*
-                    foreach(string str in StaticReg.LockedTabsToRestoreList) {
-                        bool flag = false;
-                        foreach(QTabItem item2 in tabControl1.TabPages) {
-                            if(item2.CurrentPath == str) {
-                                if(item2 == CurrentTab) {
-                                    fNowRestoring = true;
-                                }
-                                else {
-                                    item2.TabLocked = true;
-                                    flag = true;
-                                }
-                                break;
-                            }
-                        }
-                        if (flag)
-                        {  // �ж��Ƿ����� !flag
-                           // if(str != openingPath) {
-                                using(IDLWrapper wrapper = new IDLWrapper(str)) {
-                                    if(wrapper.Available) {
-                                        CreateNewTab(wrapper).TabLocked = true;
-                                    }
-                                    continue;
-                                }
-                           // }
+                using(RegistryKey key = Registry.CurrentUser.OpenSubKey(RegConst.Root, false)) {
+                    if(key == null) return;
+                    string value = iIndex == 1 ? "TabsLocked2" : "TabsOnLastClosedWindow";
+                    string[] saved = ((string)key.GetValue(value, string.Empty)).Split(QTUtility.SEPARATOR_CHAR);
+                    if(saved[0].Length == 0) return;
+                    foreach(RestoredTabs.Entry entry in RestoredTabs.Choose(saved,
+                            iIndex == 1 ? saved : StaticReg.LockedTabsToRestoreList.ToArray(),
+                            tabControl1.TabPages.Select(tab => tab.CurrentPath), openingPath, Config.Window.MergeDuplicateTabs)) {
+                        if(entry.IsStart) {
                             tabControl1.TabPages.Relocate(0, tabControl1.TabCount - 1);
-                            fNowRestoring = true;
+                            continue;
+                        }
+                        using(IDLWrapper wrapper = new IDLWrapper(entry.Path)) {
+                            if(!wrapper.Available) continue;
+                            QTabItem tab = CreateNewTab(wrapper);
+                            if(entry.Locked) tab.TabLocked = true;
                         }
                     }
-                    */
-                    using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegConst.Root, false))
-                    {
-                        if (key != null)
-                        {
-                            string[] strArray = ((string)key.GetValue("TabsLocked2", string.Empty)).Split(QTUtility.SEPARATOR_CHAR);
-                            if ((strArray.Length > 0) && (strArray[0].Length > 0))
-                            {
-                                foreach (string str2 in strArray.Where(str2 => str2.Length > 0
-                                        && tabControl1.TabPages.All(item3 => item3.CurrentPath != str2)))
-                                {
-                                    if (str2 == openingPath)
-                                    {
-                                        tabControl1.TabPages.Relocate(0, tabControl1.TabCount - 1);
-                                    }
-                                    else
-                                    {
-                                        using (IDLWrapper wrapper2 = new IDLWrapper(str2))
-                                            {
-                                                if (wrapper2.Available)
-                                                {
-                                                   // ֻ�ָ������� indiff
-                                                    QTabItem item4 = CreateNewTab(wrapper2);
-                                                    item4.TabLocked = true;
-                                                }
-                                            }
-                                         // end of using 
-                                    }
-                                }
-                                fNowRestoring = true;
-                            }
-                        }
-                    }
-                }
-                else if(iIndex == 0) {
-                    using(RegistryKey key = Registry.CurrentUser.OpenSubKey(RegConst.Root, false)) {
-                        if(key != null) {
-                            string[] strArray = ((string)key.GetValue("TabsOnLastClosedWindow", string.Empty)).Split(QTUtility.SEPARATOR_CHAR);
-                            if((strArray.Length > 0) && (strArray[0].Length > 0)) {
-                                foreach(string str2 in strArray.Where(str2 => str2.Length > 0
-                                        && tabControl1.TabPages.All(item3 => item3.CurrentPath != str2))) {
-                                    if(str2 == openingPath) {
-                                        tabControl1.TabPages.Relocate(0, tabControl1.TabCount - 1);
-                                    }
-                                    else {
-                                        using(IDLWrapper wrapper2 = new IDLWrapper(str2)) {
-                                            if(wrapper2.Available) {
-                                                QTabItem item4 = CreateNewTab(wrapper2);
-                                                if(StaticReg.LockedTabsToRestoreList.Contains(str2)) {
-                                                    item4.TabLocked = true;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                fNowRestoring = true;
-                            }
-                        }
-                    }
+                    fNowRestoring = true;
                 }
             }
             finally {
                 Config.Tabs.NewTabPosition = num;
             }
         }
-        
-
-       
 
         protected override bool ShouldHaveBreak() {
             bool breakBar = true;

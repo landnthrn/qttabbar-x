@@ -292,6 +292,7 @@ namespace QTTabBarLib {
             public bool CaptureWeChatSelection   { get; set; } // �Ƿ񲶻�΢�š�qq�������Ĵ��ļ�ѡ��״̬
             public bool RestoreSession           { get; set; }
             public bool RestoreOnlyLocked        { get; set; }
+            public bool MergeDuplicateTabs       { get; set; }
             public bool CloseBtnClosesUnlocked   { get; set; }
             public bool CloseBtnClosesSingleTab  { get; set; }
             public bool TrayOnClose              { get; set; }
@@ -323,6 +324,7 @@ namespace QTTabBarLib {
                 
                 RestoreSession = true;
                 RestoreOnlyLocked = false;
+                MergeDuplicateTabs = true;
                 CloseBtnClosesUnlocked = false;
                 CloseBtnClosesSingleTab = true;
                 TrayOnClose = false;
