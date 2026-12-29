@@ -1592,12 +1592,11 @@ namespace QTTabBarLib {
         // ������ǩ��
         private void CreateGroup(QTabItem contextMenuedTab) {
             NowModalDialogShown = true;
-            using(CreateNewGroupForm form = new CreateNewGroupForm(contextMenuedTab.CurrentPath, contextMenuedTab.TabLocked, tabControl1.TabPages)) {
-                // Application.EnableVisualStyles();
-                //  Application.SetCompatibleTextRenderingDefault(false);
-                // Application.Run(form);
-               form.TopMost = true;
-               form.ShowDialog();
+            try {
+                new CreateNewGroupWindow(contextMenuedTab, tabControl1.TabPages, ExplorerHandle).ShowDialog();
+            }
+            catch(Exception ex) {
+                QTUtility2.MakeErrorLog(ex, "CreateGroup");
             }
             NowModalDialogShown = false;
         }

@@ -1,0 +1,89 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    This file is part of QTTabBar, a shell extension for Microsoft
+    Windows Explorer.
+    Copyright (C) 2007-2021  Quizo, Paul Accisano
+
+    QTTabBar is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    QTTabBar is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
+-->
+
+<Window
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:qt="clr-namespace:QTTabBarLib"
+    x:Class="QTTabBarLib.CreateNewGroupWindow"
+    x:ClassModifier="internal"
+    Background="{DynamicResource OptBack}"
+    FontSize="13"
+    Foreground="{DynamicResource OptText}"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Height"
+    TextOptions.TextFormattingMode="Display"
+    Title="{qt:Resx Key=TabBar_NewGroup, Index=0}"
+    UseLayoutRounding="True"
+    Width="440"
+    WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="OptionsDialog/OptionsDialogResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <StackPanel>
+        <Grid Margin="16,16,16,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Label
+                Content="{qt:Resx Key=TabBar_NewGroup, Index=1}"
+                Margin="0,4,12,4"/>
+            <TextBox x:Name="txtName"
+                Grid.Column="1"
+                Margin="0,4"
+                MinHeight="28"
+                TextChanged="txtName_TextChanged"/>
+            <CheckBox x:Name="chkAllTabs"
+                Content="{qt:Resx Key=TabBar_NewGroup, Index=2}"
+                Grid.Column="1"
+                Grid.Row="1"
+                Margin="0,4"/>
+        </Grid>
+        <Border
+            BorderBrush="{DynamicResource OptBorder}"
+            BorderThickness="0,1,0,0">
+            <StackPanel
+                HorizontalAlignment="Right"
+                Margin="16,10,12,10"
+                Orientation="Horizontal">
+                <Button x:Name="btnOK"
+                    Click="btnOK_Click"
+                    Content="{qt:Resx Key=DialogButtons, Index=0}"
+                    IsDefault="True"
+                    Style="{StaticResource AccentButtonStyle}"/>
+                <Button
+                    Content="{qt:Resx Key=DialogButtons, Index=1}"
+                    IsCancel="True"
+                    Margin="4,0"
+                    MinWidth="84"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</Window>

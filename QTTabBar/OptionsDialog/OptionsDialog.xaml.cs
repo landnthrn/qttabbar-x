@@ -160,7 +160,7 @@ namespace QTTabBarLib {
                 // QTUtility2.log("QTUtility OptionsDialog SetProcessDPIAware 不兼容XP");
                 QTUtility.InNightMode = QTUtility.getNightMode();
                 WpfResourceLoader.LoadComponent(this, "optionsdialog/optionsdialog.xaml");
-                ApplyColors(QTUtility.InNightMode);
+                ApplyColors(this, QTUtility.InNightMode);
                 Height = Math.Min(Height, SystemParameters.WorkArea.Height);
                 Width = Math.Min(Width, SystemParameters.WorkArea.Width);
                 MinWidth = Math.Min(MinWidth, Width);
@@ -222,28 +222,30 @@ namespace QTTabBarLib {
         }
 
         // colors of the window, for windows' light and dark mode. the styles are in OptionsDialogResources.xaml.
-        private void ApplyColors(bool dark) {
-            SetColor("OptBack",        dark ? "#1C1C1E" : "#FFFFFF");
-            SetColor("OptField",       dark ? "#262629" : "#F6F6F8");
-            SetColor("OptButton",      dark ? "#2E2E32" : "#FFFFFF");
-            SetColor("OptHover",       dark ? "#36363C" : "#E8E8ED");
-            SetColor("OptBorder",      dark ? "#46464C" : "#CDCDD4");
-            SetColor("OptThumb",       dark ? "#55555C" : "#BDBDC5");
-            SetColor("OptText",        dark ? "#EBEBEB" : "#1C1C1E");
-            SetColor("OptDim",         dark ? "#96969B" : "#6B6B72");
+        // colors for a window with the styles of OptionsDialogResources.xaml.
+        internal static void ApplyColors(Window window, bool dark) {
+            ResourceDictionary colors = window.Resources;
+            SetColor(colors, "OptBack",        dark ? "#1C1C1E" : "#FFFFFF");
+            SetColor(colors, "OptField",       dark ? "#262629" : "#F6F6F8");
+            SetColor(colors, "OptButton",      dark ? "#2E2E32" : "#FFFFFF");
+            SetColor(colors, "OptHover",       dark ? "#36363C" : "#E8E8ED");
+            SetColor(colors, "OptBorder",      dark ? "#46464C" : "#CDCDD4");
+            SetColor(colors, "OptThumb",       dark ? "#55555C" : "#BDBDC5");
+            SetColor(colors, "OptText",        dark ? "#EBEBEB" : "#1C1C1E");
+            SetColor(colors, "OptDim",         dark ? "#96969B" : "#6B6B72");
 
             System.Drawing.Color accent = AccentColor.System;
             System.Drawing.Color back = dark ? System.Drawing.Color.FromArgb(38, 38, 41) : System.Drawing.Color.White;
             System.Drawing.Color text = dark ? System.Drawing.Color.FromArgb(235, 235, 235) : System.Drawing.Color.FromArgb(28, 28, 30);
             System.Drawing.Color fill = AccentColor.Fill(accent, back);
-            SetColor("OptMark",        AccentColor.Mark(accent, back, text));
-            SetColor("OptLink",        AccentColor.Link(accent, back));
-            SetColor("OptAccent",      fill);
-            SetColor("OptAccentHover", AccentColor.Mix(fill, text, 0.15));
-            SetColor("OptAccentText",  AccentColor.TextOn(fill));
+            SetColor(colors, "OptMark",        AccentColor.Mark(accent, back, text));
+            SetColor(colors, "OptLink",        AccentColor.Link(accent, back));
+            SetColor(colors, "OptAccent",      fill);
+            SetColor(colors, "OptAccentHover", AccentColor.Mix(fill, text, 0.15));
+            SetColor(colors, "OptAccentText",  AccentColor.TextOn(fill));
 
-            SourceInitialized += (sender, args) => {
-                IntPtr hwnd = new WindowInteropHelper(this).Handle;
+            window.SourceInitialized += (sender, args) => {
+                IntPtr hwnd = new WindowInteropHelper(window).Handle;
                 int value = dark ? 1 : 0;
                 // dark title bar. the number was 19 in older versions of windows 10.
                 if(PInvoke.DwmSetWindowAttribute(hwnd, 20, ref value, sizeof(int)) != 0) {
@@ -252,14 +254,14 @@ namespace QTTabBarLib {
             };
         }
 
-        private void SetColor(string key, System.Drawing.Color color) {
-            SetColor(key, System.Drawing.ColorTranslator.ToHtml(color));
+        private static void SetColor(ResourceDictionary colors, string key, System.Drawing.Color color) {
+            SetColor(colors, key, System.Drawing.ColorTranslator.ToHtml(color));
         }
 
-        private void SetColor(string key, string color) {
+        private static void SetColor(ResourceDictionary colors, string key, string color) {
             SolidColorBrush brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
             brush.Freeze();
-            Resources[key] = brush;
+            colors[key] = brush;
         }
 
         #region setting by qwop

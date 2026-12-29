@@ -1,0 +1,59 @@
+﻿//    This file is part of QTTabBar, a shell extension for Microsoft
+//    Windows Explorer.
+//    Copyright (C) 2007-2021  Quizo, Paul Accisano
+//
+//    QTTabBar is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    QTTabBar is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+
+namespace QTTabBarLib {
+    internal partial class CreateNewGroupWindow : Window {
+        private readonly QTabItem clickedTab;
+        private readonly List<QTabItem> tabs;
+
+        public CreateNewGroupWindow(QTabItem clickedTab, IEnumerable<QTabItem> tabs, IntPtr owner) {
+            this.clickedTab = clickedTab;
+            this.tabs = tabs.ToList();
+            WpfResourceLoader.LoadComponent(this, "createnewgroupwindow.xaml");
+            OptionsDialog.ApplyColors(this, QTUtility.InNightMode);
+            new WindowInteropHelper(this).Owner = owner;
+            txtName.Text = QTUtility2.MakePathDisplayText(clickedTab.CurrentPath, false);
+            Loaded += (sender, e) => {
+                Activate();
+                txtName.Focus();
+                txtName.SelectAll();
+            };
+        }
+
+        private void txtName_TextChanged(object sender, TextChangedEventArgs e) {
+            btnOK.IsEnabled = txtName.Text.Trim().Length > 0;
+        }
+
+        private void btnOK_Click(object sender, RoutedEventArgs e) {
+            string name = txtName.Text.Trim(), free = name;
+            for(int i = 1; GroupsManager.GetGroup(free) != null; i++) {
+                free = name + " (" + i + ")";
+            }
+            List<QTabItem> chosen = chkAllTabs.IsChecked == true ? tabs : new List<QTabItem> { clickedTab };
+            GroupsManager.AddGroup(free, chosen.Select(tab => tab.CurrentPath),
+                    chosen.Where(tab => tab.TabLocked).Select(tab => tab.CurrentPath));
+            DialogResult = true;
+        }
+    }
+}
