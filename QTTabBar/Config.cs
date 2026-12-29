@@ -646,6 +646,7 @@ namespace QTTabBarLib {
             public Padding RebarSizeMargin       { get; set; }
             public bool OriginalTabLook          { get; set; }
             public int ColorMode                 { get; set; }  // 0: same as windows, 1: light, 2: dark
+            public int ButtonLook                { get; set; }  // 0: rounded, 1: boxy
             public bool UseCustomAccentColor     { get; set; }
             public Color CustomAccentColor       { get; set; }
             public bool UseFluentExplorerGlass   { get; set; }
@@ -1322,6 +1323,7 @@ namespace QTTabBarLib {
                 Config.Skin.OverlapPixels = QTUtility.ValidateMinMax(Config.Skin.OverlapPixels, 0, 20);
                 Config.Skin.TabTextFont = Config.Skin.TabTextFont ?? Control.DefaultFont;
                 Config.Skin.ColorMode = QTUtility.ValidateMinMax(Config.Skin.ColorMode, 0, 2);
+                Config.Skin.ButtonLook = QTUtility.ValidateMinMax(Config.Skin.ButtonLook, 0, 1);
                 Config.Skin.FluentGlassAddressMode = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressMode, 0, 2);
                 Config.Skin.FluentGlassAddressExtraPixels = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressExtraPixels, 0, 400);
                 if(Config.Skin.FluentGlassInactiveColor == Color.Empty) {

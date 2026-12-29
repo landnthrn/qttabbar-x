@@ -36,7 +36,7 @@
     <qt:MultiConverter  Type="{x:Type qt:OptionsDialog+LogicalAndMultiConverter     }" x:Key="LogicalAndMultiConverter"     />
     <qt:MultiConverter  Type="{x:Type qt:OptionsDialog+BoolJoinMultiConverter       }" x:Key="BoolJoinMultiConverter"       />
 
-    <!-- the colors (OptBack, OptText...) are set by OptionsDialog.ApplyColors, for windows' light or
+    <!-- the colors (OptBack, OptText...) and the corners of buttons and dropdowns are set by OptionsDialog.ApplyColors, for windows' light or
          dark mode. everything here only applies to the options window. -->
 
     <Style x:Key="FocusStyle">
@@ -44,6 +44,15 @@
             <Setter.Value>
                 <ControlTemplate>
                     <Rectangle Margin="-2" RadiusX="4" RadiusY="4" Stroke="{DynamicResource OptAccent}" StrokeThickness="1"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ButtonFocusStyle">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-2" RadiusX="{DynamicResource OptFocusRadius}" RadiusY="{DynamicResource OptFocusRadius}" Stroke="{DynamicResource OptAccent}" StrokeThickness="1"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -92,7 +101,7 @@
         <Setter Property="Background"           Value="{DynamicResource OptButton}"/>
         <Setter Property="BorderBrush"          Value="{DynamicResource OptBorder}"/>
         <Setter Property="BorderThickness"      Value="1"/>
-        <Setter Property="FocusVisualStyle"     Value="{StaticResource FocusStyle}"/>
+        <Setter Property="FocusVisualStyle"     Value="{StaticResource ButtonFocusStyle}"/>
         <Setter Property="Foreground"           Value="{DynamicResource OptText}"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="MinHeight"            Value="28"/>
@@ -105,7 +114,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"
+                        CornerRadius="{DynamicResource OptCorner}"
                         Padding="{TemplateBinding Padding}">
                         <ContentPresenter
                             HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -464,8 +473,8 @@
                 <ControlTemplate TargetType="ComboBoxItem">
                     <Border x:Name="back"
                         Background="Transparent"
-                        CornerRadius="3"
-                        Margin="3,1"
+                        CornerRadius="{DynamicResource OptItemCorner}"
+                        Margin="{DynamicResource OptItemMargin}"
                         Padding="{TemplateBinding Padding}">
                         <ContentPresenter/>
                     </Border>
@@ -491,7 +500,7 @@
                         Background="{DynamicResource OptField}"
                         BorderBrush="{DynamicResource OptBorder}"
                         BorderThickness="1"
-                        CornerRadius="4">
+                        CornerRadius="{DynamicResource OptCorner}">
                         <Path
                             Data="M0,0 L4,4 L8,0"
                             HorizontalAlignment="Right"
@@ -514,7 +523,7 @@
         </Setter>
     </Style>
     <Style TargetType="ComboBox">
-        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusStyle}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ButtonFocusStyle}"/>
         <Setter Property="Foreground"       Value="{DynamicResource OptText}"/>
         <Setter Property="MinHeight"        Value="28"/>
         <Setter Property="Padding"          Value="8,2,26,2"/>
@@ -549,11 +558,11 @@
                                 Background="{DynamicResource OptField}"
                                 BorderBrush="{DynamicResource OptBorder}"
                                 BorderThickness="1"
-                                CornerRadius="4"
+                                CornerRadius="{DynamicResource OptCorner}"
                                 Margin="0,2,0,0"
                                 MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                 MinWidth="{TemplateBinding ActualWidth}"
-                                Padding="0,3">
+                                Padding="{DynamicResource OptPopupPadding}">
                                 <ScrollViewer>
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
                                 </ScrollViewer>

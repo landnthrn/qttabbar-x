@@ -223,8 +223,7 @@ namespace QTTabBarLib {
             }
         }
 
-        // colors of the window, for windows' light and dark mode. the styles are in OptionsDialogResources.xaml.
-        // colors for a window with the styles of OptionsDialogResources.xaml.
+        // colors and corners for a window with the styles of OptionsDialogResources.xaml.
         internal static void ApplyColors(Window window, bool dark) {
             ResourceDictionary colors = window.Resources;
             SetColor(colors, "OptBack",        dark ? "#1C1C1E" : "#FFFFFF");
@@ -245,6 +244,13 @@ namespace QTTabBarLib {
             SetColor(colors, "OptAccent",      fill);
             SetColor(colors, "OptAccentHover", AccentColor.Mix(fill, text, 0.15));
             SetColor(colors, "OptAccentText",  AccentColor.TextOn(fill));
+
+            bool boxy = Config.Skin.ButtonLook == 1;
+            colors["OptCorner"]         = new CornerRadius(boxy ? 0 : 4);
+            colors["OptItemCorner"]     = new CornerRadius(boxy ? 0 : 3);
+            colors["OptItemMargin"]     = boxy ? new Thickness(0) : new Thickness(3, 1, 3, 1);
+            colors["OptPopupPadding"]   = boxy ? new Thickness(0) : new Thickness(0, 3, 0, 3);
+            colors["OptFocusRadius"]    = boxy ? 0.0 : 4.0;
 
             if(new WindowInteropHelper(window).Handle != IntPtr.Zero) {
                 ApplyTitleBar(window, dark);

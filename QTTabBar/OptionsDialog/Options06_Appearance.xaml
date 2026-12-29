@@ -56,6 +56,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Label
                 Content="{qt:Resx Key=Options_Accent, Index=3}"
@@ -94,6 +95,20 @@
                 <ComboBoxItem Content="{qt:Resx Key=Options_Accent, Index=5}"/>
                 <ComboBoxItem Content="{qt:Resx Key=Options_Accent, Index=6}"/>
                 <ComboBoxItem Content="{qt:Resx Key=Options_Accent, Index=7}"/>
+            </ComboBox>
+            <Label
+                Content="{qt:Resx Key=Options_Accent, Index=8}"
+                Grid.Row="2"
+                Margin="0,6,16,0"/>
+            <ComboBox x:Name="cmbButtonLook"
+                Grid.Column="1"
+                Grid.Row="2"
+                HorizontalAlignment="Left"
+                Margin="0,6,0,0"
+                MinWidth="220"
+                SelectedIndex="{Binding Path=ButtonLook}">
+                <ComboBoxItem Content="{qt:Resx Key=Options_Accent, Index=9}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_Accent, Index=10}"/>
             </ComboBox>
         </Grid>
         <Label
