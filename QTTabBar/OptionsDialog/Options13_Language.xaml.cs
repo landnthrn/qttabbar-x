@@ -99,6 +99,7 @@ namespace QTTabBarLib {
        }
 
         public override void ResetConfig() {
+            DataContext = WorkingConfig.lang = new Config._Lang();
             InitializeConfig();
         }
 
