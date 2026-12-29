@@ -299,6 +299,6 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
     <value>Duplicate</value>
   </data>
   <data name="TabManager" xml:space="preserve">
-    <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone;Copy paths;New window;Separate windows;Close tabs;{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
+    <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
 </root>
