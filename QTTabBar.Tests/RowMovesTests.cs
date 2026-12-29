@@ -8,6 +8,13 @@ using QTTabBarLib;
 namespace QTTabBar.Tests {
     [TestClass]
     public class RowMovesTests {
+        [TestMethod]
+        public void CopiesGetTheNextFreeNumber() {
+            Assert.AreEqual("Work (2)", RowMoves.CopyName("Work", new[] { "Work" }));
+            Assert.AreEqual("Work (4)", RowMoves.CopyName("Work", new[] { "Work", "work (2)", "Work (3)" }));
+            Assert.AreEqual("Work (3)", RowMoves.CopyName("Work (2)", new[] { "Work", "Work (2)" }));
+        }
+
         private static string Move(string moving, int index) {
             List<string> list = "a b c d e".Split(' ').ToList();
             RowMoves.Move(moving.Split(' '), row => list, list, index);

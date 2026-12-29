@@ -44,6 +44,7 @@ namespace QTTabBarLib {
                         : rows.Marked<FolderEntry>().ToList(),
                 Drop = DropRows
             };
+            rows.MarksChanged += UpdateButtons;
         }
 
         public override void InitializeConfig() {
@@ -51,6 +52,7 @@ namespace QTTabBarLib {
             tvwGroups.ItemsSource = CurrentGroups = new ParentedCollection<GroupEntry>(null,
                     GroupsManager.Groups.Select(g => new GroupEntry(
                     g.Name, g.ShortcutKey, g.Startup, g.GetPathsWithLocks().Select(p => new FolderEntry(p.Key) { Locked = p.Value }))));
+            UpdateButtons();
             }
             catch (Exception exception)
             {
@@ -93,6 +95,24 @@ namespace QTTabBarLib {
             col.Insert(idx, item);
             item.IsSelected = true;
             item.IsEditing = true;
+        }
+
+        private void UpdateButtons() {
+            bool onlyGroups = rows.Marked<GroupEntry>().Any() && !rows.Marked<FolderEntry>().Any();
+            btnGroupsDuplicate.IsEnabled = onlyGroups;
+        }
+
+        // the copies have no shortcut and no startup, those can only belong to one group.
+        private void btnGroupsDuplicate_Click(object sender, RoutedEventArgs e) {
+            List<GroupEntry> copies = new List<GroupEntry>();
+            foreach(GroupEntry group in rows.Marked<GroupEntry>().ToList()) {
+                GroupEntry copy = new GroupEntry(RowMoves.CopyName(group.Name, CurrentGroups.Select(g => g.Name)),
+                        Keys.None, false, group.Folders.Select(f => new FolderEntry(f.Path) { Locked = f.Locked }));
+                CurrentGroups.Insert(CurrentGroups.IndexOf(group) + 1, copy);
+                copies.Add(copy);
+            }
+            tvwGroups.Focus();
+            rows.Select(copies);
         }
 
         // puts the folder into every selected group, and below every selected tab.

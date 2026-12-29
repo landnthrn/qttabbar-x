@@ -295,4 +295,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
   <data name="Options_Accent" xml:space="preserve">
     <value>QTTabBar-X accent color;Windows accent color;Custom color:</value>
   </data>
+  <data name="Options_Groups" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
 </root>

@@ -295,4 +295,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
   <data name="Options_Accent" xml:space="preserve">
     <value>QTTabBar-X accent color;Windows accent color;Custom color:</value>
   </data>
+  <data name="Options_Groups" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
 </root>

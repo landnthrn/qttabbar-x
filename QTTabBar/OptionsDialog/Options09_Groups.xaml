@@ -78,6 +78,12 @@
                 DockPanel.Dock="Right"
                 Margin="4,4,0,4"
                 MinWidth="70"/>
+            <Button x:Name="btnGroupsDuplicate"
+                Click="btnGroupsDuplicate_Click"
+                Content="{qt:Resx Key=Options_Groups, Index=0}"
+                DockPanel.Dock="Right"
+                Margin="4,4,0,4"
+                MinWidth="80"/>
         </DockPanel>
         <qt:RestrictDesiredSize MinHeight="200">
             <r:TreeListView x:Name="tvwGroups"

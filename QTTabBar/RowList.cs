@@ -414,6 +414,19 @@ namespace QTTabBarLib {
             return MarkedRows.OfType<T>();
         }
 
+        // once after any number of changes to the selection.
+        public event Action MarksChanged;
+        private bool changePending;
+
+        private void TellChange() {
+            if(changePending || MarksChanged == null) return;
+            changePending = true;
+            tree.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => {
+                changePending = false;
+                MarksChanged();
+            }));
+        }
+
         // selects rows that were just added or moved.
         public void Select(IEnumerable rows) {
             List<OptionsDialogTab.ITreeViewItem> items = rows.Cast<OptionsDialogTab.ITreeViewItem>().ToList();
@@ -455,6 +468,7 @@ namespace QTTabBarLib {
             }
             ownChange = false;
             if(list.Count > 0) Select(new object[] { list[Math.Min(index, list.Count - 1)] });
+            TellChange();
         }
 
         protected override IEnumerable<object> Rows {
@@ -489,6 +503,7 @@ namespace QTTabBarLib {
 
         protected override void Mark(object row, bool on) {
             ((OptionsDialogTab.ITreeViewItem)row).IsMarked = on;
+            TellChange();
         }
 
         private void MarkRange(object row, bool keep) {

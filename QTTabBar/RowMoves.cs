@@ -18,6 +18,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace QTTabBarLib {
     internal static class RowMoves {
@@ -31,6 +32,16 @@ namespace QTTabBarLib {
                 list.RemoveAt(at);
             }
             foreach(object row in rows) target.Insert(index++, row);
+        }
+
+        // "Work" becomes "Work (2)", or the next number that's free.
+        public static string CopyName(string name, IEnumerable<string> taken) {
+            HashSet<string> known = new HashSet<string>(taken, StringComparer.OrdinalIgnoreCase);
+            Match numbered = Regex.Match(name, @"^(.+) \((\d{1,4})\)$");
+            string start = numbered.Success ? numbered.Groups[1].Value : name;
+            int number = numbered.Success ? int.Parse(numbered.Groups[2].Value) + 1 : 2;
+            while(known.Contains(start + " (" + number + ")")) number++;
+            return start + " (" + number + ")";
         }
 
         // leaves out rows whose folder is already in the list. rows that are in the list themselves stay,
