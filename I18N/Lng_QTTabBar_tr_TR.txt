@@ -18,7 +18,7 @@ DialogButtons=Tamam;İptal;&Uygula;&Varsayılan;&Sayfayı Sıfırla;&Hepsini Sı
 
 DragDropToolTip=Kopyala:;Taşı:;Kısayol oluştur:
 
-ErrorDialogs=İşlem başarısız.\r\nDosya veya bağlantının geçerli olduğuna emin olun:\r\n\r\n{0};Hata - QTTabBar;Uyarı:  QTTabBar otomatik olarak etkinleştirilemedi. Manuel olarak etkinleştirmek için Alt tuşuna basıp bırakın, ardından Görünüm/Araç barları menüsünden QTTabBar'ı seçin.;Etkinleştirilemiyor;Hata;QTTabBar hook kitaplığı yüklenemiyor.;QTTabBar hook kitaplığı başlatılamıyor.;Bazı özellikler çalışmayabilir. Bu sorunu çözmek için uygulamayı yeniden yüklemeniz gerekebilir.;Masaüstü bağlanamadı. Lütfen QT Tab Desktop aracını yeniden etkinleştirin.;İşlem başarısız.\r\nKlasörün var olduğundan ve erişim izninizin olduğundan emin olun:\r\n\r\n\t{0}
+ErrorDialogs=İşlem başarısız.\r\nDosya veya bağlantının geçerli olduğuna emin olun:\r\n\r\n{0};Hata - QTTabBar-X;Uyarı:  QTTabBar-X otomatik olarak etkinleştirilemedi. Manuel olarak etkinleştirmek için Alt tuşuna basıp bırakın, ardından Görünüm/Araç barları menüsünden QTTabBar-X'ı seçin.;Etkinleştirilemiyor;Hata;QTTabBar-X hook kitaplığı yüklenemiyor.;QTTabBar-X hook kitaplığı başlatılamıyor.;Bazı özellikler çalışmayabilir. Bu sorunu çözmek için uygulamayı yeniden yüklemeniz gerekebilir.;Masaüstü bağlanamadı. Lütfen QT Tab Desktop aracını yeniden etkinleştirin.;İşlem başarısız.\r\nKlasörün var olduğundan ve erişim izninizin olduğundan emin olun:\r\n\r\n\t{0}
 
 FileFilters=Görüntü dosyaları;Dil dosyaları;Eklenti dosyaları
 
@@ -36,7 +36,7 @@ Options_Page03_Tweaks=Liste Görünümü ince ayarlarını etkinleştirir veya d
 
 Options_Page04_Tooltips=Alt Klasör ve Önizleme araç ipuçlarının davranışını değiştirin.;Alt Klasör İpuçları;Alt Klasör İpuçlarını Etkinleştir;Sadece Shift tuşu aşağıdayken;Dosyaları göster;Menü öğeleri üzerinde fareyle gezinirken önizleme araç ipuçlarını göster;Önizleme ipuçları;Önizleme araç ipuçlarını etkinleştir;Sadece Shift tuşu aşağıdayken;Resimlerin altındaki dosya bilgilerini göster;Maksimum Genişlik x Yükseklik:;Yazı tipi:;Metin dosya türleri;Görüntü ve Video dosya türleri
 
-Options_Page05_General=QTTabBar genel davranış seçenekleri;Görev barı entegrasyonu;Görev barında sekme önizlemelerini göster;Tarih;Kapatılan sekmelerin geçmişini tut;Şimdi Temizle;Açılan dosyaların geçmişini tut;Ağ;Ağ Zaman Aşımı (Sistem varsayılanı için 0 girin):;Güncellemeleri periyodik olarak kontrol edin;Şimdi kontrol et;Dışa Aktar;Dışa Aktarma Ayarları...;Dosya geçmişi temizlensin mi?;Sekme geçmişi temizlensin mi?;Ses;Sesi etkinleştir;Günlüğü etkinleştir
+Options_Page05_General=QTTabBar-X genel davranış seçenekleri;Görev barı entegrasyonu;Görev barında sekme önizlemelerini göster;Tarih;Kapatılan sekmelerin geçmişini tut;Şimdi Temizle;Açılan dosyaların geçmişini tut;Ağ;Ağ Zaman Aşımı (Sistem varsayılanı için 0 girin):;Güncellemeleri periyodik olarak kontrol edin;Şimdi kontrol et;Dışa Aktar;Dışa Aktarma Ayarları...;Dosya geçmişi temizlensin mi?;Sekme geçmişi temizlensin mi?;Ses;Sesi etkinleştir;Günlüğü etkinleştir
 
 Options_Page06_Appearance=Sekmelerin veya sekme barının görünümünü değiştirin.;Sekme resmi;Özel sekme resmini kullan:;Boyutlandırma kenar boşlukları:;Örtüşme alanı:;İçerik kenar boşlukları:;Saydam alanları test edin;Sekme boyutu;Yükseklik:;Minimum Genişlik:;Maksimum genişlik:;Boyutlandırma modu:;Esnek genişlik;Sabit boyut;Sekme metni;Metin Renkleri:;Gölge Renkleri:;Aktif Renk;Etkin Olmayan Renk;Fare Üzerindeki Renk;Metin Yazı Tipi:;Hizalama:;Sol;Merkez;Araç barı Arka Planı;Resim;Renk;Her barı ayrı ayrı görüntüleyin;Uzatma modu:;Boyutlandırma kenar boşlukları:;Kaplama dosyası;Temayı İçe aktar...;Temayı dışa aktar...;Uzatılmış;Gerçek boyut;Döşeme
 
@@ -56,19 +56,19 @@ Options_Page13_Language=Dili değiştir.;Ana dil;Seçili dili kullan:;Dil dosyas
 
 Options_Page14_About=İlgili personel ve sürüm bilgilerini görüntüleyin.;Kaynak kodu {0};Ana geliştiriciler:;Diğer geliştiriciler:;Simge ve Grafik Tasarım:;QTTabBar'ı faydalı bulursanız, lütfen küçük bir bağış yapmayı düşünün.;Basitleştirilmiş Çince:;Derleme: {0}
 
-OptionsDialog=QTTabBar Seçenekleri;Bu sayfadaki tüm seçenekler varsayılan değerlerine sıfırlansın mı?;Tüm seçenekler varsayılan değerlerine sıfırlansın mı? Bu, Grupları, Uygulamaları veya Eklentileri etkilemeyecektir.;Onayla
+OptionsDialog=QTTabBar-X Seçenekleri;Bu sayfadaki tüm seçenekler varsayılan değerlerine sıfırlansın mı?;Tüm seçenekler varsayılan değerlerine sıfırlansın mı? Bu, Grupları, Uygulamaları veya Eklentileri etkilemeyecektir.;Onayla
 
 PayPalURL=https://github.com/indiff/qttabbar/blob/master/QTTabBar/Resources/wechat_pay.jpg
 
 ShortcutKeys_ActionNames=Geri dön ( Alt + Left );ileri git ( Alt + Right );Başa dön;Sona git;Sonraki sekmeyi seç;Önceki sekmeyi seç;İlk sekmeyi seç;Son sekmeyi seç;En son etkinleştirilen sekmeye geç;Yeni sekme aç;Yeni pencere aç;Diğer pencerelerden sekmeleri birleştir;Geçerli sekmeyi kapat;Geçerli hariç hepsini kapat;Soldakileri kapat;Sağdakileri kapat;Pencereyi kapat;Kapatmayı geri al;Geçerli sekmeyi klonla;Geçerli klasörü yeni pencerede aç;Geçerliyi kilitle / kilidini aç;Tümünü kilitle / kilidini aç;Klasöre göz at;Yeni Grup Oluştur;Seçenek iletişim kutusunu aç;Araç barı menüsünü göster;Geçerli sekme menüsünü göster;Grup menüsünü göster (Düğmeler barı);Son klasör menüsünü göster (Düğmeler barı);Kullanıcı uygulama menüsünü göster (Düğmeler barı);Son dosyalar menüsünü göster (Düğmeler barı);Yeni boş dosya oluştur;Yeni klasör Oluştur;Seçili dosya yolunu kopyala;Seçili dosya adını kopyala;Geçerli klasör yolunu kopyala;Geçerli klasör adını kopyala;Seçilen dosyaların MD5'ini kontrol edin;Pencereyi en üste getir;Şeffaflık +;Şeffaflık -;Odak dosya listesi;Arama barına odaklan (Gezgin);Arama kutusuna odaklan (Düğme barı);Seçili klasör için Alt Klasör İpucu Menüsünü Göster;Pencereyi Görev Tepsisine gönder;Sekme barına Odaklanın;Sekmeleri ada göre sırala;Sekmeleri yola göre sırala;Sekmeleri son kullanıma göre sırala;Hiç bir şey;bir seviye yukarı;Yenile;Yapıştırmak;Büyüt;Küçült;Yeni sekmede aç;Etkinleştirmeden yeni sekmede aç;Yeni pencerede aç;Kes;Kopyala;Sil;Özellikler;Yolu kopyala;Adı kopyala;Checksum göster;Sekmeyi kapat;Soldaki sekmeleri kapat;Sağdaki sekmeleri kapat;bir seviye yukarı;Kilitle;Bağlam menüsünü göster;Yeni pencerede aç;Klonla;Yolu kopyala;Özellikler;Alt Dizin İpucu menüsünü göster;Bu hariç hepsini kapat;CMD'yi aç;Seçili klasörleri etkinleştirmeden yeni sekmede aç
 
-ShortcutKeys_Groups=QTTabBar;{0} (Plugin)
+ShortcutKeys_Groups=QTTabBar-X;{0} (Plugin)
 
 SiteURL=https://github.com/indiff/qttabbar
 
 TabBar_Menu=Kapat;Sağdakileri kapat;Soldakileri kapat;Bu hariç hepsini kapat;Gruba ekle;Yeni Grup Oluştur;Kilitle;Bunu klonla;Yeni Pencere;Yolu kopyala;Özellikler;Sekme geçmişi;Gruplar;Kapatmayı geri al;Son kullanılan;Son açılan dosyalar;Klasöre göz at;Geçerli hariç hepsini kapat;Pencereyi kapat;Ayarlar;Kilidini aç;(&A) uygulama menüsüne ekle;Öğeler;İptal;Dallar;Bu öğeyi menüden kaldır;(&P) klasörünü aç;Sekme etiketi;Sekme sıralaması;İsim;Yol;Kullanım;Araç barlarını Kilitle;Diğer pencerelerin sekmelerini birleştir;Ters çevir;CMD'yi aç
 
-TabBar_Message=QTTabBar açamıyor\r\n\r\n "{0}".
+TabBar_Message=QTTabBar-X açamıyor\r\n\r\n "{0}".
 
 TabBar_NewGroup=Yeni Grup Oluştur;Grup ismi:;Tüm sekmeleri ekle
 

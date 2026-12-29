@@ -22,6 +22,7 @@
      xmlns:netfx="http://schemas.microsoft.com/wix/NetFxExtension">
 
     <?define SkuName = "QTTabBar"?>
+    <?define ProductTitle = "QTTabBar-X"?>
     <?define RTMProductVersion="1.5.0" ?>
     <?define ProductVersion="1.6.5" ?> <!-- MSI compares only the first three version fields. -->
     <?define VersionString="1.6.5.0 Stable (2026)" ?>
@@ -42,14 +43,14 @@ Language="1033"
     -->
     <Product Id="$(var.ProductCode)"
              UpgradeCode="$(var.UpgradeCode)"
-             Name="$(var.SkuName) $(var.VersionString)"
+             Name="$(var.ProductTitle) $(var.VersionString)"
              Language="1033"
              Version="$(var.ProductVersion)"
              Manufacturer="$(var.Manufacturer)">
         <Package InstallerVersion="200" 
-               Keywords="$(var.SkuName),$(var.VersionString)"
+               Keywords="$(var.ProductTitle),$(var.VersionString)"
                  Compressed="yes"
-                 Description="$(var.SkuName) $(var.VersionString)"
+                 Description="$(var.ProductTitle) $(var.VersionString)"
                  ReadOnly="yes"/>
         <Media Id="1" Cabinet="$(var.SkuName).cab" EmbedCab="yes" />
 		    <!--<Icon Id="QTTabBar.ico" SourceFile="QTTabBar.ico"/>-->
@@ -197,7 +198,7 @@ Language="1033"
                             <?endif?>
                              <!-- Action="createAndRemoveOnUninstall" has been deprecated  -->
                             <RegistryKey Root="HKLM" Key="Software\Microsoft\Internet Explorer\Toolbar"  ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
-                                <RegistryValue Name="{d2bf470e-ed1c-487f-a333-2bd8835eb6ce}" Value="QTTabBar" Type="string" Action="write" KeyPath="yes" />
+                                <RegistryValue Name="{d2bf470e-ed1c-487f-a333-2bd8835eb6ce}" Value="QTTabBar-X" Type="string" Action="write" KeyPath="yes" />
                             </RegistryKey>
                         </Component>
                   
@@ -214,7 +215,7 @@ Language="1033"
                                 <Condition>VersionNT64</Condition>
                             <?endif?>
                             <RegistryKey Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Explorer\Browser Helper Objects\{d2bf470e-ed1c-487f-a777-2bd8835eb6ce}" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
-                                <RegistryValue Value="QTTabBar AutoLoader" Type="string" Action="write" KeyPath="yes"/>
+                                <RegistryValue Value="QTTabBar-X AutoLoader" Type="string" Action="write" KeyPath="yes"/>
                             </RegistryKey>
                         </Component>
                         <Component Id="InstallDate_$(var.arch)" Win64="$(var.win64)" DisableRegistryReflection="$(var.win64)">
@@ -243,7 +244,7 @@ Language="1033"
                         <?foreach compName in QTTabBarClass;QTButtonBar;QCommandBarVertical;QTCoTaskBarClass;AutoLoader ?>
                             <?if $(var.compName) = QTTabBarClass?>
                                 <?define compGUID = {D2BF470E-ED1C-487F-A333-2BD8835EB6CE}?>
-                                <?define compDesc = QTTabBar?>
+                                <?define compDesc = QTTabBar-X?>
                             <?elseif $(var.compName) = QTButtonBar?>
                                 <?define compGUID = {D2BF470E-ED1C-487F-A666-2BD8835EB6CE}?>
                                 <?define compDesc = !(loc.STANDARD_BUTTONS)?>
@@ -364,7 +365,7 @@ Language="1033"
             </Directory>
         </Directory>
 
-        <Feature Id="ProductFeature" Title="QTTabBar" Level="1">
+        <Feature Id="ProductFeature" Title="QTTabBar-X" Level="1">
             <!-- Files -->
             <ComponentRef Id="ShellLibrary" />
             <ComponentRef Id="BandObjectLib" />

@@ -92,12 +92,12 @@ Criar atalho em:
 
 <ErrorDialogs>
 Operação falhou.\r\nCertifique-se de que o arquivo ou o alvo do link exista:\r\n\r\n{0}
-Erro - QTTabBar
-Aviso: Não foi possível ativar automaticamente o QTTabBar. Para habilitá-lo manualmente, pressione e solte a tecla Alt e selecione QTTabBar no menu Exibir/Barras de ferramentas.
+Erro - QTTabBar-X
+Aviso: Não foi possível ativar automaticamente o QTTabBar-X. Para habilitá-lo manualmente, pressione e solte a tecla Alt e selecione QTTabBar-X no menu Exibir/Barras de ferramentas.
 Não foi possível ativar
 Erro
-Não é possível carregar a biblioteca hook do QTTabBar.
-Não é possível inicializar a biblioteca hook do QTTabBar.
+Não é possível carregar a biblioteca hook do QTTabBar-X.
+Não é possível inicializar a biblioteca hook do QTTabBar-X.
 Alguns recursos podem não ser funcionais. Para resolver isso, você pode precisar reinstalar o aplicativo.
 Falha de hook do Desktop. Por favor, re-habilite a ferramenta QT Tab Desktop.
 Operação falhou.\r\nPor favor, certifique-se de que a pasta existe ou você tem permissão para acessar:\r\n\r\n\t{0}
@@ -412,7 +412,7 @@ Criado por: {0}
 </Options_Page14_About>
 
 <OptionsDialog>
-Opções do QTTabBar
+Opções do QTTabBar-X
 Redefinir todas as opções nesta página para seus valores padrão?
 Redefinir todas as opções para seus valores padrão? Isso não afetará grupos, aplicativos ou plugins.
 Confirmações
@@ -506,7 +506,7 @@ Abrir pastas selecionadas na nova aba sem ativação
 </ShortcutKeys_ActionNames>
 
 <ShortcutKeys_Groups>
-QTTabBar
+QTTabBar-X
 {0} (Plugin)
 </ShortcutKeys_Groups>
 
@@ -554,7 +554,7 @@ Abrir CMD
 </TabBar_Menu>
 
 <TabBar_Message>
-QTTabBar falhou ao abrir\r\n\r\n "{0}".
+QTTabBar-X falhou ao abrir\r\n\r\n "{0}".
 </TabBar_Message>
 
 <TabBar_NewGroup>

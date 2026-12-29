@@ -151,7 +151,7 @@
     <value>Operação falhou.
 Certifique-se de que o arquivo ou o alvo do link exista:
 
-{0};Erro - QTTabBar;Aviso: Não foi possível ativar automaticamente o QTTabBar. Para habilitá-lo manualmente, pressione e solte a tecla Alt e selecione QTTabBar no menu Exibir/Barras de ferramentas.;Não foi possível ativar;Erro;Não é possível carregar a biblioteca hook do QTTabBar.;Não é possível inicializar a biblioteca hook do QTTabBar.;Alguns recursos podem não ser funcionais. Para resolver isso, você pode precisar reinstalar o aplicativo.;Falha de hook do Desktop. Por favor, re-habilite a ferramenta QT Tab Desktop.;Operação falhou.
+{0};Erro - QTTabBar-X;Aviso: Não foi possível ativar automaticamente o QTTabBar-X. Para habilitá-lo manualmente, pressione e solte a tecla Alt e selecione QTTabBar-X no menu Exibir/Barras de ferramentas.;Não foi possível ativar;Erro;Não é possível carregar a biblioteca hook do QTTabBar-X.;Não é possível inicializar a biblioteca hook do QTTabBar-X.;Alguns recursos podem não ser funcionais. Para resolver isso, você pode precisar reinstalar o aplicativo.;Falha de hook do Desktop. Por favor, re-habilite a ferramenta QT Tab Desktop.;Operação falhou.
 Por favor, certifique-se de que a pasta existe ou você tem permissão para acessar:
 
 	{0}</value>
@@ -219,7 +219,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Configure drag and drop behavior.;Tab as Drop Target;Drop target behavior;Default drop effect;System default;Copy;Move;Create shortcut;When tab is hovered while dragging;Do nothing;Switch to tab;Show Subfolder menu;Drag hover time before activation, in msec;Accept drops from the same TabBar;Tab as Drag Source;Default behavior (inverted by Alt);Copy, move, or create shortcut;Create a new window;TabBar as Drop Target;Accept tabs from the same TabBar;Allow duplication when dropped</value>
   </data>
   <data name="OptionsDialog" xml:space="preserve">
-    <value>Opções do QTTabBar;Redefinir todas as opções nesta página para seus valores padrão?;Redefinir todas as opções para seus valores padrão? Isso não afetará grupos, aplicativos ou plugins.;Confirmações</value>
+    <value>Opções do QTTabBar-X;Redefinir todas as opções nesta página para seus valores padrão?;Redefinir todas as opções para seus valores padrão? Isso não afetará grupos, aplicativos ou plugins.;Confirmações</value>
   </data>
   <data name="PayPalURL" xml:space="preserve">
     <value>https://github.com/indiff/qttabbar/blob/master/QTTabBar/Resources/wechat_pay.jpg</value>
@@ -228,7 +228,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Voltar;Avançar;Volte para início;Avançar para o fim;Selecionar próxima aba;Selecionar aba anterior;Selecionar primeira aba;Selecionar última aba;Alternar para a última aba ativada;Abrir nova aba;Abrir nova janela;Mesclar abas de outras janelas;Fechar aba atual;Fechar todas mais atual;Fechar esquerda;Fechar direita;Fechar janela;Desfazer perto;Clonar aba atual;Abrir pasta atual em uma nova janela;Bloquear / desbloquear atual;Bloquear / desbloquear todas;Procurar pasta;Criar novo grupo;Abrir diálogo de opção;Mostrar menu da barra de ferramentas;Mostrar menu da aba atual;Mostrar menu de grupo (Barra de botão);Mostrar menu de pasta recente (Barra de botão);Mostrar menu de aplicativos do usuário (Barra de botão);Mostrar menu de arquivos recentes (Barra de botão);Criar novo arquivo vazio;Criar nova pasta;Copiar caminho dos arquivos selecionados;Copiar nome dos arquivos selecionados;Copiar caminho da pasta atual;Copiar nome da pasta atual;Verificar MD5 dos arquivos selecionados;Tornar janela sempre visível;Transparência +;Transparência -;Focar lista de arquivos;Focar barra de pesquisa (Explorer);Focar caixa de pesquisa (Barra de botão);Mostrar menu de subpasta para pasta selecionada;Enviar janela para bandeja de tarefas;Focar a barra de abas;Ordenar abas por nome;Ordenar abas pelo caminho;Ordenar abas por última ativação;Nada;Subir um nível;Atualizar;Colar;Maximizar;Minimizar;Abrir em uma nova aba;Abrir em uma nova aba sem ativar;Abrir em uma nova janela;Recortar;Copiar;Excluir;Propriedades;Copiar caminho;Copiar nome;Exibir checksum;Fechar aba;Fechar abas a esquerda;Fechar abas a direita;Subir um nível;Bloquear;Mostrar menu de contexto;Abrir em uma nova janela;Clonar;Copiar caminho;Propriedades;Mostrar menu de dicas do subdiretório;Fechar todas menos essa;Abrir CMD;Abrir pastas selecionadas na nova aba sem ativação;Add to group</value>
   </data>
   <data name="ShortcutKeys_Groups" xml:space="preserve">
-    <value>QTTabBar;{0} (Plugin)</value>
+    <value>QTTabBar-X;{0} (Plugin)</value>
   </data>
   <data name="SiteURL" xml:space="preserve">
     <value>https://github.com/indiff/qttabbar</value>
@@ -237,7 +237,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Fechar;Fechar a direita;Fechar esquerda;Fechar todas menos essa;Adicionar para o grupo;Criar novo grupo;Bloquear;Duplicar;Nova janela;Copiar caminho;Propriedades;Histórico de abas;Grupos;Desfazer fechado;Última ativada;Arquivos abertos recentes;Procurar pasta;Fechar todas mais atual;Fechar janela;Opções;Desbloquear;Adicionar ao menu de aplicativos : ;itens;Cancelar;Ramos;Remova este item do menu;A&amp;brir conteúdo da pasta;Rótulo da aba;Ordenar aba por;Nome;Caminho;Ativa;Bloqueie barras de ferramentas;Mesclar abas de outras janelas;Inverter;Abrir CMD</value>
   </data>
   <data name="TabBar_Message" xml:space="preserve">
-    <value>QTTabBar falhou ao abrir
+    <value>QTTabBar-X falhou ao abrir
 
  "{0}".</value>
   </data>

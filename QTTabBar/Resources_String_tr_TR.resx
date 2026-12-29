@@ -151,7 +151,7 @@
     <value>İşlem başarısız.
 Dosya veya bağlantının geçerli olduğuna emin olun:
 
-{0};Hata - QTTabBar;Uyarı:  QTTabBar otomatik olarak etkinleştirilemedi. Manuel olarak etkinleştirmek için Alt tuşuna basıp bırakın, ardından Görünüm/Araç barları menüsünden QTTabBar'ı seçin.;Etkinleştirilemiyor;Hata;QTTabBar hook kitaplığı yüklenemiyor.;QTTabBar hook kitaplığı başlatılamıyor.;Bazı özellikler çalışmayabilir. Bu sorunu çözmek için uygulamayı yeniden yüklemeniz gerekebilir.;Masaüstü bağlanamadı. Lütfen QT Tab Desktop aracını yeniden etkinleştirin.;İşlem başarısız.
+{0};Hata - QTTabBar-X;Uyarı:  QTTabBar-X otomatik olarak etkinleştirilemedi. Manuel olarak etkinleştirmek için Alt tuşuna basıp bırakın, ardından Görünüm/Araç barları menüsünden QTTabBar-X'ı seçin.;Etkinleştirilemiyor;Hata;QTTabBar-X hook kitaplığı yüklenemiyor.;QTTabBar-X hook kitaplığı başlatılamıyor.;Bazı özellikler çalışmayabilir. Bu sorunu çözmek için uygulamayı yeniden yüklemeniz gerekebilir.;Masaüstü bağlanamadı. Lütfen QT Tab Desktop aracını yeniden etkinleştirin.;İşlem başarısız.
 Klasörün var olduğundan ve erişim izninizin olduğundan emin olun:
 
 	{0}</value>
@@ -183,7 +183,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
     <value>Alt Klasör ve Önizleme araç ipuçlarının davranışını değiştirin.;Alt Klasör İpuçları;Alt Klasör İpuçlarını Etkinleştir;Sadece Shift tuşu aşağıdayken;Dosyaları göster;Menü öğeleri üzerinde fareyle gezinirken önizleme araç ipuçlarını göster;Önizleme ipuçları;Önizleme araç ipuçlarını etkinleştir;Sadece Shift tuşu aşağıdayken;Resimlerin altındaki dosya bilgilerini göster;Maksimum Genişlik x Yükseklik:;Yazı tipi:;Metin dosya türleri;Görüntü ve Video dosya türleri;Preview delay (ms):;Preview opacity:;Preview cache entries:;Clear preview cache;Display more detailed tooltip</value>
   </data>
   <data name="Options_Page05_General" xml:space="preserve">
-    <value>QTTabBar genel davranış seçenekleri;Görev barı entegrasyonu;Görev barında sekme önizlemelerini göster;Tarih;Kapatılan sekmelerin geçmişini tut;Şimdi Temizle;Açılan dosyaların geçmişini tut;Ağ;Ağ Zaman Aşımı (Sistem varsayılanı için 0 girin):;Güncellemeleri periyodik olarak kontrol edin;Şimdi kontrol et;Dışa Aktar;Dışa Aktarma Ayarları...;Dosya geçmişi temizlensin mi?;Sekme geçmişi temizlensin mi?;Ses;Sesi etkinleştir;Günlüğü etkinleştir</value>
+    <value>QTTabBar-X genel davranış seçenekleri;Görev barı entegrasyonu;Görev barında sekme önizlemelerini göster;Tarih;Kapatılan sekmelerin geçmişini tut;Şimdi Temizle;Açılan dosyaların geçmişini tut;Ağ;Ağ Zaman Aşımı (Sistem varsayılanı için 0 girin):;Güncellemeleri periyodik olarak kontrol edin;Şimdi kontrol et;Dışa Aktar;Dışa Aktarma Ayarları...;Dosya geçmişi temizlensin mi?;Sekme geçmişi temizlensin mi?;Ses;Sesi etkinleştir;Günlüğü etkinleştir</value>
   </data>
   <data name="Options_Page06_Appearance" xml:space="preserve">
     <value>Sekmelerin veya sekme barının görünümünü değiştirin.;Sekme resmi;Özel sekme resmini kullan:;Boyutlandırma kenar boşlukları:;Örtüşme alanı:;İçerik kenar boşlukları:;Saydam alanları test edin;Sekme boyutu;Yükseklik:;Minimum Genişlik:;Maksimum genişlik:;Boyutlandırma modu:;Esnek genişlik;Sabit boyut;Sekme metni;Metin Renkleri:;Gölge Renkleri:;Aktif Renk;Etkin Olmayan Renk;Fare Üzerindeki Renk;Metin Yazı Tipi:;Hizalama:;Sol;Merkez;Araç barı Arka Planı;Resim;Renk;Her barı ayrı ayrı görüntüleyin;Uzatma modu:;Boyutlandırma kenar boşlukları:;Kaplama dosyası;Temayı İçe aktar...;Temayı dışa aktar...;Uzatılmış;Gerçek boyut;Döşeme</value>
@@ -219,7 +219,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
     <value>Configure drag and drop behavior.;Tab as Drop Target;Drop target behavior;Default drop effect;System default;Copy;Move;Create shortcut;When tab is hovered while dragging;Do nothing;Switch to tab;Show Subfolder menu;Drag hover time before activation, in msec;Accept drops from the same TabBar;Tab as Drag Source;Default behavior (inverted by Alt);Copy, move, or create shortcut;Create a new window;TabBar as Drop Target;Accept tabs from the same TabBar;Allow duplication when dropped</value>
   </data>
   <data name="OptionsDialog" xml:space="preserve">
-    <value>QTTabBar Seçenekleri;Bu sayfadaki tüm seçenekler varsayılan değerlerine sıfırlansın mı?;Tüm seçenekler varsayılan değerlerine sıfırlansın mı? Bu, Grupları, Uygulamaları veya Eklentileri etkilemeyecektir.;Onayla</value>
+    <value>QTTabBar-X Seçenekleri;Bu sayfadaki tüm seçenekler varsayılan değerlerine sıfırlansın mı?;Tüm seçenekler varsayılan değerlerine sıfırlansın mı? Bu, Grupları, Uygulamaları veya Eklentileri etkilemeyecektir.;Onayla</value>
   </data>
   <data name="PayPalURL" xml:space="preserve">
     <value>https://github.com/indiff/qttabbar/blob/master/QTTabBar/Resources/wechat_pay.jpg</value>
@@ -228,7 +228,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
     <value>Geri dön ( Alt + Left );ileri git ( Alt + Right );Başa dön;Sona git;Sonraki sekmeyi seç;Önceki sekmeyi seç;İlk sekmeyi seç;Son sekmeyi seç;En son etkinleştirilen sekmeye geç;Yeni sekme aç;Yeni pencere aç;Diğer pencerelerden sekmeleri birleştir;Geçerli sekmeyi kapat;Geçerli hariç hepsini kapat;Soldakileri kapat;Sağdakileri kapat;Pencereyi kapat;Kapatmayı geri al;Geçerli sekmeyi klonla;Geçerli klasörü yeni pencerede aç;Geçerliyi kilitle / kilidini aç;Tümünü kilitle / kilidini aç;Klasöre göz at;Yeni Grup Oluştur;Seçenek iletişim kutusunu aç;Araç barı menüsünü göster;Geçerli sekme menüsünü göster;Grup menüsünü göster (Düğmeler barı);Son klasör menüsünü göster (Düğmeler barı);Kullanıcı uygulama menüsünü göster (Düğmeler barı);Son dosyalar menüsünü göster (Düğmeler barı);Yeni boş dosya oluştur;Yeni klasör Oluştur;Seçili dosya yolunu kopyala;Seçili dosya adını kopyala;Geçerli klasör yolunu kopyala;Geçerli klasör adını kopyala;Seçilen dosyaların MD5'ini kontrol edin;Pencereyi en üste getir;Şeffaflık +;Şeffaflık -;Odak dosya listesi;Arama barına odaklan (Gezgin);Arama kutusuna odaklan (Düğme barı);Seçili klasör için Alt Klasör İpucu Menüsünü Göster;Pencereyi Görev Tepsisine gönder;Sekme barına Odaklanın;Sekmeleri ada göre sırala;Sekmeleri yola göre sırala;Sekmeleri son kullanıma göre sırala;Hiç bir şey;bir seviye yukarı;Yenile;Yapıştırmak;Büyüt;Küçült;Yeni sekmede aç;Etkinleştirmeden yeni sekmede aç;Yeni pencerede aç;Kes;Kopyala;Sil;Özellikler;Yolu kopyala;Adı kopyala;Checksum göster;Sekmeyi kapat;Soldaki sekmeleri kapat;Sağdaki sekmeleri kapat;bir seviye yukarı;Kilitle;Bağlam menüsünü göster;Yeni pencerede aç;Klonla;Yolu kopyala;Özellikler;Alt Dizin İpucu menüsünü göster;Bu hariç hepsini kapat;CMD'yi aç;Seçili klasörleri etkinleştirmeden yeni sekmede aç;Add to group</value>
   </data>
   <data name="ShortcutKeys_Groups" xml:space="preserve">
-    <value>QTTabBar;{0} (Plugin)</value>
+    <value>QTTabBar-X;{0} (Plugin)</value>
   </data>
   <data name="SiteURL" xml:space="preserve">
     <value>https://github.com/indiff/qttabbar</value>
@@ -237,7 +237,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
     <value>Kapat;Sağdakileri kapat;Soldakileri kapat;Bu hariç hepsini kapat;Gruba ekle;Yeni Grup Oluştur;Kilitle;Bunu klonla;Yeni Pencere;Yolu kopyala;Özellikler;Sekme geçmişi;Gruplar;Kapatmayı geri al;Son kullanılan;Son açılan dosyalar;Klasöre göz at;Geçerli hariç hepsini kapat;Pencereyi kapat;Ayarlar;Kilidini aç;(&amp;A) uygulama menüsüne ekle;Öğeler;İptal;Dallar;Bu öğeyi menüden kaldır;(&amp;P) klasörünü aç;Sekme etiketi;Sekme sıralaması;İsim;Yol;Kullanım;Araç barlarını Kilitle;Diğer pencerelerin sekmelerini birleştir;Ters çevir;CMD'yi aç</value>
   </data>
   <data name="TabBar_Message" xml:space="preserve">
-    <value>QTTabBar açamıyor
+    <value>QTTabBar-X açamıyor
 
  "{0}".</value>
   </data>

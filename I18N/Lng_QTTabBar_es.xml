@@ -92,12 +92,12 @@ Crear acceso directo en:
 
 <ErrorDialogs>
 La operación ha fallado.\r\nPor favor, asegúrese de que el archivo o el destino del enlace existe:\r\n\r\n{0}
-Error - QTTabBar
-Advertencia:  No se ha podido activar automáticamente QTTabBar. Para activarla manualmente, en ventana de Panel de Control, pulse y suelte la tecla Alt, y seleccione QTTabBar en el menú Ver/Barra de herramientas.
+Error - QTTabBar-X
+Advertencia:  No se ha podido activar automáticamente QTTabBar-X. Para activarla manualmente, en ventana de Panel de Control, pulse y suelte la tecla Alt, y seleccione QTTabBar-X en el menú Ver/Barra de herramientas.
 No se ha podido activar
 Error
-No se ha podido cargar la librería de enganche/hook de QTTabBar.
-No se ha podido inicializar la biblioteca de enganche/hook de QTTabBar.
+No se ha podido cargar la librería de enganche/hook de QTTabBar-X.
+No se ha podido inicializar la biblioteca de enganche/hook de QTTabBar-X.
 Algunas características pueden no ser funcionales. Para resolverlo, es posible que tenga que reinstalar la aplicación.
 No se ha podido enganchar/hook el Escritorio. Por favor, vuelva a habilitar la herramienta QT Tab Desktop.
 La operación ha fallado.\r\nPor favor, asegúrese de que la carpeta existe o tiene permiso para acceder a:\r\n\r\n\t{0}
@@ -234,7 +234,7 @@ Tipos de archivo imagen/vídeo
 </Options_Page04_Tooltips>
 
 <Options_Page05_General>
-Opciones generales para el comportamiento de QTTabBar.
+Opciones generales para el comportamiento de QTTabBar-X.
 Integración en la Barra de Tareas
 Mostrar vistas previas de las pestañas en la Barra de Tareas
 Historial
@@ -415,7 +415,7 @@ Realizado por: {0}
 </Options_Page14_About>
 
 <OptionsDialog>
-Opciones de QTTabBar
+Opciones de QTTabBar-X
 ¿Restaurar todas las opciones de esta página a sus valores por defecto?
 ¿Restaurar todas las opciones a sus valores por defecto?  Esto no afectará a los Grupos, Aplicaciones o Plugins.
 Confirmación
@@ -509,7 +509,7 @@ Abrir las carpetas seleccionadas en una nueva pestaña sin activar
 </ShortcutKeys_ActionNames>
 
 <ShortcutKeys_Groups>
-QTTabBar
+QTTabBar-X
 {0} (Plugin)
 </ShortcutKeys_Groups>
 
@@ -557,7 +557,7 @@ Abrir CMD
 </TabBar_Menu>
 
 <TabBar_Message>
-QTTabBar ha fallado al abrir\r\n\r\n "{0}".
+QTTabBar-X ha fallado al abrir\r\n\r\n "{0}".
 </TabBar_Message>
 
 <TabBar_NewGroup>

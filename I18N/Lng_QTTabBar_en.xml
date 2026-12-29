@@ -91,12 +91,12 @@ Create shortcut in:
 
 <ErrorDialogs>
 Operation failed.\r\nPlease make sure the file or the target of link exists:\r\n\r\n{0}
-Error - QTTabBar
-Warning:  Could not automatically enable QTTabBar. To enable it manually, press and release the Alt key, then select QTTabBar from the View/Toolbars menu.
+Error - QTTabBar-X
+Warning:  Could not automatically enable QTTabBar-X. To enable it manually, press and release the Alt key, then select QTTabBar-X from the View/Toolbars menu.
 Could not enable
 Error
-Unable to load QTTabBar hook library.
-Unable to initialize QTTabBar hook library.
+Unable to load QTTabBar-X hook library.
+Unable to initialize QTTabBar-X hook library.
 Some features might not be functional. To resolve this, you may need to reinstall the application.
 Failed to hook Desktop. Please re-enable QT Tab Desktop tool.
 Operation failed.\r\nPlease make sure the folder exists or you have permission to access to:\r\n\r\n\t{0}
@@ -232,7 +232,7 @@ Image and Video filetypes
 </Options_Page04_Tooltips>
 
 <Options_Page05_General>
-General options for QTTabBar's behavoir.
+General options for QTTabBar-X's behavoir.
 Taskbar integration
 Show tab previews on the Taskbar
 History
@@ -406,7 +406,7 @@ Build by: {0}
 </Options_Page14_About>
 
 <OptionsDialog>
-QTTabBar Options
+QTTabBar-X Options
 Reset all options on this page to their default values?
 Reset all options to their default values?  This will not affect Groups, Applications, or Plugins.
 Confirmation
@@ -500,7 +500,7 @@ Open selected folders in new tab without activating
 </ShortcutKeys_ActionNames>
 
 <ShortcutKeys_Groups>
-QTTabBar
+QTTabBar-X
 {0} (Plugin)
 </ShortcutKeys_Groups>
 
@@ -548,7 +548,7 @@ Open CMD
 </TabBar_Menu>
 
 <TabBar_Message>
-QTTabBar failed to open\r\n\r\n "{0}".
+QTTabBar-X failed to open\r\n\r\n "{0}".
 </TabBar_Message>
 
 <TabBar_NewGroup>

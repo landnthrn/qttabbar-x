@@ -77,11 +77,11 @@ try {
 
     [xml]$bundleDefinition = Get-Content -LiteralPath (Join-Path $repoRoot 'Installer\Bundle.wxs') -Raw
     $bundleName = [string]$bundleDefinition.Wix.Bundle.Name
-    if (-not $bundleName.StartsWith('QTTabBar ', [System.StringComparison]::Ordinal)) {
+    if (-not $bundleName.StartsWith('QTTabBar-X ', [System.StringComparison]::Ordinal)) {
         throw "Unexpected bundle name: $bundleName"
     }
-    $releaseLabel = $bundleName.Substring('QTTabBar '.Length)
-    $versionedBundle = Join-Path $repoRoot "Installer\bin\Release\QTTabBar Setup - $releaseLabel.exe"
+    $releaseLabel = $bundleName.Substring('QTTabBar-X '.Length)
+    $versionedBundle = Join-Path $repoRoot "Installer\bin\Release\QTTabBar-X Setup - $releaseLabel.exe"
     Copy-Item -LiteralPath $bundle -Destination $versionedBundle -Force
     $hash = Get-QTTSha256 $versionedBundle
 

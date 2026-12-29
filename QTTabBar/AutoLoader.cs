@@ -36,9 +36,9 @@ namespace QTTabBarLib {
         public static void Register(Type t) {
             string name = t.GUID.ToString("B");
             using(RegistryKey key = Registry.ClassesRoot.CreateSubKey(@"CLSID\" + name)) {
-                key.SetValue(null, "QTTabBar AutoLoader");
-                key.SetValue("MenuText", "QTTabBar AutoLoader");
-                key.SetValue("HelpText", "QTTabBar AutoLoader");
+                key.SetValue(null, "QTTabBar-X AutoLoader");
+                key.SetValue("MenuText", "QTTabBar-X AutoLoader");
+                key.SetValue("HelpText", "QTTabBar-X AutoLoader");
             }
             Registry.LocalMachine.CreateSubKey(BHOKEYNAME + name);
             QCommandBarVertical.EnsureRegistered();

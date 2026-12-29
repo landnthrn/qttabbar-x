@@ -256,7 +256,7 @@ namespace Qwop {
 
                 menu.Items.Add(new ToolStripMenuItem("Set PATH"));
                 menu.Items.Add(new ToolStripMenuItem("Remove QTTabGroup (startup entry)"));
-                menu.Items.Add(new ToolStripMenuItem("Open the QTTabBar error log"));
+                menu.Items.Add(new ToolStripMenuItem("Open the QTTabBar-X error log"));
 
                 // menu.Items.Add(new ToolStripMenuItem("Test selection"));
                 fFirstMenuDropDown = false;

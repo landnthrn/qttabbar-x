@@ -91,12 +91,12 @@ MD5
 
 <ErrorDialogs>
 操作失败\r\n请确保存在的文件或链接目标：\r\n\r\n{0}
-错误 - QTTabBar
-警告：无法自动启用QTTabBar。若要启用手动，按下并松开Alt键，然后选择“视图/工具栏菜单QTTabBar。
+错误 - QTTabBar-X
+警告：无法自动启用QTTabBar-X。若要启用手动，按下并松开Alt键，然后选择“视图/工具栏菜单QTTabBar-X。
 无法启用
 错误
-无法加载QTTabBar的hook库
-无法初始化QTTabBar的hook库.
+无法加载QTTabBar-X的hook库
+无法初始化QTTabBar-X的hook库.
 有些功能可能无法发挥作用。为了解决这个问题，你可能需要重新安装应用程序。
 无法挂钩桌面。请重新启用QT标签桌面工具。
 操作失败\r\n请确保该文件夹存在，或者您有权限访问：\r\n\r\n\t{0}
@@ -233,7 +233,7 @@ Backspace键回到上一级目录（Windows Vista/7）
 </Options_Page04_Tooltips>
 
 <Options_Page05_General>
-QTTabBar常规选项
+QTTabBar-X常规选项
 任务栏整合
 任务栏显示标签预览
 历史
@@ -414,7 +414,7 @@ X2的点击
 </Options_Page14_About>
 
 <OptionsDialog>
-QTTabBar选项
+QTTabBar-X选项
 重置此页面上的所有选项，其默认值？
 所有选项重置为其默认值吗？这不会影响组，应用程序或插件。
 确认
@@ -508,7 +508,7 @@ Close tabs to right
 </ShortcutKeys_ActionNames>
 
 <ShortcutKeys_Groups>
-QTTabBar
+QTTabBar-X
 外挂插件
 用户指令
 </ShortcutKeys_Groups>
@@ -557,7 +557,7 @@ https://github.com/indiff/qttabbar
 </TabBar_Menu>
 
 <TabBar_Message>
-QTTabBar 无法打开 "{0}"。
+QTTabBar-X 无法打开 "{0}"。
 </TabBar_Message>
 
 <TabBar_NewGroup>

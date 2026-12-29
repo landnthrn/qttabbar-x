@@ -92,12 +92,12 @@ Créer un raccourci dans:
 
 <ErrorDialogs>
 L'opération a échoué.\r\nVeuillez vous assurer que le fichier ou la cible du lien existe:\r\n\r\n{0}
-Erreur - QTTabBar
-Avertissement: Impossible d'activer automatiquement QTTabBar. Pour l'activer manuellement, appuyez et relâchez la touche Alt, puis sélectionnez QTTabBar dans le menu Affichage/Barres d'outils.
+Erreur - QTTabBar-X
+Avertissement: Impossible d'activer automatiquement QTTabBar-X. Pour l'activer manuellement, appuyez et relâchez la touche Alt, puis sélectionnez QTTabBar-X dans le menu Affichage/Barres d'outils.
 Impossible d'activer
 Erreur
-Impossible de charger la bibliothèque de crochets QTTabBar.
-Impossible d'initialiser la bibliothèque de crochets QTTabBar.
+Impossible de charger la bibliothèque de crochets QTTabBar-X.
+Impossible d'initialiser la bibliothèque de crochets QTTabBar-X.
 Certaines fonctionnalités peuvent ne pas être fonctionnelles. Pour résoudre ce problème, vous devrez peut-être réinstaller l'application.
 Échec de l'accrochage du bureau. Veuillez réactiver l'outil QT Tab Desktop.
 L'opération a échoué.\r\nAssurez-vous que le dossier existe ou que vous êtes autorisé à accéder à:\r\n\r\n\t{0}
@@ -234,7 +234,7 @@ Types de fichiers image et vidéo
 </Options_Page04_Tooltips>
 
 <Options_Page05_General>
-Options générales pour le comportement de QTTabBar.
+Options générales pour le comportement de QTTabBar-X.
 Intégration de la barre des tâches
 Afficher les aperçus des onglets dans la barre des tâches
 Historique
@@ -415,7 +415,7 @@ Construit par : {0}
 </Options_Page14_About>
 
 <OptionsDialog>
-Options de QTTabBar
+Options de QTTabBar-X
 Réinitialiser toutes les options de cette page à leurs valeurs par défaut ?
 Réinitialiser toutes les options à leurs valeurs par défaut ? Cela n'affectera pas les groupes, les applications ou les plugins.
 Confirmation
@@ -509,7 +509,7 @@ Ouvrir les dossiers sélectionnés dans un nouvel onglet sans activer
 </ShortcutKeys_ActionNames>
 
 <ShortcutKeys_Groups>
-QTTabBar
+QTTabBar-X
 {0} (Plugin)
 </ShortcutKeys_Groups>
 
@@ -557,7 +557,7 @@ Ouvrir CMD
 </TabBar_Menu>
 
 <TabBar_Message>
-QTTabBar n'a pas pu s'ouvrir\r\n\r\n "{0}".
+QTTabBar-X n'a pas pu s'ouvrir\r\n\r\n "{0}".
 </TabBar_Message>
 
 <TabBar_NewGroup>

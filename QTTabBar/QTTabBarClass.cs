@@ -6599,12 +6599,12 @@ namespace QTTabBarLib {
             // QTUtility2.log(  "QTTabBarClass Register" );
             string name = t.GUID.ToString("B");
             using(RegistryKey key2 = Registry.ClassesRoot.CreateSubKey(@"CLSID\" + name)) {
-                key2.SetValue(null, "QTTabBar");
-                key2.SetValue("MenuText", "QTTabBar");
-                key2.SetValue("HelpText", "QTTabBar");
+                key2.SetValue(null, "QTTabBar-X");
+                key2.SetValue("MenuText", "QTTabBar-X");
+                key2.SetValue("HelpText", "QTTabBar-X");
             }
             using(RegistryKey key3 = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\Microsoft\Internet Explorer\Toolbar")) {
-                key3.SetValue(name, "QTTabBar");
+                key3.SetValue(name, "QTTabBar-X");
             }
         }
 

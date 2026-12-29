@@ -92,12 +92,12 @@ Kısayol oluştur:
 
 <ErrorDialogs>
 İşlem başarısız.\r\nDosya veya bağlantının geçerli olduğuna emin olun:\r\n\r\n{0}
-Hata - QTTabBar
-Uyarı:  QTTabBar otomatik olarak etkinleştirilemedi. Manuel olarak etkinleştirmek için Alt tuşuna basıp bırakın, ardından Görünüm/Araç barları menüsünden QTTabBar'ı seçin.
+Hata - QTTabBar-X
+Uyarı:  QTTabBar-X otomatik olarak etkinleştirilemedi. Manuel olarak etkinleştirmek için Alt tuşuna basıp bırakın, ardından Görünüm/Araç barları menüsünden QTTabBar-X'ı seçin.
 Etkinleştirilemiyor
 Hata
-QTTabBar hook kitaplığı yüklenemiyor.
-QTTabBar hook kitaplığı başlatılamıyor.
+QTTabBar-X hook kitaplığı yüklenemiyor.
+QTTabBar-X hook kitaplığı başlatılamıyor.
 Bazı özellikler çalışmayabilir. Bu sorunu çözmek için uygulamayı yeniden yüklemeniz gerekebilir.
 Masaüstü bağlanamadı. Lütfen QT Tab Desktop aracını yeniden etkinleştirin.
 İşlem başarısız.\r\nKlasörün var olduğundan ve erişim izninizin olduğundan emin olun:\r\n\r\n\t{0}
@@ -233,7 +233,7 @@ Görüntü ve Video dosya türleri
 </Options_Page04_Tooltips>
 
 <Options_Page05_General>
-QTTabBar genel davranış seçenekleri
+QTTabBar-X genel davranış seçenekleri
 Görev barı entegrasyonu
 Görev barında sekme önizlemelerini göster
 Tarih
@@ -414,7 +414,7 @@ Derleme: {0}
 </Options_Page14_About>
 
 <OptionsDialog>
-QTTabBar Seçenekleri
+QTTabBar-X Seçenekleri
 Bu sayfadaki tüm seçenekler varsayılan değerlerine sıfırlansın mı?
 Tüm seçenekler varsayılan değerlerine sıfırlansın mı? Bu, Grupları, Uygulamaları veya Eklentileri etkilemeyecektir.
 Onayla
@@ -508,7 +508,7 @@ Seçili klasörleri etkinleştirmeden yeni sekmede aç
 </ShortcutKeys_ActionNames>
 
 <ShortcutKeys_Groups>
-QTTabBar
+QTTabBar-X
 {0} (Plugin)
 </ShortcutKeys_Groups>
 
@@ -556,7 +556,7 @@ CMD'yi aç
 </TabBar_Menu>
 
 <TabBar_Message>
-QTTabBar açamıyor\r\n\r\n "{0}".
+QTTabBar-X açamıyor\r\n\r\n "{0}".
 </TabBar_Message>
 
 <TabBar_NewGroup>

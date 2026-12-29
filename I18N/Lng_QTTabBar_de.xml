@@ -100,8 +100,8 @@ Verknüpfung erstellen in:
 
 <ErrorDialogs>
 Operation fehlgeschlagen.\r\nBitte stellen Sie sicher, dass die Datei oder das Ziel der Verknüpfung existiert:\r\n\r\n{0}
-Fehler - QTTabBar
-Warnung:  Die QTTabBar konnte nicht automatisch aktiviert werden. Um sie manuell zu aktivieren, drücken Sie die Alt-Taste, lassen Sie sie los und wählen Sie QTTabBar aus dem Menü Ansicht/Symbolleisten.
+Fehler - QTTabBar-X
+Warnung:  Die QTTabBar-X konnte nicht automatisch aktiviert werden. Um sie manuell zu aktivieren, drücken Sie die Alt-Taste, lassen Sie sie los und wählen Sie QTTabBar-X aus dem Menü Ansicht/Symbolleisten.
 Konnte nicht aktiviert werden
 Fehler
 QTTabBar-Hook-Bibliothek konnte nicht geladen werden.
@@ -242,7 +242,7 @@ Bild- und Videodateitypen
 </Options_Page04_Tooltips>
 
 <Options_Page05_General>
-Allgemeine Einstellungen für das Verhalten von QTTabBar
+Allgemeine Einstellungen für das Verhalten von QTTabBar-X
 Taskleisten-Integration
 Registerkartenvorschau in der Taskleiste anzeigen
 Verlauf
@@ -436,7 +436,7 @@ Versatz der Sperrgrafik (X, Y):
 </Options_TabButtonImages>
 
 <OptionsDialog>
-QTTabBar Einstellungen
+QTTabBar-X Einstellungen
 Alle Einstellungen auf dieser Seite auf ihre Standardwerte zurücksetzen?
 Alle Einstellungen auf ihre Standardwerte zurücksetzen?  Dies wirkt sich nicht auf Gruppen, Anwendungen oder Plugins aus.
 Bestätigung
@@ -531,7 +531,7 @@ Add to group
 </ShortcutKeys_ActionNames>
 
 <ShortcutKeys_Groups>
-QTTabBar
+QTTabBar-X
 {0} (Plugin)
 </ShortcutKeys_Groups>
 
@@ -579,7 +579,7 @@ CMD öffnen
 </TabBar_Menu>
 
 <TabBar_Message>
-QTTabBar konnte nicht geöffnet werden\r\n\r\n "{0}".
+QTTabBar-X konnte nicht geöffnet werden\r\n\r\n "{0}".
 </TabBar_Message>
 
 <TabBar_NewGroup>

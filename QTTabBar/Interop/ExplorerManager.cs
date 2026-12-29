@@ -4846,7 +4846,7 @@ label_38:
               }
             }
             else
-              ErrorDialog.Show(ErrorKind.DeadLink, this.hwndExplorer, "'" + clickedItem.Text + "'", "QTTabBar", shellItem.TargetPath);
+              ErrorDialog.Show(ErrorKind.DeadLink, this.hwndExplorer, "'" + clickedItem.Text + "'", "QTTabBar-X", shellItem.TargetPath);
           }
         }
       }
@@ -9815,7 +9815,7 @@ label_5:
     private void ViewSyncManager_SyncCanceled(object sender, EventArgs e)
     {
       if (this.ViewSyncManager.SynchronizationLevel.HasFlag((Enum) ViewSynchronizationLevel.Navigation))
-        MessageForm.Show(this.hwndExplorer, StringResources.Global.ViewSync[3], "QTTabBar", MessageBoxIcon.Asterisk, 3000);
+        MessageForm.Show(this.hwndExplorer, StringResources.Global.ViewSync[3], "QTTabBar-X", MessageBoxIcon.Asterisk, 3000);
       this.ViewSyncManager.SynchronizationLevel &= ~ViewSynchronizationLevel.Navigation;
     }
 

@@ -142,7 +142,7 @@
     <value>Copy to:;Move to:;Create shortcut in:</value>
   </data>
   <data name="ErrorDialogs" xml:space="preserve">
-    <value>Operation failed.\r\nPlease make sure the file or the target of link exists:\r\n\r\n{0};Error - QTTabBar;Warning:  Could not automatically enable QTTabBar. To enable it manually, press and release the Alt key, then select QTTabBar from the View/Toolbars menu.;Could not enable;Error;Unable to load QTTabBar hook library.;Unable to initialize QTTabBar hook library.;Some features might not be functional. To resolve this, you may need to reinstall the application.;Failed to hook Desktop. Please re-enable QT Tab Desktop tool.;Operation failed.\r\nPlease make sure the folder exists or you have permission to access to:\r\n\r\n\t{0}</value>
+    <value>Operation failed.\r\nPlease make sure the file or the target of link exists:\r\n\r\n{0};Error - QTTabBar-X;Warning:  Could not automatically enable QTTabBar-X. To enable it manually, press and release the Alt key, then select QTTabBar-X from the View/Toolbars menu.;Could not enable;Error;Unable to load QTTabBar-X hook library.;Unable to initialize QTTabBar-X hook library.;Some features might not be functional. To resolve this, you may need to reinstall the application.;Failed to hook Desktop. Please re-enable QT Tab Desktop tool.;Operation failed.\r\nPlease make sure the folder exists or you have permission to access to:\r\n\r\n\t{0}</value>
   </data>
   <data name="FileFilters" xml:space="preserve">
     <value>Image Files;Language Files;Plugin Files</value>
@@ -157,7 +157,7 @@
     <value>Desktop Search;Image file is invalid.\r\n\r\nPlease specify 432 x 40 px image file.;Search Results in;shortcut;Choose your file;Choose your folder;Experimental;dummy</value>
   </data>
   <data name="OptionsDialog" xml:space="preserve">
-    <value>QTTabBar Options;Reset all options on this page to their default values?;Reset all options to their default values?  This will not affect Groups, Applications, or Plugins.;Confirmation</value>
+    <value>QTTabBar-X Options;Reset all options on this page to their default values?;Reset all options to their default values?  This will not affect Groups, Applications, or Plugins.;Confirmation</value>
   </data>
   <data name="Options_Page01_Window" xml:space="preserve">
     <value>Change how Explorer Windows behave.;Single Window mode;Capture new Explorer windows as new tabs;Do not capture new Explorer windows;Default location for new windows and tabs;Session saving;Start a new session each time;Restore all tabs from the previous session;Restore only the locked tabs from the previous session;When the close button is clicked;Close the window;Close the current tab;Close all unlocked tabs;Send the window to the Task Tray on;Close;Minimize;Blue Plus Button</value>
@@ -172,7 +172,7 @@
     <value>Change the behavior of Subfolder and Preview tooltips.;Subfolder Tips;Enable Subfolder Tips;Only with the Shift key is down;Show files;Show preview tooltips when mousing over menu items;Preview tooltips;Enable preview tooltips;Only with the Shift key is down;Show file information below images;Maximum Width x Height:;Font:;Text filetypes;Image and Video filetypes;Preview delay (ms):;Preview opacity:;Preview cache entries:;Clear preview cache;Display more detailed tooltip</value>
   </data>
   <data name="Options_Page05_General" xml:space="preserve">
-    <value>General options for QTTabBar's behavior.;Taskbar integration;Show tab previews on the Taskbar;History;Keep history of closed tabs;Clear now;Keep history of opened files;Network;Network timeout (Enter 0 for system default):;Check for updates periodically;Check now;Export;Export Settings...;Clear file history?;Clear tab history?;Sound;Enable Sound;Enable Log</value>
+    <value>General options for QTTabBar-X's behavior.;Taskbar integration;Show tab previews on the Taskbar;History;Keep history of closed tabs;Clear now;Keep history of opened files;Network;Network timeout (Enter 0 for system default):;Check for updates periodically;Check now;Export;Export Settings...;Clear file history?;Clear tab history?;Sound;Enable Sound;Enable Log</value>
   </data>
   <data name="Options_Page06_Appearance" xml:space="preserve">
     <value>Change the appearance of tabs or the tab bar.;Tab image;Use custom tab image:;Sizing margins:;Overlap area:;Content margins:;Hit test transparent areas;Tab size;Height:;Min Width:;Max Width:;Sizing mode:;Full width;Same size;Tab text;Text Colors:;Shadow Colors:;Active Color;Inactive Color;Mouseover Color;Text Font:;Alignment:;Left;Center;Toolbar Background;Image;Solid color;Image each bar separately;Stretch mode:;Sizing margins:;Skin file;Import Skin...;Export Skin...;Stretch;True size;Tile</value>
@@ -214,7 +214,7 @@
     <value>Go back;Go forward;Go back to start;Go forward to end;Select next tab;Select previous tab;Select first tab;Select last tab;Switch to last activated tab;Open new tab;Open new window;Merge tabs from other windows;Close current tab;Close all but current;Close left;Close right;Close window;Undo close;Clone current tab;Open current folder in new window;Lock / unlock current;Lock / unlock all;Browse folder;Create new group;Open option dialog;Show toolbar menu;Show current tab menu;Show group menu (Button Bar);Show recent folder menu (Button Bar);Show user application menu (Button Bar);Show recent files menu (Button Bar);Create new empty file;Create new folder;Copy selected files path;Copy selected files name;Copy current folder path;Copy current folder name;Check MD5 of selected files;Bring window to topmost;Transparency +;Transparency -;Focus file list;Focus search bar (Explorer);Focus search box (Button Bar);Show Subfolder Tip Menu for selected folder;Send window to Task Tray;Focus the Tab Bar;Sort tabs by name;Sort tabs by path;Sort tabs by last activation;Nothing;Up one level;Refresh;Paste;Maximize;Minimize;Open in new tab;Open in new tab without activating;Open in new window;Cut;Copy;Delete;Properties;Copy path;Copy name;View checksum;Close tab;Close tabs to left;Close tabs to right;Up one level;Lock;Show context menu;Open in new window;Clone;Copy path;Properties;Show Subdirectory Tip menu;Close all but this;Open CMD;Open selected folders in new tab without activating;Add to group</value>
   </data>
   <data name="ShortcutKeys_Groups" xml:space="preserve">
-    <value>QTTabBar;{0} (Plugin)</value>
+    <value>QTTabBar-X;{0} (Plugin)</value>
   </data>
   <data name="SiteURL" xml:space="preserve">
     <value>https://github.com/indiff/qttabbar</value>
@@ -223,7 +223,7 @@
     <value>Close;Close right;Close left;Close all but this;Add to Group;Create new Group;Lock;Clone this;New window;Copy path;Properties;Tab history;Groups;Undo closed;Last activated;Recently opened files;Browse folder;Close all but current;Close Window;Options;Unlock;Add to Application menu : ;items;Cancel;Branches;Remove this item from menu;O&amp;pen containing folder;Tab label;Tab order;Name;Path;Active;Lock the Toolbars;Merge tabs of other windows;Invert;Open CMD</value>
   </data>
   <data name="TabBar_Message" xml:space="preserve">
-    <value>QTTabBar failed to open
+    <value>QTTabBar-X failed to open
 
  "{0}".</value>
   </data>
