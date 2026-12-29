@@ -1,4 +1,4 @@
-//    This file is part of QTTabBar, a shell extension for Microsoft
+﻿//    This file is part of QTTabBar, a shell extension for Microsoft
 //    Windows Explorer.
 //    Copyright (C) 2007-2021  Quizo, Paul Accisano
 //
@@ -19,245 +19,172 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Linq;
-using System.Runtime.InteropServices;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
-using System.Windows.Forms.VisualStyles;
 using QTTabBarLib.Interop;
 
 namespace QTTabBarLib {
+    // the list of tabs for ctrl + tab, in the colors of the menus and the options window. it's drawn here
+    // instead of with WPF, because the first WPF window takes about a second to show.
     internal sealed class TabSwitchForm : Form {
-        private IContainer components;
-        private Dictionary<int, Rectangle> dicItemRcts = new Dictionary<int, Rectangle>();
-        private bool fCompositionEnabled;
-        private bool fDoubleBufferRequired;
+        private const int MAXITEM = 11;
+
+        private readonly Container components = new Container();
+        private readonly ToolTip toolTipSwitcher;
+        private readonly Font fntMenu;
+        private readonly Font fntMenuBold;
+        private readonly float scale;
+        // which tab is in each row, and where the row is.
+        private readonly Dictionary<int, Rectangle> dicItemRcts = new Dictionary<int, Rectangle>();
+        private List<PathData> lstPaths = new List<PathData>();
         private bool fIsShown;
-        private Font fntMenu;
-        private Font fntMenuBold;
         private int iHoveredIndex = -1;
         private int initialSelectedIndex;
-        private List<PathData> lstPaths = new List<PathData>();
-        private const int MAXITEM = 11;
-        private static int menuHeight;
         private int selectedIndex;
-        private ToolTip toolTipSwitcher;
 
         public event ItemCheckEventHandler Switched;
 
         public TabSwitchForm() {
-            InitializeComponent();
+            toolTipSwitcher = new ToolTip(components) { ShowAlways = true };
             fntMenu = SystemFonts.MenuFont;
             fntMenuBold = new Font(fntMenu, FontStyle.Bold);
-            SetCompositionState();
+            using(Graphics g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
+            AutoScaleMode = AutoScaleMode.None;
+            ControlBox = MaximizeBox = MinimizeBox = ShowIcon = ShowInTaskbar = false;
+            FormBorderStyle = FormBorderStyle.None;
+            StartPosition = FormStartPosition.Manual;
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
         }
 
         protected override void Dispose(bool disposing) {
-            if(fntMenu != null) {
-                fntMenu.Dispose();
-                fntMenu = null;
-            }
-            if(fntMenuBold != null) {
-                fntMenuBold.Dispose();
-                fntMenuBold = null;
-            }
-            if(disposing && (components != null)) {
+            if(disposing) {
                 components.Dispose();
+                fntMenu.Dispose();
+                fntMenuBold.Dispose();
             }
             base.Dispose(disposing);
         }
 
-        private void DrawItems(Graphics g) {
+        public bool IsShown { get { return fIsShown; } }
+        public int SelectedIndex { get { return selectedIndex; } }
+
+        private int S(int value) {
+            return (int)Math.Round(value * scale);
+        }
+
+        private int RowHeight { get { return Math.Max(S(28), fntMenu.Height + S(8)); } }
+        private int TitleHeight { get { return RowHeight + S(6); } }
+
+        public void ShowSwitcher(IntPtr hwndExplr, int indexCurrent, List<PathData> lstPaths) {
+            initialSelectedIndex = selectedIndex = indexCurrent;
+            this.lstPaths = lstPaths;
+            iHoveredIndex = -1;
+            int cx = S(420);
+            int cy = TitleHeight + RowHeight * Math.Min(MAXITEM, lstPaths.Count) + S(12);
+            RECT rect;
+            PInvoke.GetWindowRect(hwndExplr, out rect);
+            int x = rect.left + (rect.Width - cx) / 2;
+            int y = rect.top + (rect.Height - cy) / 2;
+            PInvoke.SetWindowPos(Handle, (IntPtr)(-1), x, y, cx, cy, 0x18);
+            Invalidate();
+            PInvoke.ShowWindow(Handle, 4);
+            fIsShown = true;
+        }
+
+        public int Switch(bool fShift) {
+            selectedIndex = (selectedIndex + (fShift ? -1 : 1) + lstPaths.Count) % lstPaths.Count;
+            iHoveredIndex = -1;
+            if(toolTipSwitcher.Active) toolTipSwitcher.Hide(this);
+            Invalidate();
+            return selectedIndex;
+        }
+
+        public void HideSwitcher(bool fSwitch) {
+            Close(fSwitch ? selectedIndex : -1);
+        }
+
+        private void Close(int index) {
+            if(!fIsShown) return;
+            fIsShown = false;
+            PInvoke.ShowWindow(Handle, 0);
+            if(index != -1 && Switched != null) {
+                Switched(this, new ItemCheckEventArgs(index, CheckState.Checked, CheckState.Checked));
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e) {
             dicItemRcts.Clear();
-            int x = fCompositionEnabled ? 2 : 6;
-            int num2 = fCompositionEnabled ? 0 : (!QTUtility.IsXP ? 2 : 8);
-            int y = !QTUtility.IsXP ? 4 : 8;
-            int num4 = TabSwitchForm.menuHeight + (!QTUtility.IsXP ? 11 : 0x12);
-            int width = ClientSize.Width;
-            int menuHeight = TabSwitchForm.menuHeight;
-            int num7 = Math.Max((menuHeight - 0x10) / 2, 0);
             int count = lstPaths.Count;
-            int num9 = 5;
-            bool flag = count > 11;
-            int num10 = flag ? num9 : ((count - 1) / 2);
-            int num11 = flag ? num9 : ((count - 1) - num10);
-            int num12 = selectedIndex - num10;
-            if(num12 < 0) {
-                num12 += count;
+            if(count == 0) return;
+            Graphics g = e.Graphics;
+            MenuColors colors = MenuColors.Current;
+            g.Clear(colors.Back);
+            using(Pen pen = new Pen(colors.Border)) {
+                g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+                g.DrawLine(pen, 0, TitleHeight, Width, TitleHeight);
             }
-            DrawText(g, GetTitleText(lstPaths[selectedIndex]), new Rectangle(num2, y, (width - 4) - num2, menuHeight), false, false, StringAlignment.Center);
-            for(int i = 0; i < num10; i++) {
-                int num14 = i + num12;
-                if(num14 < 0) {
-                    num14 += count;
-                }
-                else if(num14 > (count - 1)) {
-                    num14 -= count;
-                }
-                Rectangle rectangle = new Rectangle(x, num4, 0x18, menuHeight);
-                Rectangle rectangle2 = new Rectangle(0x24, num4 + num7, 0x10, 0x10);
-                Rectangle rectangle3 = new Rectangle(0x36, num4, 300, menuHeight);
-                Rectangle rectangle4 = new Rectangle(4, num4, width - 8, menuHeight);
-                bool flag2 = num14 == initialSelectedIndex;
-                DrawText(g, (num14 + 1).ToString(), rectangle, false, flag2, StringAlignment.Far);
-                g.DrawImage(GetImage(lstPaths[num14]), rectangle2);
-                DrawText(g, lstPaths[num14].strDisplay, rectangle3, false, flag2, StringAlignment.Near);
-                dicItemRcts[num14] = rectangle4;
-                if(num14 == iHoveredIndex) {
-                    DrawSelection(g, rectangle4, MouseButtons == MouseButtons.Left);
-                }
-                num4 += menuHeight;
-            }
-            Rectangle rct = new Rectangle(x, num4, 0x18, menuHeight);
-            Rectangle rect = new Rectangle(0x24, num4 + num7, 0x10, 0x10);
-            Rectangle rectangle7 = new Rectangle(0x36, num4, 300, menuHeight);
-            Rectangle rectangle8 = new Rectangle(4, num4, width - 8, menuHeight);
-            bool fBold = selectedIndex == initialSelectedIndex;
-            if(!fCompositionEnabled) {
-                g.FillRectangle(SystemBrushes.MenuHighlight, rectangle8);
-            }
-            DrawText(g, (selectedIndex + 1).ToString(), rct, true, fBold, StringAlignment.Far);
-            g.DrawImage(GetImage(lstPaths[selectedIndex]), rect);
-            DrawText(g, lstPaths[selectedIndex].strDisplay, rectangle7, true, fBold, StringAlignment.Near);
-            if(fCompositionEnabled) {
-                DrawSelection(g, rectangle8, true);
-            }
-            dicItemRcts[selectedIndex] = rectangle8;
-            num4 += menuHeight;
-            for(int j = 0; j < num11; j++) {
-                int num16 = (j + selectedIndex) + 1;
-                if(num16 < 0) {
-                    num16 += count;
-                }
-                else if(num16 > (count - 1)) {
-                    num16 -= count;
-                }
-                Rectangle rectangle9 = new Rectangle(x, num4, 0x18, menuHeight);
-                Rectangle rectangle10 = new Rectangle(0x24, num4 + num7, 0x10, 0x10);
-                Rectangle rectangle11 = new Rectangle(0x36, num4, 300, menuHeight);
-                Rectangle rectangle12 = new Rectangle(4, num4, width - 8, menuHeight);
-                bool flag4 = num16 == initialSelectedIndex;
-                DrawText(g, (num16 + 1).ToString(), rectangle9, false, flag4, StringAlignment.Far);
-                g.DrawImage(GetImage(lstPaths[num16]), rectangle10);
-                DrawText(g, lstPaths[num16].strDisplay, rectangle11, false, flag4, StringAlignment.Near);
-                dicItemRcts[num16] = rectangle12;
-                if(num16 == iHoveredIndex) {
-                    DrawSelection(g, rectangle12, MouseButtons == MouseButtons.Left);
-                }
-                num4 += menuHeight;
+
+            Rectangle title = new Rectangle(S(12), 0, Width - S(24), TitleHeight);
+            string path = PathShortener.Shorten(GetTitleText(lstPaths[selectedIndex]),
+                    text => TextRenderer.MeasureText(g, text, fntMenu, Size.Empty, Flags).Width <= title.Width);
+            TextRenderer.DrawText(g, path, fntMenu, title, colors.Dim, Flags | TextFormatFlags.HorizontalCenter);
+
+            // the selected tab stays in the middle, the others move around it.
+            int rows = Math.Min(MAXITEM, count);
+            int first = selectedIndex - (rows - 1) / 2 + count;
+            for(int i = 0; i < rows; i++) {
+                int index = (first + i) % count;
+                Rectangle row = new Rectangle(S(6), TitleHeight + S(6) + i * RowHeight, Width - S(12), RowHeight);
+                dicItemRcts[index] = row;
+                DrawRow(g, colors, index, row);
             }
         }
 
-        private static void DrawSelection(Graphics g, Rectangle rct, bool fHot) {
-            if(!QTUtility.IsXP) {
-                int x = rct.X;
-                int y = rct.Y;
-                int num3 = rct.Width - 2;
-                int height = rct.Height;
-                if(!fHot) {
-                    g.DrawImage(Resources_Image.imgVistaMenu_LT, new Rectangle(x + 3, y, 4, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_LM, new Rectangle(x + 3, y + 4, 4, height - 8));
-                    g.DrawImage(Resources_Image.imgVistaMenu_LB, new Rectangle(x + 3, (y + height) - 4, 4, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_MT, new Rectangle(x + 7, y, num3 - 11, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_MM, new Rectangle(x + 7, y + 4, num3 - 11, height - 8));
-                    g.DrawImage(Resources_Image.imgVistaMenu_MB, new Rectangle(x + 7, (y + height) - 4, num3 - 11, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_RT, new Rectangle((x + num3) - 4, y, 4, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_RM, new Rectangle((x + num3) - 4, y + 4, 4, height - 8));
-                    g.DrawImage(Resources_Image.imgVistaMenu_RB, new Rectangle((x + num3) - 4, (y + height) - 4, 4, 4));
-                }
-                else {
-                    g.DrawImage(Resources_Image.imgVistaMenu_LT_hot, new Rectangle(x + 3, y, 4, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_LM_hot, new Rectangle(x + 3, y + 4, 4, height - 8));
-                    g.DrawImage(Resources_Image.imgVistaMenu_LB_hot, new Rectangle(x + 3, (y + height) - 4, 4, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_MT_hot, new Rectangle(x + 7, y, num3 - 11, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_MM_hot, new Rectangle(x + 7, y + 4, num3 - 11, height - 8));
-                    g.DrawImage(Resources_Image.imgVistaMenu_MB_hot, new Rectangle(x + 7, (y + height) - 4, num3 - 11, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_RT_hot, new Rectangle((x + num3) - 4, y, 4, 4));
-                    g.DrawImage(Resources_Image.imgVistaMenu_RM_hot, new Rectangle((x + num3) - 4, y + 4, 4, height - 8));
-                    g.DrawImage(Resources_Image.imgVistaMenu_RB_hot, new Rectangle((x + num3) - 4, (y + height) - 4, 4, 4));
-                }
-            }
-            else {
-                int alpha = fHot ? 0x60 : 0x20;
-                using(SolidBrush brush = new SolidBrush(Color.FromArgb(alpha, SystemColors.MenuHighlight))) {
-                    g.FillRectangle(brush, rct);
-                }
-            }
-        }
+        private const TextFormatFlags Flags = TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine |
+                TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding;
 
-        private void DrawText(Graphics g, string text, Rectangle rct, bool fSelect, bool fBold, StringAlignment horizontalAlign) {
-            if(fCompositionEnabled) {
-                IntPtr hdc = g.GetHdc();
-                DrawTextOnGlass(hdc, text, fBold ? fntMenuBold : fntMenu, rct, 4, horizontalAlign);
-                g.ReleaseHdc(hdc);
-            }
-            else {
-                using(StringFormat format = StringFormat.GenericDefault) {
-                    format.Alignment = horizontalAlign;
-                    format.LineAlignment = StringAlignment.Center;
-                    format.Trimming = StringTrimming.EllipsisCharacter;
-                    format.FormatFlags |= StringFormatFlags.NoWrap;
-                    if(horizontalAlign == StringAlignment.Center) {
-                        format.Trimming = StringTrimming.EllipsisPath;
+        private void DrawRow(Graphics g, MenuColors colors, int index, Rectangle row) {
+            bool selected = index == selectedIndex;
+            if(selected || index == iHoveredIndex) {
+                Rectangle back = new Rectangle(row.X, row.Y + S(1), row.Width, row.Height - S(2));
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using(GraphicsPath shape = RoundedRectangle(back, S(4)))
+                using(SolidBrush brush = new SolidBrush(selected ? colors.Marked : colors.Hover)) {
+                    g.FillPath(brush, shape);
+                }
+                g.SmoothingMode = SmoothingMode.None;
+                if(selected) {
+                    using(SolidBrush brush = new SolidBrush(colors.Accent)) {
+                        g.FillRectangle(brush, row.X, row.Y + S(6), S(3), row.Height - S(12));
                     }
-                    g.DrawString(text, fBold ? fntMenuBold : fntMenu, fSelect ? SystemBrushes.HighlightText : SystemBrushes.MenuText, rct, format);
                 }
             }
+
+            PathData tab = lstPaths[index];
+            Font font = index == initialSelectedIndex ? fntMenuBold : fntMenu;
+            Rectangle number = new Rectangle(row.X + S(6), row.Y, S(24), row.Height);
+            TextRenderer.DrawText(g, (index + 1).ToString(), font, number,
+                    selected ? colors.Text : colors.Dim, Flags | TextFormatFlags.Right);
+
+            int size = S(16);
+            Rectangle icon = new Rectangle(number.Right + S(10), row.Y + (row.Height - size) / 2, size, size);
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            Image image = GetImage(tab);
+            if(image != null) g.DrawImage(image, icon);
+
+            Rectangle name = Rectangle.FromLTRB(icon.Right + S(8), row.Y, row.Right - S(8), row.Bottom);
+            TextRenderer.DrawText(g, tab.strDisplay, font, name, colors.Text, Flags | TextFormatFlags.EndEllipsis);
         }
 
-        private static void DrawTextOnGlass(IntPtr hDC, string text, Font font, Rectangle rct, int iGlowSize, StringAlignment horizontalAlign) {
-            RECT rect = new RECT();
-            RECT pRect = new RECT();
-            rect.left = rct.Left;
-            rect.right = rct.Right + (4 * iGlowSize);
-            rect.top = rct.Top;
-            rect.bottom = rct.Bottom + (2 * iGlowSize);
-            pRect.left = 2 * iGlowSize;
-            pRect.top = 2;
-            pRect.right = rect.Width - (3 * iGlowSize);
-            pRect.bottom = rect.Height - 2;
-            TextFormatFlags dwFlags = TextFormatFlags.ModifyString | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
-            switch(horizontalAlign) {
-                case StringAlignment.Near:
-                    dwFlags |= TextFormatFlags.EndEllipsis;
-                    break;
-
-                case StringAlignment.Center:
-                    dwFlags |= TextFormatFlags.PathEllipsis | TextFormatFlags.HorizontalCenter;
-                    break;
-
-                case StringAlignment.Far:
-                    dwFlags |= TextFormatFlags.Right;
-                    break;
-            }
-            IntPtr ptr = PInvoke.CreateCompatibleDC(hDC);
-            if(ptr != IntPtr.Zero) {
-                IntPtr ptr5;
-                BITMAPINFO pbmi = new BITMAPINFO();
-                pbmi.bmiHeader.biSize = Marshal.SizeOf(typeof(BITMAPINFOHEADER));
-                pbmi.bmiHeader.biWidth = rect.Width;
-                pbmi.bmiHeader.biHeight = -rect.Height;
-                pbmi.bmiHeader.biPlanes = 1;
-                pbmi.bmiHeader.biBitCount = 0x20;
-                pbmi.bmiHeader.biCompression = 0;
-                IntPtr hgdiobj = PInvoke.CreateDIBSection(ptr, ref pbmi, 0, out ptr5, IntPtr.Zero, 0);
-                if(hgdiobj != IntPtr.Zero) {
-                    IntPtr ptr3 = PInvoke.SelectObject(ptr, hgdiobj);
-                    IntPtr ptr6 = font.ToHfont();
-                    IntPtr ptr4 = PInvoke.SelectObject(ptr, ptr6);
-                    VisualStyleRenderer renderer = new VisualStyleRenderer(VisualStyleElement.Window.Caption.Active);
-                    DTTOPTS pOptions = new DTTOPTS();
-                    pOptions.dwSize = Marshal.SizeOf(typeof(DTTOPTS));
-                    pOptions.dwFlags = 0x2800;
-                    pOptions.iGlowSize = iGlowSize;
-                    PInvoke.DrawThemeTextEx(renderer.Handle, ptr, 0, 0, text, -1, dwFlags, ref pRect, ref pOptions);
-                    PInvoke.BitBlt(hDC, rect.left, rect.top, rect.Width, rect.Height, ptr, 0, 0, 0xcc0020);
-                    PInvoke.SelectObject(ptr, ptr3);
-                    PInvoke.SelectObject(ptr, ptr4);
-                    PInvoke.DeleteObject(hgdiobj);
-                    PInvoke.DeleteObject(ptr6);
-                }
-                PInvoke.DeleteDC(ptr);
-            }
+        private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius) {
+            int size = radius * 2;
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(bounds.X, bounds.Y, size, size, 180, 90);
+            path.AddArc(bounds.Right - size, bounds.Y, size, size, 270, 90);
+            path.AddArc(bounds.Right - size, bounds.Bottom - size, size, size, 0, 90);
+            path.AddArc(bounds.X, bounds.Bottom - size, size, size, 90, 90);
+            path.CloseFigure();
+            return path;
         }
 
         private static Image GetImage(PathData pathData) {
@@ -284,227 +211,64 @@ namespace QTTabBarLib {
             return strPath;
         }
 
-        public void HideSwitcher(bool fSwitch) {
-            HideSwitcherInner(false, fSwitch);
-        }
-
-        private void HideSwitcherInner(bool fClickClose, bool fSwitch) {
-            if(fIsShown) {
-                if(fCompositionEnabled) {
-                    SetStyle(ControlStyles.OptimizedDoubleBuffer, false);
-                    fDoubleBufferRequired = true;
-                }
-                fIsShown = false;
-                PInvoke.ShowWindow(Handle, 0);
-                if(fSwitch && (Switched != null)) {
-                    ItemCheckEventArgs e = new ItemCheckEventArgs(fClickClose ? iHoveredIndex : selectedIndex, CheckState.Checked, CheckState.Checked);
-                    Switched(this, e);
-                }
+        private int RowAt(Point point) {
+            foreach(KeyValuePair<int, Rectangle> row in dicItemRcts) {
+                if(row.Value.Contains(point)) return row.Key;
             }
-        }
-
-        private void InitializeComponent() {
-            components = new Container();
-            toolTipSwitcher = new ToolTip(components);
-            SuspendLayout();
-            toolTipSwitcher.ShowAlways = true;
-            AutoScaleDimensions = new SizeF(6f, 13f);
-            AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(0x110, 0x130);
-            ControlBox = false;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            Name = "TabSwitchForm";
-            ShowIcon = false;
-            ShowInTaskbar = false;
-            StartPosition = FormStartPosition.Manual;
-            ResumeLayout(false);
-        }
-
-        protected override void OnMouseLeave(EventArgs e) {
-            base.OnMouseLeave(e);
-            if(iHoveredIndex != -1) {
-                iHoveredIndex = -1;
-                Invalidate();
-            }
+            return -1;
         }
 
         protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
-            Dictionary<int, Rectangle> dictionary = new Dictionary<int, Rectangle>(dicItemRcts);
-            foreach(int num in dictionary.Keys.Where(num => dicItemRcts[num].Contains(e.Location))) {
-                if(iHoveredIndex != num) {
-                    if(dicItemRcts.ContainsKey(iHoveredIndex)) {
-                        Invalidate(dicItemRcts[iHoveredIndex]);
-                    }
-                    iHoveredIndex = num;
-                    Invalidate(dicItemRcts[num]);
-                    toolTipSwitcher.Active = false;
-                    toolTipSwitcher.SetToolTip(this, GetTitleText(lstPaths[iHoveredIndex]));
-                    toolTipSwitcher.Active = true;
-                }
-                return;
-            }
-            if(iHoveredIndex != -1) {
-                Invalidate();
-                iHoveredIndex = -1;
-            }
+            int index = RowAt(e.Location);
+            if(index == iHoveredIndex) return;
+            iHoveredIndex = index;
             toolTipSwitcher.Active = false;
-        }
-
-        protected override void OnPaint(PaintEventArgs e) {
-            if(lstPaths.Count > 0) {
-                DrawItems(e.Graphics);
-            }
-            if(fDoubleBufferRequired) {
-                SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
-                fDoubleBufferRequired = false;
-            }
-        }
-
-        private void SetCompositionState() {
-            if(!QTUtility.IsXP) {
-                if((0 <= PInvoke.DwmIsCompositionEnabled(out fCompositionEnabled)) && fCompositionEnabled) {
-                    MARGINS pMarInset = new MARGINS();
-                    pMarInset.cxLeftWidth = -1;
-                    if(0 <= PInvoke.DwmExtendFrameIntoClientArea(Handle, ref pMarInset)) {
-                        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
-                        BackColor = Color.Black;
-                        return;
-                    }
-                }
-                BackColor = SystemColors.Menu;
-            }
-            else {
-                FormBorderStyle = FormBorderStyle.FixedToolWindow;
-            }
-            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
-        }
-
-        public void ShowSwitcher(IntPtr hwndExplr, int indexCurrent, List<PathData> lstPaths) {
-            RECT rect;
-            initialSelectedIndex = selectedIndex = indexCurrent;
-            this.lstPaths = lstPaths;
-            menuHeight = SystemInformation.MenuHeight;
-            if(!QTUtility.IsXP && (PInvoke.DwmIsCompositionEnabled(out fCompositionEnabled) != 0)) {
-                fCompositionEnabled = false;
-            }
-            int num = Math.Min(11, lstPaths.Count);
-            int cy = 0x2a + (menuHeight * (num + 1));
-            int cx = 0x184;
-            PInvoke.GetWindowRect(hwndExplr, out rect);
-            int x = rect.left + ((rect.Width - cx) / 2);
-            int y = rect.top + ((rect.Height - cy) / 2);
-            PInvoke.SetWindowPos(Handle, (IntPtr)(-1), x, y, cx, cy, 0x18);
-            PInvoke.ShowWindow(Handle, 4);
-            fIsShown = true;
-            fDoubleBufferRequired = fCompositionEnabled;
-        }
-
-        public int Switch(bool fShift) {
-            selectedIndex += fShift ? -1 : 1;
-            iHoveredIndex = -1;
-            if(selectedIndex < 0) {
-                selectedIndex = lstPaths.Count - 1;
-            }
-            else if(selectedIndex > (lstPaths.Count - 1)) {
-                selectedIndex = 0;
-            }
-            if(toolTipSwitcher.Active) {
-                toolTipSwitcher.Hide(this);
+            if(index != -1) {
+                toolTipSwitcher.SetToolTip(this, GetTitleText(lstPaths[index]));
+                toolTipSwitcher.Active = true;
             }
             Invalidate();
-            return selectedIndex;
+        }
+
+        protected override void OnMouseLeave(EventArgs e) {
+            base.OnMouseLeave(e);
+            if(iHoveredIndex == -1) return;
+            iHoveredIndex = -1;
+            Invalidate();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e) {
+            base.OnMouseUp(e);
+            int index = RowAt(e.Location);
+            if(e.Button == MouseButtons.Left && index != -1) Close(index);
         }
 
         protected override void WndProc(ref Message m) {
-            switch(m.Msg) {
-                case WM.LBUTTONUP:
-                    if(iHoveredIndex != -1) {
-                        Point pt = QTUtility2.PointFromLPARAM(m.LParam);
-                        Dictionary<int, Rectangle> dictionary2 = new Dictionary<int, Rectangle>(dicItemRcts);
-                        foreach(Rectangle rect in from num in dictionary2.Keys 
-                                where num == iHoveredIndex select dicItemRcts[num]) {
-                            if(rect.Contains(pt)) {
-                                HideSwitcherInner(true, true);
-                            }
-                            break;
-                        }
-                    }
-                    goto Label_01D5;
-
-                case WM.DWMCOMPOSITIONCHANGED:
-                    SetCompositionState();
-                    goto Label_01D5;
-
-                case WM.MOUSEACTIVATE:
-                    if((QTUtility2.GET_Y_LPARAM(m.LParam) == 0x201) && (iHoveredIndex != -1)) {
-                        Point point = PointToClient(MousePosition);
-                        Dictionary<int, Rectangle> dictionary = new Dictionary<int, Rectangle>(dicItemRcts);
-                        foreach(int num in dictionary.Keys) {
-                            if(num == iHoveredIndex) {
-                                Rectangle rectangle = dicItemRcts[num];
-                                if(rectangle.Contains(point)) {
-                                    Invalidate(dicItemRcts[num]);
-                                }
-                                break;
-                            }
-                        }
-                    }
-                    break;
-
-                case WM.NCHITTEST:
-                    base.WndProc(ref m);
-                    switch(((int)m.Result)) {
-                        case 10:
-                        case 11:
-                        case 12:
-                        case 13:
-                        case 14:
-                        case 15:
-                        case 0x10:
-                        case 0x11:
-                            m.Result = (IntPtr)0x12;
-                            return;
-                    }
-                    return;
-
-                default:
-                    goto Label_01D5;
+            if(m.Msg == WM.MOUSEACTIVATE) {
+                // explorer keeps the focus, but the click still counts.
+                m.Result = (IntPtr)3;
+                return;
             }
-            m.Result = (IntPtr)4;
-            return;
-        Label_01D5:
             base.WndProc(ref m);
         }
+
+        protected override bool ShowWithoutActivation { get { return true; } }
 
         protected override CreateParams CreateParams {
             get {
                 CreateParams createParams = base.CreateParams;
-                if(QTUtility.IsXP) {
-                    createParams.ClassStyle |= 0x20000;
-                }
+                createParams.ClassStyle |= 0x20000;     // CS_DROPSHADOW
+                createParams.ExStyle |= 0x08000080;     // WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW
                 return createParams;
-            }
-        }
-
-        public bool IsShown {
-            get {
-                return fIsShown;
-            }
-        }
-
-        public int SelectedIndex {
-            get {
-                return selectedIndex;
             }
         }
     }
 
     internal sealed class PathData {
-        public string strDisplay;
-        public string strImageKey;
-        public string strPath;
+        public readonly string strDisplay;
+        public readonly string strImageKey;
+        public readonly string strPath;
 
         public PathData(string strDisplay, string strPath, string strImageKey) {
             this.strDisplay = strDisplay;
