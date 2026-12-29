@@ -234,10 +234,10 @@
                     <GridViewColumn Header="{qt:Resx Key=Options_Page10_Apps, Index=6}" Width="460">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel
-                                    Orientation="Horizontal"
+                                <DockPanel
                                     VerticalAlignment="Center">
                                     <Image
+                                        DockPanel.Dock="Left"
                                         Source="{Binding Path=Icon, Converter={StaticResource BitmapToImageSourceConverter}}"
                                         Width="16"
                                         Height="16"
@@ -248,7 +248,7 @@
                                         IsEditing="{Binding Path=IsEditing}"
                                         Text="{Binding Path=Name}"
                                         Margin="0"/>
-                                </StackPanel>
+                                </DockPanel>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>

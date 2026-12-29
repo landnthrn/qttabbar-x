@@ -21,5 +21,6 @@
     <Compile Include="..\QTTabBar\GroupLocks.cs" Link="GroupLocks.cs" />
     <Compile Include="..\QTTabBar\ExtraPluginIds.cs" Link="ExtraPluginIds.cs" />
     <Compile Include="..\QTTabBar\OpenHere.cs" Link="OpenHere.cs" />
+    <Compile Include="..\QTTabBar\PathShortener.cs" Link="PathShortener.cs" />
   </ItemGroup>
 </Project>

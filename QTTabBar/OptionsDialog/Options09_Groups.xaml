@@ -108,10 +108,10 @@
                     <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=3}" Width="340">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel
-                                    Orientation="Horizontal"
+                                <DockPanel
                                     VerticalAlignment="Center">
                                     <Image
+                                        DockPanel.Dock="Left"
                                         Source="{Binding Path=Icon, Converter={StaticResource BitmapToImageSourceConverter}}"
                                         Width="16"
                                         Height="16"
@@ -121,7 +121,7 @@
                                         Container="{Binding RelativeSource={RelativeSource AncestorType={x:Type r:TreeListViewItem}}}"
                                         IsEditing="{Binding Path=IsEditing}"
                                         Margin="0"/>
-                                </StackPanel>
+                                </DockPanel>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="GroupEntry">
                                         <Setter TargetName="ehrName" Property="Text" Value="{Binding Path=Name}"/>
