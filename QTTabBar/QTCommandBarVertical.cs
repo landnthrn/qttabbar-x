@@ -296,31 +296,31 @@ namespace QTTabBarLib {
 
         private void InitializeContextMenu() {
             barContextMenu = new ContextMenuStripEx(components, false);
-            removeMenuItem = new ToolStripMenuItem("Entfernen");
+            removeMenuItem = new ToolStripMenuItem("Remove");
             removeMenuItem.Click += removeMenuItem_Click;
 
-            ToolStripMenuItem separator = new ToolStripMenuItem("Trennlinie hinzufuegen");
+            ToolStripMenuItem separator = new ToolStripMenuItem("Add separator");
             separator.Click += addSeparatorMenuItem_Click;
 
-            iconSizesMenuItem = new ToolStripMenuItem("Symbolgroesse");
+            iconSizesMenuItem = new ToolStripMenuItem("Icon size");
             foreach(int size in new[] {16, 24, 32}) {
                 ToolStripMenuItem sizeItem = new ToolStripMenuItem(size + " px") {Tag = size};
                 sizeItem.Click += iconSize_Click;
                 iconSizesMenuItem.DropDownItems.Add(sizeItem);
             }
 
-            ToolStripMenuItem reload = new ToolStripMenuItem("Neu laden");
+            ToolStripMenuItem reload = new ToolStripMenuItem("Reload");
             reload.Click += delegate { RefreshItems(); };
 
-            ToolStripMenuItem reset = new ToolStripMenuItem("Anwendungsliste verwenden");
+            ToolStripMenuItem reset = new ToolStripMenuItem("Use application list");
             reset.Click += resetMenuItem_Click;
 
-            autoShowMenuItem = new ToolStripMenuItem("In neuen Explorer-Fenstern anzeigen") {
+            autoShowMenuItem = new ToolStripMenuItem("Show in new Explorer windows") {
                     CheckOnClick = true
             };
             autoShowMenuItem.Click += autoShowMenuItem_Click;
 
-            ToolStripMenuItem options = new ToolStripMenuItem("QTTabBar-Optionen");
+            ToolStripMenuItem options = new ToolStripMenuItem("QTTabBar-X Options");
             options.Click += optionsMenuItem_Click;
 
             barContextMenu.Items.AddRange(new ToolStripItem[] {
@@ -649,10 +649,10 @@ namespace QTTabBarLib {
 
         private static List<VersatileItem> CreateDefaultItems() {
             return new List<VersatileItem> {
-                    CreatePathItem("Dieser PC", "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"),
-                    CreatePathItem("Systemsteuerung", "::{26EE0668-A00A-44D7-9371-BEB064C98683}"),
+                    CreatePathItem("This PC", "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"),
+                    CreatePathItem("Control Panel", "::{26EE0668-A00A-44D7-9371-BEB064C98683}"),
                     new VersatileItem {Kind = VersatileItemKind.Separator},
-                    CreatePathItem("Eingabeaufforderung", @"%windir%\system32\cmd.exe")
+                    CreatePathItem("Command Prompt", @"%windir%\system32\cmd.exe")
             };
         }
 
