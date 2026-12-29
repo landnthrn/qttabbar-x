@@ -642,6 +642,7 @@ namespace QTTabBarLib {
             public string RebarImageFile         { get; set; }
             public bool RebarImageSeperateBars   { get; set; }
             public Padding RebarSizeMargin       { get; set; }
+            public bool OriginalTabLook          { get; set; }
             public bool UseFluentExplorerGlass   { get; set; }
             public int FluentGlassAddressMode    { get; set; }
             public int FluentGlassAddressExtraPixels { get; set; }

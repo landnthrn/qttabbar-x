@@ -46,6 +46,21 @@
                 Style="{StaticResource PageHeaderStyle}"/>
         </DockPanel>
         <Label
+            Content="{qt:Resx Key=Options_TabLook, Index=0}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <RadioButton
+            Content="{qt:Resx Key=Options_TabLook, Index=1}"
+            IsChecked="{Binding Path=OriginalTabLook, Converter={StaticResource BoolInverterConverter}}"
+            Style="{StaticResource RadioStyle}"/>
+        <RadioButton
+            Content="{qt:Resx Key=Options_TabLook, Index=2}"
+            IsChecked="{Binding Path=OriginalTabLook}"
+            Style="{StaticResource RadioStyle}"/>
+        <Label
+            Content="{qt:Resx Key=Options_TabLook, Index=3}"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,4,0,0"/>
+        <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=1}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <Grid Margin="13,1,0,1">

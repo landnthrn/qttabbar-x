@@ -649,7 +649,7 @@ namespace QTTabBarLib {
             base.Dispose(disposing);
         }
 
-        private static void DrawFluentGlassTabOutline(Graphics g, bool selected, bool hot, Rectangle item) {
+        private static void DrawTabOutline(Graphics g, bool selected, bool hot, Rectangle item) {
             if(item.Width < 4 || item.Height < 4) {
                 return;
             }
@@ -702,13 +702,32 @@ namespace QTTabBarLib {
         }
 
         private void DrawBackground(Graphics g, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
-            if(FluentGlassManager.SuppressManagedBackground && !Config.Skin.UseTabSkin) {
-                DrawFluentGlassTabOutline(g, bSelected, fHot || iPseudoHotIndex == index, rctItem);
-                return;
+            if(!Config.Skin.UseTabSkin) {
+                if(!Config.Skin.OriginalTabLook) {
+                    DrawTabOutline(g, bSelected, fHot || iPseudoHotIndex == index, rctItem);
+                    return;
+                }
+                if(FluentGlassManager.SuppressManagedBackground) {
+                    // the original look needs a solid background, which the glass doesn't have.
+                    if(rctItem.Width <= 0 || rctItem.Height <= 0) return;
+                    using(Bitmap tab = new Bitmap(rctItem.Width, rctItem.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb)) {
+                        using(Graphics tabGraphics = Graphics.FromImage(tab)) {
+                            DrawOriginalBackground(tabGraphics, bSelected, fHot, new Rectangle(Point.Empty, rctItem.Size),
+                                    edges, fVisualStyle, index, true);
+                        }
+                        g.DrawImageUnscaled(tab, rctItem.Location);
+                    }
+                    return;
+                }
             }
+            DrawOriginalBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index,
+                    !FluentGlassManager.SuppressManagedBackground);
+        }
+
+        private void DrawOriginalBackground(Graphics g, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index, bool fill) {
             // add by indiff for dark mode
             Brush rectBrush = null;
-            if(!FluentGlassManager.SuppressManagedBackground) {
+            if(fill) {
             if (QTUtility.InNightMode)
             {
                 // QTUtility2.log("QTabControl DrawBackground InNightMode ");
@@ -1801,6 +1820,7 @@ namespace QTTabBarLib {
                     }
                     DrawTabSwitchAnimation(e.Graphics);
                     if(!FluentGlassManager.SuppressManagedBackground &&
+                            Config.Skin.OriginalTabLook &&
                             fNeedToDrawUpDown &&
                             selectedRectangleAvailable &&
                             selectedRectangle.X != 0) {

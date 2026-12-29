@@ -271,4 +271,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
   <data name="Options_OpenHere" xml:space="preserve">
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
+  <data name="Options_TabLook" xml:space="preserve">
+    <value>Tab look;Redesigned: a thin outline;Original;A custom tab image is always used instead of these.</value>
+  </data>
 </root>
