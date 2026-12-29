@@ -60,11 +60,20 @@
                 Margin="0,4"
                 MinHeight="28"
                 TextChanged="txtName_TextChanged"/>
-            <CheckBox x:Name="chkAllTabs"
-                Content="{qt:Resx Key=TabBar_NewGroup, Index=2}"
+            <Label
+                Content="{qt:Resx Key=NewGroup_Tabs, Index=0}"
+                Grid.Row="1"
+                Margin="0,4,12,4"/>
+            <ComboBox x:Name="cmbTabs"
                 Grid.Column="1"
                 Grid.Row="1"
-                Margin="0,4"/>
+                Margin="0,4"
+                SelectedIndex="0">
+                <ComboBoxItem Content="{qt:Resx Key=NewGroup_Tabs, Index=1}"/>
+                <ComboBoxItem Content="{qt:Resx Key=NewGroup_Tabs, Index=2}"/>
+                <ComboBoxItem Content="{qt:Resx Key=NewGroup_Tabs, Index=3}"/>
+                <ComboBoxItem Content="{qt:Resx Key=NewGroup_Tabs, Index=4}"/>
+            </ComboBox>
         </Grid>
         <Border
             BorderBrush="{DynamicResource OptBorder}"

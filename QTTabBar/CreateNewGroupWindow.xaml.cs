@@ -33,12 +33,25 @@ namespace QTTabBarLib {
             WpfResourceLoader.LoadComponent(this, "createnewgroupwindow.xaml");
             OptionsDialog.ApplyColors(this, QTUtility.InNightMode);
             new WindowInteropHelper(this).Owner = owner;
+            for(int i = 0; i < cmbTabs.Items.Count; i++) {
+                ((ComboBoxItem)cmbTabs.Items[i]).IsEnabled = ChosenTabs(i).Any();
+            }
             txtName.Text = QTUtility2.MakePathDisplayText(clickedTab.CurrentPath, false);
             Loaded += (sender, e) => {
                 Activate();
                 txtName.Focus();
                 txtName.SelectAll();
             };
+        }
+
+        // the choices of the dropdown: this tab, all, all locked, all unlocked.
+        private IEnumerable<QTabItem> ChosenTabs(int choice) {
+            switch(choice) {
+                case 1: return tabs;
+                case 2: return tabs.Where(tab => tab.TabLocked);
+                case 3: return tabs.Where(tab => !tab.TabLocked);
+                default: return new QTabItem[] { clickedTab };
+            }
         }
 
         private void txtName_TextChanged(object sender, TextChangedEventArgs e) {
@@ -50,7 +63,7 @@ namespace QTTabBarLib {
             for(int i = 1; GroupsManager.GetGroup(free) != null; i++) {
                 free = name + " (" + i + ")";
             }
-            List<QTabItem> chosen = chkAllTabs.IsChecked == true ? tabs : new List<QTabItem> { clickedTab };
+            List<QTabItem> chosen = ChosenTabs(cmbTabs.SelectedIndex).ToList();
             GroupsManager.AddGroup(free, chosen.Select(tab => tab.CurrentPath),
                     chosen.Where(tab => tab.TabLocked).Select(tab => tab.CurrentPath));
             DialogResult = true;
