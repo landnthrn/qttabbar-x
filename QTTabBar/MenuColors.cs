@@ -9,7 +9,6 @@ namespace QTTabBarLib {
         private static readonly MenuColors Light = new MenuColors {
             Back = Color.FromArgb(249, 249, 249),
             Hover = Color.FromArgb(229, 229, 233),
-            Marked = Color.FromArgb(226, 219, 255),
             Border = Color.FromArgb(204, 204, 204),
             Line = Color.FromArgb(222, 222, 222),
             Text = Color.Black,
@@ -20,7 +19,6 @@ namespace QTTabBarLib {
         private static readonly MenuColors Dark = new MenuColors {
             Back = Color.FromArgb(38, 38, 41),
             Hover = Color.FromArgb(54, 54, 60),
-            Marked = Color.FromArgb(58, 48, 104),
             Border = Color.FromArgb(70, 70, 76),
             Line = Color.FromArgb(70, 70, 76),
             Text = Color.FromArgb(235, 235, 235),
@@ -30,7 +28,16 @@ namespace QTTabBarLib {
 
         private readonly ConditionalWeakTable<Image, object> knownIcons = new ConditionalWeakTable<Image, object>();
 
-        internal Color Back, Hover, Marked, Border, Line, Text, Dim, Field;
+        internal Color Back, Hover, Border, Line, Text, Dim, Field;
+
+        // checked entries.
+        internal Color Marked {
+            get { return AccentColor.Mark(AccentColor.System, Back, Text); }
+        }
+
+        internal Color Accent {
+            get { return AccentColor.Fill(AccentColor.System, Back); }
+        }
 
         internal static MenuColors Current {
             get { return For(QTUtility.InNightMode); }

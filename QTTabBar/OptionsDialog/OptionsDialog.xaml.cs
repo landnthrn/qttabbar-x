@@ -229,14 +229,20 @@ namespace QTTabBarLib {
             SetColor("OptField",       dark ? "#262629" : "#F6F6F8");
             SetColor("OptButton",      dark ? "#2E2E32" : "#FFFFFF");
             SetColor("OptHover",       dark ? "#36363C" : "#E8E8ED");
-            SetColor("OptMark",        dark ? "#3A3068" : "#E2DBFF");
             SetColor("OptBorder",      dark ? "#46464C" : "#CDCDD4");
             SetColor("OptThumb",       dark ? "#55555C" : "#BDBDC5");
             SetColor("OptText",        dark ? "#EBEBEB" : "#1C1C1E");
             SetColor("OptDim",         dark ? "#96969B" : "#6B6B72");
-            SetColor("OptLink",        dark ? "#A895FF" : "#5A36E8");
-            SetColor("OptAccent",      "#6D49FD");
-            SetColor("OptAccentHover", "#8264FF");
+
+            System.Drawing.Color accent = AccentColor.System;
+            System.Drawing.Color back = dark ? System.Drawing.Color.FromArgb(38, 38, 41) : System.Drawing.Color.White;
+            System.Drawing.Color text = dark ? System.Drawing.Color.FromArgb(235, 235, 235) : System.Drawing.Color.FromArgb(28, 28, 30);
+            System.Drawing.Color fill = AccentColor.Fill(accent, back);
+            SetColor("OptMark",        AccentColor.Mark(accent, back, text));
+            SetColor("OptLink",        AccentColor.Link(accent, back));
+            SetColor("OptAccent",      fill);
+            SetColor("OptAccentHover", AccentColor.Mix(fill, text, 0.15));
+            SetColor("OptAccentText",  AccentColor.TextOn(fill));
 
             SourceInitialized += (sender, args) => {
                 IntPtr hwnd = new WindowInteropHelper(this).Handle;
@@ -246,6 +252,10 @@ namespace QTTabBarLib {
                     PInvoke.DwmSetWindowAttribute(hwnd, 19, ref value, sizeof(int));
                 }
             };
+        }
+
+        private void SetColor(string key, System.Drawing.Color color) {
+            SetColor(key, System.Drawing.ColorTranslator.ToHtml(color));
         }
 
         private void SetColor(string key, string color) {

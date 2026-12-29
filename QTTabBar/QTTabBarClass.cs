@@ -7266,7 +7266,7 @@ namespace QTTabBarLib {
             using(Bitmap bmp = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb)) {
                 using(Graphics g = Graphics.FromImage(bmp))
                 using(Pen border = new Pen(Color.FromArgb(32, 32, 32)))
-                using(Brush title = new SolidBrush(Color.FromArgb(109, 73, 253))) {
+                using(Brush title = new SolidBrush(AccentColor.Fill(AccentColor.System, Color.White))) {
                     Cursors.Arrow.Draw(g, new Rectangle(Point.Empty, size));
                     Rectangle window = new Rectangle(size.Width * 13 / 32, size.Height * 15 / 32,
                             size.Width * 17 / 32, size.Height * 14 / 32);

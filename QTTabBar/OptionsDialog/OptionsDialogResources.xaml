@@ -134,7 +134,7 @@
     <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonStyle}">
         <Setter Property="Background"           Value="{DynamicResource OptAccent}"/>
         <Setter Property="BorderBrush"          Value="{DynamicResource OptAccent}"/>
-        <Setter Property="Foreground"           Value="White"/>
+        <Setter Property="Foreground"           Value="{DynamicResource OptAccentText}"/>
         <Setter Property="Margin"               Value="4,0"/>
         <Setter Property="MinWidth"             Value="84"/>
         <Style.Triggers>
@@ -184,7 +184,7 @@
                             Width="16">
                             <Path x:Name="tick"
                                 Data="M2.5,7 L5.5,10 L11.5,3.5"
-                                Stroke="White"
+                                Stroke="{DynamicResource OptAccentText}"
                                 StrokeThickness="1.8"
                                 Visibility="Collapsed"/>
                         </Border>
@@ -236,7 +236,7 @@
                             VerticalAlignment="Top"
                             Width="16">
                             <Ellipse x:Name="dot"
-                                Fill="White"
+                                Fill="{DynamicResource OptAccentText}"
                                 Height="6"
                                 Visibility="Collapsed"
                                 Width="6"/>

@@ -688,7 +688,8 @@ namespace QTTabBarLib {
                 return;
             }
 
-            Color baseColor = GetTabAnimationAccentColor();
+            Color baseColor = AccentColor.Fill(AccentColor.System,
+                    QTUtility.InNightMode ? Color.FromArgb(32, 32, 32) : Color.WhiteSmoke);
             using(Pen glow = new Pen(Color.FromArgb(80, baseColor), 5f))
             using(Pen line = new Pen(Color.FromArgb(210, baseColor), 2f)) {
                 glow.StartCap = System.Drawing.Drawing2D.LineCap.Round;
@@ -698,26 +699,6 @@ namespace QTTabBarLib {
                 g.DrawLine(glow, left + 4, y, right - 4, y);
                 g.DrawLine(line, left + 5, y, right - 5, y);
             }
-        }
-
-        private static Color GetTabAnimationAccentColor() {
-            try {
-                uint colorizationColor;
-                bool opaqueBlend;
-                if(PInvoke.DwmGetColorizationColor(out colorizationColor, out opaqueBlend) == 0) {
-                    Color accent = Color.FromArgb(255,
-                        (int)((colorizationColor >> 16) & 0xff),
-                        (int)((colorizationColor >> 8) & 0xff),
-                        (int)(colorizationColor & 0xff));
-                    int brightness = (accent.R * 299 + accent.G * 587 + accent.B * 114) / 1000;
-                    if(brightness > 28 && brightness < 235) {
-                        return accent;
-                    }
-                }
-            }
-            catch {
-            }
-            return SystemColors.Highlight;
         }
 
         private void DrawBackground(Graphics g, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
