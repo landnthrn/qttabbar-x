@@ -3,27 +3,31 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace QTTabBarLib {
-    // multiple tabs is on by default. it used to be installed in the file of another plugin, and plugin IDs contain the file's path, so saved IDs have to follow them.
+    // tab manager is on by default. it used to be multiple tabs, in other files, and plugin IDs contain the
+    // name and the path of the file, so the saved IDs have to follow it.
     internal static class ExtraPluginIds {
-        private static readonly string[] Types = {
-            "StartTabRight.MultipleTabsPlugin"
-        };
+        private const string Type = "TabManager.TabManagerPlugin";
+        private const string OldType = "StartTabRight.MultipleTabsPlugin";
+        // this one is built in now.
+        private const string RemovedType = "StartTabRight.StartTabRightPlugin";
 
-        // if one of the plugins was already on, the user's choice is kept. otherwise both are switched on.
-        internal static string[] Enable(IEnumerable<string> enabled, string assemblyName) {
-            List<string> result = (enabled ?? new string[0]).Select(id => Move(id, assemblyName)).Distinct().ToList();
-            if(!result.Any(id => TypeOf(id) != null)) result.AddRange(Types.Select(type => assemblyName + "+" + type));
+        // if the user has already had the choice, it's kept. otherwise the plugin is switched on.
+        internal static string[] Enable(IEnumerable<string> enabled, string assemblyName, bool hadChoice) {
+            List<string> result = (enabled ?? new string[0]).Select(id => Move(id, assemblyName))
+                    .Where(id => id != null).Distinct().ToList();
+            string own = assemblyName + "+" + Type;
+            if(!hadChoice && !result.Contains(own)) result.Add(own);
             return result.ToArray();
         }
 
-        // returns the ID the plugin has now. other plugins' IDs come back as they are.
+        // returns the ID the plugin has now, or null if the plugin is gone. other plugins' IDs come back as they are.
         internal static string Move(string id, string assemblyName) {
-            string type = TypeOf(id);
-            return type == null ? id : assemblyName + "+" + type;
+            if(Is(id, RemovedType)) return null;
+            return Is(id, Type) || Is(id, OldType) ? assemblyName + "+" + Type : id;
         }
 
-        private static string TypeOf(string id) {
-            return id == null ? null : Types.FirstOrDefault(type => id.EndsWith(")+" + type, StringComparison.Ordinal));
+        private static bool Is(string id, string type) {
+            return id != null && id.EndsWith(")+" + type, StringComparison.Ordinal);
         }
     }
 }

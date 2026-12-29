@@ -38,7 +38,7 @@ namespace QTTabBarLib {
             Startup = startup;
         }
 
-        // the multiple tabs plugin calls this by name.
+        // the tab manager plugin calls this by name.
         public void AddPath(string path, bool locked) {
             Paths.Add(path);
             if(locked) LockedPaths.Add(path);

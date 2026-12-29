@@ -54,7 +54,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShowStatusBar", "Plugins\Sh
 		{749BE612-0CAA-444E-8704-4CF9D9A6F653} = {749BE612-0CAA-444E-8704-4CF9D9A6F653}
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StartTabRight", "Plugins\StartTabRight\StartTabRight.csproj", "{6C4B0C0E-6E0B-4B7E-9B0B-5D1C2F9A7E31}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TabManager", "Plugins\TabManager\TabManager.csproj", "{6C4B0C0E-6E0B-4B7E-9B0B-5D1C2F9A7E31}"
 	ProjectSection(ProjectDependencies) = postProject
 		{749BE612-0CAA-444E-8704-4CF9D9A6F653} = {749BE612-0CAA-444E-8704-4CF9D9A6F653}
 	EndProjectSection

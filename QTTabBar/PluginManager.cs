@@ -185,21 +185,21 @@ namespace QTTabBarLib {
             }
         }
 
-        // runs once: switches start tab right and multiple tabs on, or carries the choice over that the
-        // user made while they were still installed in another plugin's file.
+        // runs once: switches tab manager on, or carries the choice over that the user made while it still
+        // was multiple tabs.
         private static void EnableExtraPlugins() {
             // a 32-bit process would save IDs that explorer doesn't recognize.
-            if(Config.Plugin.ExtraPluginsAdded || IntPtr.Size != 8 || !File.Exists(ExtraPluginsPath)) return;
-            string assemblyName = PluginAssembly.MakeName("StartTabRight", "1.0.0.0", ExtraPluginsPath);
-            Config.Plugin.Enabled = ExtraPluginIds.Enable(Config.Plugin.Enabled, assemblyName);
-            Config.Plugin.ExtraPluginsAdded = true;
+            if(Config.Plugin.TabManagerAdded || IntPtr.Size != 8 || !File.Exists(ExtraPluginsPath)) return;
+            string assemblyName = PluginAssembly.MakeName("TabManager", "1.0.0.0", ExtraPluginsPath);
+            Config.Plugin.Enabled = ExtraPluginIds.Enable(Config.Plugin.Enabled, assemblyName, Config.Plugin.ExtraPluginsAdded);
+            Config.Plugin.TabManagerAdded = true;
 
             Dictionary<string, int[]> shortcuts = Config.Keys.PluginShortcuts;
             bool moved = false;
             foreach(string id in shortcuts.Keys.ToList()) {
                 string newId = ExtraPluginIds.Move(id, assemblyName);
                 if(newId == id) continue;
-                shortcuts[newId] = shortcuts[id];
+                if(newId != null) shortcuts[newId] = shortcuts[id];
                 shortcuts.Remove(id);
                 moved = true;
             }
@@ -207,7 +207,7 @@ namespace QTTabBarLib {
         }
 
         private static string ExtraPluginsPath {
-            get { return Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\StartTabRight.dll"; }
+            get { return Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\TabManager.dll"; }
         }
 
         /// <summary>

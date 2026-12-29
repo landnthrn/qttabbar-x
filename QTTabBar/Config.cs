@@ -1040,7 +1040,9 @@ namespace QTTabBarLib {
         [Serializable]
         public class _Plugin {
             public string[] Enabled              { get; set; }
+            // set by a build from before tab manager got its name.
             public bool ExtraPluginsAdded        { get; set; }
+            public bool TabManagerAdded          { get; set; }
 
             public _Plugin() {
                 Enabled = new string[0];

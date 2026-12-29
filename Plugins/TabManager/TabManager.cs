@@ -1,4 +1,4 @@
-﻿// multiple tabs: a checklist of the open tabs, with actions for all ticked ones.
+﻿// tab manager: a checklist of the open tabs, with actions for all ticked ones.
 // the assembly title and version are part of the plugin IDs saved in the user's settings, so they stay fixed.
 
 using System;
@@ -10,11 +10,11 @@ using System.Windows.Forms;
 using QTPlugin;
 using QTPlugin.Interop;
 
-namespace StartTabRight {
-    [Plugin(PluginType.Background, Author = "local", Name = "Multiple Tabs", Version = "1.1.0.0",
+namespace TabManager {
+    [Plugin(PluginType.Background, Author = "landnthrn", Name = "Tab Manager", Version = "1.1.0.0",
         Description = "Lock, clone, copy, group or close several tabs at once. Right-click a tab.")]
-    public class MultipleTabsPlugin : IPluginClient {
-        private const string MenuText = "Multiple tabs...";
+    public class TabManagerPlugin : IPluginClient {
+        private const string MenuText = "Tab Manager...";
         private IPluginServer server;
         private Timer timer;
         private readonly Queue<Address> windows = new Queue<Address>();
@@ -32,7 +32,7 @@ namespace StartTabRight {
         }
 
         public bool QueryShortcutKeys(out string[] actions) {
-            actions = new string[] { "Multiple tabs" };
+            actions = new string[] { "Tab Manager" };
             return true;
         }
 
@@ -177,7 +177,7 @@ namespace StartTabRight {
         private int S(int value) { return (int)Math.Round(value * scale); }
 
         private void BuildWindow(int clickedIndex) {
-            Text = "Multiple tabs";
+            Text = "Tab Manager";
             Font = new Font("Segoe UI", 9f);
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -409,7 +409,7 @@ namespace StartTabRight {
                 else Say("Added " + added + (added == 1 ? " folder" : " folders") + " to " + name + (there > 0 ? ", " + there + " already there" : ""));
             }
             catch(Exception ex) {
-                System.Diagnostics.Trace.WriteLine("MultipleTabs: " + ex);
+                System.Diagnostics.Trace.WriteLine("TabManager: " + ex);
                 Say("The group could not be changed");
             }
         }
