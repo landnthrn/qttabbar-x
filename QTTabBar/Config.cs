@@ -932,7 +932,6 @@ namespace QTTabBarLib {
                 };
                 // �ļ������Ӷ���
                 LinkActions = new Dictionary<MouseChord, BindAction> {
-                    {MouseChord.None, BindAction.ItemsOpenInNewTabNoSel},
                     {MouseChord.Middle, BindAction.ItemOpenInNewTab},
                     {MouseChord.Ctrl | MouseChord.Middle, BindAction.ItemOpenInNewWindow}
                 };
@@ -1343,6 +1342,8 @@ namespace QTTabBarLib {
                 List<int> blist = Config.BBar.ButtonIndexes.ToList();
                 blist.RemoveAll(i => (i.HiWord() - 1) >= Config.BBar.ActivePluginIDs.Length);
                 Config.BBar.ButtonIndexes = blist.ToArray();
+                // older defaults had an entry without a mouse button, which nothing could trigger.
+                Config.Mouse.LinkActions.Remove(MouseChord.None);
                 var keys = Config.Keys.Shortcuts;
                 Array.Resize(ref keys, (int)BindAction.KEYBOARD_ACTION_COUNT);
                 Config.Keys.Shortcuts = keys;
