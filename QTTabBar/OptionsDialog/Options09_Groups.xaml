@@ -46,57 +46,40 @@
                 Style="{StaticResource PageHeaderStyle}"/>
         </DockPanel>
         <TextBlock 
-            Text="{qt:Resx Key=Options_Page09_Groups, Index=1}" 
+            Text="{qt:Resx Key=Options_Lists, Index=6}" 
             TextWrapping="Wrap"
             DockPanel.Dock="Top"
             Margin="5,10,5,5"/>
-        <Grid
+        <DockPanel
             DockPanel.Dock="Top"
+            LastChildFill="False"
             Margin="0,5,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <Button x:Name="btnGroupsMoveNodeUp"
-                Content="&#9650;"
-                Margin="4"
-                Width="36"
-                Click="btnGroupsMoveNodeUpDown_Click" />
-            <Button x:Name="btnGroupsMoveNodeDown"
-                Content="&#9660;"
-                Grid.Column="1"
-                Margin="4"
-                Width="36"
-                Click="btnGroupsMoveNodeUpDown_Click" />
-            <Button x:Name="btnGroupsAddGroup" 
+            <Button x:Name="btnGroupsAddGroup"
+                Click="btnGroupsAddGroup_Click"
                 Content="{qt:Resx Key=Options_Page09_Groups, Index=2}"
-                Grid.Column="3"
-                Margin="4"
-                MinWidth="120"
-                Click="btnGroupsAddGroup_Click" />
-            <Button x:Name="btnGroupsAddFolder"
-                Content="{qt:Resx Key=DialogButtons, Index=8}"
-                Grid.Column="4"
-                Margin="4"
-                MinWidth="70"
-                Click="btnGroupsAddFolder_Click" />
+                DockPanel.Dock="Left"
+                Margin="0,4,4,4"
+                MinWidth="120"/>
             <Button x:Name="btnGroupsRemoveNode"
+                Click="btnGroupsRemoveNode_Click"
                 Content="{qt:Resx Key=DialogButtons, Index=9}"
-                Grid.Column="5"
-                Margin="4"
-                MinWidth="70"
-                Click="btnGroupsRemoveNode_Click" />
-        </Grid>
+                DockPanel.Dock="Right"
+                Margin="4,4,0,4"
+                MinWidth="70"/>
+            <Button x:Name="btnGroupsAddFolder"
+                Click="btnGroupsAddFolder_Click"
+                Content="{qt:Resx Key=DialogButtons, Index=8}"
+                DockPanel.Dock="Right"
+                Margin="4,4,0,4"
+                MinWidth="70"/>
+        </DockPanel>
         <qt:RestrictDesiredSize MinHeight="200">
             <r:TreeListView x:Name="tvwGroups"
                 MouseDown="tvwGroups_MouseDown">
                 <TreeView.ItemContainerStyle>
                     <Style TargetType="{x:Type r:TreeListViewItem}" BasedOn="{StaticResource {x:Type r:TreeListViewItem}}">
                         <Setter Property="IsSelected" Value="{Binding Path=IsSelected, Mode=TwoWay}" />
+                        <Setter Property="qt:TreeRows.IsMarked" Value="{Binding Path=IsMarked}" />
                         <Setter Property="IsExpanded" Value="{Binding Path=IsExpanded, Mode=TwoWay}" />
                     </Style>
                 </TreeView.ItemContainerStyle>

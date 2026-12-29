@@ -30,9 +30,19 @@ using System;
 namespace QTTabBarLib {
     internal partial class Options09_Groups : OptionsDialogTab, IHotkeyContainer {
         private ParentedCollection<GroupEntry> CurrentGroups;
+        private readonly TreeRows rows;
 
         public Options09_Groups() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options09_groups.xaml");
+            // groups are at the top level, tabs are in groups.
+            rows = new TreeRows(tvwGroups, (parent, moving) =>
+                    parent == null ? moving[0] is GroupEntry : parent is GroupEntry && moving[0] is FolderEntry) {
+                CanCopy = true,
+                Pick = row => row is GroupEntry
+                        ? (IList)rows.Marked<GroupEntry>().ToList()
+                        : rows.Marked<FolderEntry>().ToList(),
+                Drop = DropRows
+            };
         }
 
         public override void InitializeConfig() {
@@ -75,69 +85,73 @@ namespace QTTabBarLib {
             GroupEntry item = new GroupEntry(QTUtility.TextResourcesDic["Options_Page09_Groups"][6]);
             tvwGroups.Focus();
             IList col = (IList)tvwGroups.ItemsSource;
-            object sel = tvwGroups.SelectedItem;
+            ITreeViewItem sel = rows.Marked<ITreeViewItem>().LastOrDefault();
             int idx = sel == null
                     ? tvwGroups.Items.Count
-                    : CurrentGroups.IndexOf(sel as GroupEntry ?? (GroupEntry)((FolderEntry)sel).ParentItem) + 1;
+                    : CurrentGroups.IndexOf((GroupEntry)(sel.ParentItem ?? sel)) + 1;
             col.Insert(idx, item);
             item.IsSelected = true;
             item.IsEditing = true;
         }
 
-        private void btnGroupsMoveNodeUpDown_Click(object sender, RoutedEventArgs e) {
-            UpDownOnTreeView(tvwGroups, sender == btnGroupsMoveNodeUp, false);
-        }
-
+        // puts the folder into every selected group, and below every selected tab.
         private void btnGroupsAddFolder_Click(object sender, RoutedEventArgs e) {
-            GroupEntry group;
-            int index;
-            bool editGroup;
-            if(tvwGroups.Items.Count == 0) {
-                group = new GroupEntry(QTUtility.TextResourcesDic["Options_Page09_Groups"][6]);
-                CurrentGroups.Add(group);
-                group.IsSelected = true;
-                index = 0;
-                editGroup = true;
-            }
-            else {
-                object sel = tvwGroups.SelectedItem;
-                if(sel == null) return;
-                if(sel is FolderEntry) {
-                    FolderEntry entry = (FolderEntry)sel;
-                    group = (GroupEntry)entry.ParentItem;
-                    index = group.Folders.IndexOf(entry) + 1;
-                }
-                else {
-                    group = (GroupEntry)sel;
-                    index = group.Folders.Count;
-                }
-                editGroup = false;
-            }
+            bool newGroup = CurrentGroups.Count == 0;
+            List<GroupEntry> groups = rows.Marked<ITreeViewItem>()
+                    .Select(item => (GroupEntry)(item.ParentItem ?? item)).Distinct().ToList();
+            if(groups.Count == 0 && !newGroup) return;
 
             FolderBrowserDialogEx dlg = new FolderBrowserDialogEx();
             if(dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
-            FolderEntry folder = new FolderEntry(dlg.SelectedPath);
-            group.Folders.Insert(index, folder);
-            group.IsExpanded = true;
-            
-            if(editGroup) {
-                group.IsSelected = true;
-                group.IsEditing = true;
+
+            if(newGroup) {
+                GroupEntry group = new GroupEntry(QTUtility.TextResourcesDic["Options_Page09_Groups"][6]);
+                CurrentGroups.Add(group);
+                groups.Add(group);
             }
-            else {
-                folder.IsSelected = true;   
+            List<FolderEntry> added = new List<FolderEntry>();
+            foreach(GroupEntry group in groups) {
+                FolderEntry above = group.Folders.LastOrDefault(f => f.IsMarked);
+                FolderEntry folder = new FolderEntry(dlg.SelectedPath);
+                if(RowMoves.WithoutKnown(new[] { folder }, group.Folders, f => f.Path).Count == 0) continue;
+                group.Folders.Insert(above == null ? group.Folders.Count : group.Folders.IndexOf(above) + 1, folder);
+                group.IsExpanded = true;
+                added.Add(folder);
+            }
+            tvwGroups.Focus();
+            if(newGroup) {
+                groups[0].IsSelected = true;
+                groups[0].IsEditing = true;
+            }
+            else if(added.Count > 0) {
+                rows.Select(added);
             }
         }
 
         private void btnGroupsRemoveNode_Click(object sender, RoutedEventArgs e) {
-            ITreeViewItem sel = tvwGroups.SelectedItem as ITreeViewItem;
-            if(sel == null) return;
-            IList col = sel.ParentList;
-            int index = col.IndexOf(sel);
-            col.RemoveAt(index);
-            if(col.Count == 0) return;
-            if(index == col.Count) --index;
-            ((ITreeViewItem)col[index]).IsSelected = true;
+            rows.Remove(rows.OutermostMarked());
+        }
+
+        private void DropRows(RowLanding landing, IList moving, bool copy) {
+            GroupEntry group = landing.Parent as GroupEntry;
+            if(group == null) {
+                rows.Move(moving, CurrentGroups, landing.Index);
+                return;
+            }
+            // a folder that's already in the group isn't added a second time.
+            List<FolderEntry> tabs = moving.Cast<FolderEntry>().ToList();
+            List<FolderEntry> wanted = RowMoves.WithoutKnown(tabs, group.Folders, f => f.Path);
+            group.IsExpanded = true;
+            if(copy) {
+                wanted = wanted.Where(f => f.ParentItem != group)
+                        .Select(f => new FolderEntry(f.Path) { Locked = f.Locked }).ToList();
+                int index = landing.Index;
+                foreach(FolderEntry tab in wanted) group.Folders.Insert(index++, tab);
+                if(wanted.Count > 0) rows.Select(wanted);
+                return;
+            }
+            foreach(FolderEntry known in tabs.Except(wanted)) known.ParentList.Remove(known);
+            rows.Move(wanted, group.Folders, landing.Index);
         }
 
         private void tvwGroups_MouseDown(object sender, MouseButtonEventArgs e) {
@@ -160,6 +174,7 @@ namespace QTTabBarLib {
             public bool Locked { get; set; }
             public bool IsEditing { get; set; }
             public bool IsSelected { get; set; }
+            public bool IsMarked { get; set; }
             public bool IsExpanded { get; set; }
             public IList ChildrenList { get { return null; } }
 
@@ -205,6 +220,7 @@ namespace QTTabBarLib {
             }
             public bool IsEditing { get; set; }
             public bool IsSelected { get; set; }
+            public bool IsMarked { get; set; }
             public bool IsExpanded { get; set; }
             public IList ChildrenList { get { return Folders; }}
 

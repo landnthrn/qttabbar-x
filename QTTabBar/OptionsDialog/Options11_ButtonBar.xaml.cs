@@ -16,6 +16,7 @@
 //    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -36,9 +37,24 @@ namespace QTTabBarLib {
         private ImageStrip imageStripSmall;
         private ObservableCollection<ButtonEntry> ButtonPool;
         private ObservableCollection<ButtonEntry> CurrentButtons;
+        private readonly ListBoxRows poolRows;
+        private readonly ListBoxRows currentRows;
 
         public Options11_ButtonBar() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options11_buttonbar.xaml");
+            poolRows = new ListBoxRows(lstButtonBarPool) { IsSorted = true };
+            currentRows = new ListBoxRows(lstButtonBarCurrent);
+            poolRows.Targets = currentRows.Targets = new RowList[] { poolRows, currentRows };
+            poolRows.Drop = (landing, moving, copy) => AddButtons(moving, landing.Index);
+            currentRows.Drop = (landing, moving, copy) => {
+                if(landing.Target == poolRows) {
+                    RemoveButtons(moving);
+                }
+                else {
+                    RowMoves.Move(moving, row => CurrentButtons, CurrentButtons, landing.Index);
+                    ShowRows(currentRows, lstButtonBarCurrent, moving);
+                }
+            };
         }
 
 
@@ -310,114 +326,52 @@ namespace QTTabBarLib {
         }
 
         private void btnBBarAdd_Click(object sender, RoutedEventArgs e) {
-            int sel = lstButtonBarPool.SelectedIndex;
-            if(sel == -1) return;
-            ButtonEntry entry = ButtonPool[sel];
-            btnAdd(entry, sel);
-			/*
-            if(entry.Order == QTButtonBar.BII_SEPARATOR) {
-                entry = new ButtonEntry(this, 0, QTButtonBar.BII_SEPARATOR);
-            }
-            else {
-                ButtonPool.RemoveAt(sel);
-                if(sel == ButtonPool.Count) --sel;
-                if(sel >= 0) {
-                    lstButtonBarPool.SelectedIndex = sel;
-                    lstButtonBarPool.ScrollIntoView(lstButtonBarPool.SelectedItem);
-                }
-            }
-            if(lstButtonBarCurrent.SelectedIndex == -1) {
-                CurrentButtons.Add(entry);
-                lstButtonBarCurrent.SelectedIndex = CurrentButtons.Count - 1;
-            }
-            else {
-                CurrentButtons.Insert(lstButtonBarCurrent.SelectedIndex + 1, entry);
-                lstButtonBarCurrent.SelectedIndex++;
-            }
-            lstButtonBarCurrent.ScrollIntoView(lstButtonBarCurrent.SelectedItem);
-			*/
+            List<int> selected = lstButtonBarCurrent.SelectedItems.Cast<ButtonEntry>().Select(CurrentButtons.IndexOf).ToList();
+            AddButtons(poolRows.MarkedRows.ToList(), selected.Count == 0 ? CurrentButtons.Count : selected.Max() + 1);
         }
-		
-		private void btnAdd(ButtonEntry entry,int sel) {
-            if(entry.Order == QTButtonBar.BII_SEPARATOR) {
-                entry = new ButtonEntry(this, 0, QTButtonBar.BII_SEPARATOR);
+
+        private void AddButtons(IList entries, int index) {
+            if(entries.Count == 0) return;
+            int sel = ButtonPool.IndexOf((ButtonEntry)entries[0]);
+            List<ButtonEntry> added = new List<ButtonEntry>();
+            foreach(ButtonEntry entry in entries) {
+                // there are any number of separators.
+                bool separator = entry.Order == QTButtonBar.BII_SEPARATOR;
+                if(!separator) ButtonPool.Remove(entry);
+                ButtonEntry button = separator ? new ButtonEntry(this, 0, QTButtonBar.BII_SEPARATOR) : entry;
+                CurrentButtons.Insert(index++, button);
+                added.Add(button);
             }
-            else {
-                ButtonPool.RemoveAt(sel);
-                if(sel == ButtonPool.Count) --sel;
-                if(sel >= 0) {
-                    lstButtonBarPool.SelectedIndex = sel;
-                    lstButtonBarPool.ScrollIntoView(lstButtonBarPool.SelectedItem);
-                }
-            }
-            if(lstButtonBarCurrent.SelectedIndex == -1) {
-                CurrentButtons.Add(entry);
-                lstButtonBarCurrent.SelectedIndex = CurrentButtons.Count - 1;
-            }
-            else {
-                CurrentButtons.Insert(lstButtonBarCurrent.SelectedIndex + 1, entry);
-                lstButtonBarCurrent.SelectedIndex++;
-            }
-            lstButtonBarCurrent.ScrollIntoView(lstButtonBarCurrent.SelectedItem);
-		}
+            lstButtonBarPool.SelectedIndex = Math.Min(sel, ButtonPool.Count - 1);
+            ShowRows(currentRows, lstButtonBarCurrent, added);
+        }
 
         private void btnBBarRemove_Click(object sender, RoutedEventArgs e) {
-            int sel = lstButtonBarCurrent.SelectedIndex;
-            if(sel == -1) return;
-            ButtonEntry entry = CurrentButtons[sel];
-			btnRemove(entry,sel);
-			/*
-            CurrentButtons.RemoveAt(sel);
-            if(sel == CurrentButtons.Count) --sel;
-            if(sel >= 0) {
-                lstButtonBarCurrent.SelectedIndex = sel;
-                lstButtonBarCurrent.ScrollIntoView(lstButtonBarCurrent.SelectedItem);
-            }
-            if(entry.Order != QTButtonBar.BII_SEPARATOR) {
+            RemoveButtons(currentRows.MarkedRows.ToList());
+        }
+
+        private void RemoveButtons(IList entries) {
+            if(entries.Count == 0) return;
+            int sel = CurrentButtons.IndexOf((ButtonEntry)entries[0]);
+            List<ButtonEntry> removed = new List<ButtonEntry>();
+            foreach(ButtonEntry entry in entries) {
+                CurrentButtons.Remove(entry);
+                if(entry.Order == QTButtonBar.BII_SEPARATOR) {
+                    if(!removed.Contains(ButtonPool[0])) removed.Add(ButtonPool[0]);
+                    continue;
+                }
                 int i = 0;
                 while(i < ButtonPool.Count && ButtonPool[i].Order < entry.Order) ++i;
                 ButtonPool.Insert(i, entry);
-                lstButtonBarPool.SelectedIndex = i;
+                removed.Add(entry);
             }
-            else {
-                lstButtonBarPool.SelectedIndex = 0;
-            }
-            lstButtonBarPool.ScrollIntoView(lstButtonBarPool.SelectedItem);
-			*/
+            lstButtonBarCurrent.SelectedIndex = Math.Min(sel, CurrentButtons.Count - 1);
+            ShowRows(poolRows, lstButtonBarPool, removed);
         }
 
-        private void btnRemove(ButtonEntry entry, int sel)
-        {
-			CurrentButtons.RemoveAt(sel);
-            if(sel == CurrentButtons.Count) --sel;
-            if(sel >= 0) {
-                lstButtonBarCurrent.SelectedIndex = sel;
-                lstButtonBarCurrent.ScrollIntoView(lstButtonBarCurrent.SelectedItem);
-            }
-            if(entry.Order != QTButtonBar.BII_SEPARATOR) {
-                int i = 0;
-                while(i < ButtonPool.Count && ButtonPool[i].Order < entry.Order) ++i;
-                ButtonPool.Insert(i, entry);
-                lstButtonBarPool.SelectedIndex = i;
-            }
-            else {
-                lstButtonBarPool.SelectedIndex = 0;
-            }
-            lstButtonBarPool.ScrollIntoView(lstButtonBarPool.SelectedItem);
-		}
-
-        private void btnBBarUp_Click(object sender, RoutedEventArgs e) {
-            int sel = lstButtonBarCurrent.SelectedIndex;
-            if(sel <= 0) return;
-            CurrentButtons.Move(sel, sel - 1);
-            lstButtonBarCurrent.ScrollIntoView(lstButtonBarCurrent.SelectedItem);
-        }
-
-        private void btnBBarDown_Click(object sender, RoutedEventArgs e) {
-            int sel = lstButtonBarCurrent.SelectedIndex;
-            if(sel == -1 || sel == CurrentButtons.Count - 1) return;
-            CurrentButtons.Move(sel, sel + 1);
-            lstButtonBarCurrent.ScrollIntoView(lstButtonBarCurrent.SelectedItem);
+        private static void ShowRows(ListBoxRows rows, ListBox list, IList entries) {
+            rows.MarkOnly(entries);
+            list.ScrollIntoView(entries[0]);
         }
 
         #region ---------- Binding Classes ----------
@@ -500,19 +454,16 @@ namespace QTTabBarLib {
 
         private void listBoxMouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (sender == lstButtonBarCurrent)
-            {
-                int sel = lstButtonBarCurrent.SelectedIndex;
-                if (sel == -1) return;
-                ButtonEntry entry = CurrentButtons[sel];
-                btnRemove(entry, sel);
+            // only on a button, not on the scroll bar
+            FrameworkElement source = e.OriginalSource as FrameworkElement;
+            ButtonEntry entry = source == null ? null : source.DataContext as ButtonEntry;
+            if(entry == null) return;
+            if(sender == lstButtonBarCurrent) {
+                RemoveButtons(new ButtonEntry[] { entry });
             }
-            else
-            {
-                int sel = lstButtonBarPool.SelectedIndex;
-                if (sel == -1) return;
-                ButtonEntry entry = ButtonPool[sel];
-                btnAdd(entry, sel);
+            else {
+                poolRows.MarkOnly(new ButtonEntry[] { entry });
+                btnBBarAdd_Click(null, null);
             }
         }
 

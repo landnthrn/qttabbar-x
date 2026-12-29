@@ -819,19 +819,21 @@ namespace QTTabBarLib {
         #region ---------- Interfaces / Helper Classes ----------
 
         // Interface for Binding Classes that have some editable component
-        protected interface IEditableEntry {
+        internal interface IEditableEntry {
             bool IsEditing { get; set; }
         }
 
         // Interface for Binding Classes that belong to a ParentedCollection list.
-        protected interface IChildItem {
+        internal interface IChildItem {
             IList ParentList { get; set; }
             ITreeViewItem ParentItem { get; set; }
         }
 
-        // Interface for TreeView items, to control selectedness and expandedness.
-        protected interface ITreeViewItem : IChildItem {
+        // interface for TreeView items, to control selectedness and expandedness. IsSelected is the one row the
+        // tree itself knows about. IsMarked is for all selected rows.
+        internal interface ITreeViewItem : IChildItem {
             bool IsSelected { get; set; }
+            bool IsMarked { get; set; }
             bool IsExpanded { get; set; }
             IList ChildrenList { get; }
         }
@@ -900,47 +902,6 @@ namespace QTTabBarLib {
                 QTUtility2.MakeErrorLog(ex, "btnFontChoose_Click");
 
             }
-        }
-
-        // Utility method to move nodes up and down in a TreeView.
-        protected static void UpDownOnTreeView(TreeView tvw, bool up, bool traverseFolders) {
-            ITreeViewItem sel = tvw.SelectedItem as ITreeViewItem;
-            if(sel == null) return;
-            IList list = sel.ParentList;
-            int index = list.IndexOf(sel);
-            if(index == -1) return;
-            bool expanded = sel.IsExpanded;
-            if(up && index == 0) {
-                if(!traverseFolders || sel.ParentItem == null) return;
-                IList parentList = sel.ParentItem.ParentList;
-                int parentIndex = parentList.IndexOf(sel.ParentItem);
-                if(parentIndex == -1) return;
-                list.RemoveAt(index);
-                parentList.Insert(parentIndex, sel);
-            }
-            else if(!up && index == list.Count - 1) {
-                if(!traverseFolders || sel.ParentItem == null) return;
-                IList parentList = sel.ParentItem.ParentList;
-                int parentIndex = parentList.IndexOf(sel.ParentItem);
-                if(parentIndex == -1) return;
-                list.RemoveAt(index);
-                parentList.Insert(parentIndex + 1, sel);
-            }
-            else {
-                ITreeViewItem next = (ITreeViewItem)list[index + (up ? -1 : 1)];
-                if(traverseFolders && next.ChildrenList != null && (next.IsExpanded || next.ChildrenList.Count == 0)) {
-                    list.RemoveAt(index);
-                    list = next.ChildrenList;
-                    list.Insert(up ? list.Count : 0, sel);
-                    next.IsExpanded = true;
-                }
-                else {
-                    list.RemoveAt(index);
-                    list.Insert(index + (up ? -1 : 1), sel);                    
-                }
-            }
-            sel.IsExpanded = expanded;
-            sel.IsSelected = true;
         }
     }
 }

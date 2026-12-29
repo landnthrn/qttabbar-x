@@ -885,7 +885,7 @@
                         <Trigger SourceName="back" Property="IsMouseOver" Value="True">
                             <Setter TargetName="back" Property="Background" Value="{DynamicResource OptHover}"/>
                         </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
+                        <Trigger Property="qt:TreeRows.IsMarked" Value="True">
                             <Setter TargetName="back" Property="Background" Value="{DynamicResource OptMark}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

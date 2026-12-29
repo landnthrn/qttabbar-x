@@ -86,6 +86,7 @@ namespace QTTabBarLib {
                 if(editOnLoad) StartEdit();
                 editOnLoad = false;
             };
+            MouseLeave += (sender, args) => preparing = false;
         }
 
 
@@ -168,6 +169,7 @@ namespace QTTabBarLib {
             if(!preparing) {
                 return;
             }
+            preparing = false;
 
             StartEdit();
         }

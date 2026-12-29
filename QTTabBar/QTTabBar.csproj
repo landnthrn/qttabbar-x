@@ -525,6 +525,8 @@
     <Compile Include="OpenHere.cs" />
     <Compile Include="PathShortener.cs" />
     <Compile Include="PathText.cs" />
+    <Compile Include="RowList.cs" />
+    <Compile Include="RowMoves.cs" />
     <Compile Include="ShortcutBox.cs" />
     <Compile Include="TabButtonImageGeometry.cs" />
     <Compile Include="QTabItem.cs" />

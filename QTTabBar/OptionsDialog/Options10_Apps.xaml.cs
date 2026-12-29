@@ -31,9 +31,18 @@ using System;
 namespace QTTabBarLib {
     internal partial class Options10_Apps : OptionsDialogTab, IHotkeyContainer {
         private ParentedCollection<AppEntry> CurrentApps;
+        private readonly TreeRows rows;
 
         public Options10_Apps() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options10_apps.xaml");
+            rows = new TreeRows(tvwApps, (parent, moving) => parent == null || ((AppEntry)parent).IsFolder) {
+                Pick = row => rows.OutermostMarked(),
+                Drop = (landing, moving, copy) => {
+                    AppEntry folder = landing.Parent as AppEntry;
+                    if(folder != null) folder.IsExpanded = true;
+                    rows.Move(moving, folder == null ? CurrentApps : folder.Children, landing.Index);
+                }
+            };
         }
 
         public override void InitializeConfig() {
@@ -121,25 +130,15 @@ namespace QTTabBarLib {
         }
 
         private void btnRemoveApp_Click(object sender, RoutedEventArgs e) {
-            AppEntry sel = tvwApps.SelectedItem as AppEntry;
-            if(sel == null) return;
-            if(sel.IsFolder && sel.Children.Count > 0) {
+            IList selected = rows.OutermostMarked();
+            if(selected.Cast<AppEntry>().Any(app => app.IsFolder && app.Children.Count > 0)) {
                 var resp = MessageBox.Show(
                         QTUtility.TextResourcesDic["Options_Page10_Apps"][15],
                         QTUtility.TextResourcesDic["OptionsDialog"][3],
                         MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
                 if(resp == MessageBoxResult.Cancel) return;
             }
-            IList list = sel.ParentList;
-            int index = list.IndexOf(sel);
-            list.RemoveAt(index);
-            if(list.Count == 0) return;
-            if(index == list.Count) --index;
-            ((ITreeViewItem)list[index]).IsSelected = true;
-        }
-
-        private void btnAppsMoveNodeUpDown_Click(object sender, RoutedEventArgs e) {
-            UpDownOnTreeView(tvwApps, sender == btnAppsMoveNodeUp, true);
+            rows.Remove(selected);
         }
 
         private void btnVars_Click(object sender, RoutedEventArgs e) {
@@ -175,6 +174,7 @@ namespace QTTabBarLib {
             public bool IsFolder { get { return Children != null; } }
             public bool IsEditing { get; set; }
             public bool IsSelected { get; set; }
+            public bool IsMarked { get; set; }
             public bool IsExpanded { get; set; }
             public IList ChildrenList { get { return Children; } }
 
