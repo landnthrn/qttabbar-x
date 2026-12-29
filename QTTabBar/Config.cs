@@ -853,15 +853,9 @@ namespace QTTabBarLib {
                 ShowButtonLabels = false;
                 ImageStripPath = ""; */
 
-                /* indiff 's default. */
-                ButtonIndexes	=	QTUtility.IsXP
-                        // ? new int[] { 1, 2, 0, 3, 4, 5, 0, 6, 7, 0, 11, 13, 12, 14, 15, 0, 21, 9, 20  }
-                        // : new System.Int32[] { 3, 4, 5, 0, 6, 7, 0, 17, 11, 12, 14, 15, 13, 0, 21, 9, 19, 10 };
-                // ȥ���ָ���
-                        ? new int[] { 1, 2,  3, 4, 5,  6, 7,  11, 13, 12, 14, 15,  21, 9, 20  }
-                        : new System.Int32[] { 3, 4, 5, 6, 7,  17, 11, 12, 14, 15, 13,  21, 9, 19, 10 };
-                ActivePluginIDs = new string[0];
-                LargeButtons	= true;  // �Ƿ���ʾ��ť
+                ActivePluginIDs = DefaultButtonBar.PluginIds;
+                ButtonIndexes = DefaultButtonBar.GetButtons(ActivePluginIDs.Length > 0);
+                LargeButtons = false;
                 LockSearchBarWidth	=	true;  // �����������С
                 LockDropDownButtons	=	true;  // ����������ť�˵�˳��
                 ShowButtonLabels	=	true; // �Ƿ���ʾ��ť��ǩ
@@ -1045,7 +1039,8 @@ namespace QTTabBarLib {
             public bool TabManagerAdded          { get; set; }
 
             public _Plugin() {
-                Enabled = new string[0];
+                // the default button bar has buttons of these.
+                Enabled = DefaultButtonBar.PluginIds;
             }
         }
 

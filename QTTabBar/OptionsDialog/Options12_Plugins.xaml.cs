@@ -250,6 +250,14 @@ namespace QTTabBarLib {
             }
         }
 
+        // switches plugins on with OK or apply.
+        internal void EnableLater(ICollection<string> ids) {
+            foreach(PluginEntry entry in CurrentPlugins.Where(entry => ids.Contains(entry.PluginID))) {
+                entry.DisableOnClose = false;
+                entry.EnableOnClose = !entry.Enabled;
+            }
+        }
+
         // by name, or with the enabled or disabled ones first. they count as they will be after OK or apply.
         private int Compare(PluginEntry a, PluginEntry b) {
             if(cmbSort.SelectedIndex > 0 && a.WillBeEnabled != b.WillBeEnabled) {

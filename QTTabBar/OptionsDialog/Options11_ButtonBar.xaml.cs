@@ -37,6 +37,8 @@ namespace QTTabBarLib {
         private ImageStrip imageStripSmall;
         private ObservableCollection<ButtonEntry> ButtonPool;
         private ObservableCollection<ButtonEntry> CurrentButtons;
+        internal Action<ICollection<string>> PluginsNeeded;
+        private readonly HashSet<string> neededPlugins = new HashSet<string>();
         private readonly ListBoxRows poolRows;
         private readonly ListBoxRows currentRows;
 
@@ -205,7 +207,7 @@ namespace QTTabBarLib {
                 int order = QTButtonBar.INTERNAL_BUTTON_COUNT;
                 var lstPluginIDs = new List<string>();
                 var dicPluginButtons = new Dictionary<string, ButtonEntry[]>();
-                foreach(PluginInformation pi in PluginManager.PluginInformations.Where(pi => pi.Enabled).OrderBy(pi => pi.Name)) {
+                foreach(PluginInformation pi in PluginManager.PluginInformations.Where(pi => pi.Enabled || neededPlugins.Contains(pi.PluginID)).OrderBy(pi => pi.Name)) {
                     if(pi.PluginType == PluginType.Interactive) {
                         lstPluginIDs.Add(pi.PluginID);
                         dicPluginButtons[pi.PluginID] = new ButtonEntry[] { new ButtonEntry(this, order++, 0, pi) };
@@ -270,6 +272,9 @@ namespace QTTabBarLib {
 
         public override void ResetConfig() {
             DataContext = WorkingConfig.bbar = new Config._BBar();
+            // some of the default buttons come from plugins, which can be switched off.
+            foreach(string id in WorkingConfig.bbar.ActivePluginIDs) neededPlugins.Add(id);
+            if(PluginsNeeded != null) PluginsNeeded(neededPlugins);
             InitializeConfig();
         }
 

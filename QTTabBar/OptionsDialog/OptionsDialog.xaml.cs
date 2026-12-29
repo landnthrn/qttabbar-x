@@ -208,6 +208,8 @@ namespace QTTabBarLib {
                     tab.WorkingConfig = WorkingConfig;
                     tab.InitializeConfig();
                 }
+                tabbedPanel.Items.OfType<Options11_ButtonBar>().Single().PluginsNeeded =
+                        tabbedPanel.Items.OfType<Options12_Plugins>().Single().EnableLater;
               //  QTUtility2.log("InitializeConfig end");
 
                 //////////// setting by qwop .

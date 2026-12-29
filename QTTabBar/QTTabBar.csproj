@@ -520,6 +520,7 @@
     <Compile Include="TabDragRules.cs" />
     <Compile Include="GroupLocks.cs" />
     <Compile Include="MenuColors.cs" />
+    <Compile Include="DefaultButtonBar.cs" />
     <Compile Include="ExtraPluginIds.cs" />
     <Compile Include="AccentColor.cs" />
     <Compile Include="OpenHere.cs" />
