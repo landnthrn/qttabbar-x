@@ -143,9 +143,10 @@ namespace QTTabBarLib {
 
             if(ConfigManager.LoadedConfig != null && cachedNativeMetadata.Count > 0)
             {
-                ConfigManager.LoadedConfig.plugin.Enabled = cachedNativeMetadata
-                    .Where(m => m.Enabled)
-                    .Select(m => m.Id)
+                // the other plugins in the list aren't native ones and stay as they are.
+                ConfigManager.LoadedConfig.plugin.Enabled = (ConfigManager.LoadedConfig.plugin.Enabled ?? new string[0])
+                    .Where(id => !dicNativePluginMetadata.ContainsKey(id))
+                    .Concat(cachedNativeMetadata.Where(m => m.Enabled).Select(m => m.Id))
                     .ToArray();
             }
         }
