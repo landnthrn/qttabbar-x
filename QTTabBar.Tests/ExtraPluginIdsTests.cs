@@ -5,15 +5,14 @@ namespace QTTabBar.Tests {
     [TestClass]
     public class ExtraPluginIdsTests {
         private const string Assembly = "StartTabRight1.0.0.0(NEW)";
-        private const string Start = "+StartTabRight.StartTabRightPlugin";
         private const string Multiple = "+StartTabRight.MultipleTabsPlugin";
         private const string Other = "QTQuick1.0.0.1(F6157506)+QuizoPlugins.QTQuick";
 
         [TestMethod]
-        public void BothAreSwitchedOnTheFirstTime() {
-            CollectionAssert.AreEqual(new[] { Other, Assembly + Start, Assembly + Multiple },
+        public void ItIsSwitchedOnTheFirstTime() {
+            CollectionAssert.AreEqual(new[] { Other, Assembly + Multiple },
                     ExtraPluginIds.Enable(new[] { Other }, Assembly));
-            Assert.AreEqual(2, ExtraPluginIds.Enable(null, Assembly).Length);
+            Assert.AreEqual(1, ExtraPluginIds.Enable(null, Assembly).Length);
         }
 
         [TestMethod]

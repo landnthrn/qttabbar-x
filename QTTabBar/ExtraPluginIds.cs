@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace QTTabBarLib {
-    // start tab right and multiple tabs are on by default. they used to be installed in the file of
-    // another plugin, and plugin IDs contain the file's path, so saved IDs have to follow them.
+    // multiple tabs is on by default. it used to be installed in the file of another plugin, and plugin IDs contain the file's path, so saved IDs have to follow them.
     internal static class ExtraPluginIds {
         private static readonly string[] Types = {
-            "StartTabRight.StartTabRightPlugin",
             "StartTabRight.MultipleTabsPlugin"
         };
 

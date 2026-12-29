@@ -363,6 +363,14 @@ namespace QTTabBarLib {
             }
         }
 
+        // the folder a window was opened with comes after the tabs that were restored.
+        private void MoveStartTabToEnd() {
+            int index = tabControl1.TabPages.IndexOf(CurrentTab);
+            if(index >= 0 && index < tabControl1.TabCount - 1) {
+                tabControl1.TabPages.Relocate(index, tabControl1.TabCount - 1);
+            }
+        }
+
         private void AddStartUpTabs(string openingGRP, string openingPath) {
             QTUtility2.log(  "QTTabBarClass AddStartUpTabs openingGRP "  + openingGRP + " openingPath " + openingPath);
             if(ModifierKeys == Keys.Shift || InstanceManager.GetTotalInstanceCount() != 0) return;
@@ -2494,6 +2502,7 @@ namespace QTTabBarLib {
                     if(movedLockedTab.PathEquals(path)) CurrentTab.TabLocked = true;
                 }
                 AddStartUpTabs(string.Empty, path);
+                MoveStartTabToEnd();
                 InitializeOpenedWindow();
             }
             else if(path.StartsWith(QTUtility.ResMisc[0]) ||
@@ -2627,6 +2636,7 @@ namespace QTTabBarLib {
                 } // ����������߼�
                 QTUtility2.log("AddStartUpTabs ");
                 AddStartUpTabs(string.Empty, path);
+                MoveStartTabToEnd();
                 QTUtility2.log("AddStartUpTabs InitializeOpenedWindow");
                 InitializeOpenedWindow();
             }
