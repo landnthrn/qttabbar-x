@@ -97,9 +97,11 @@ namespace QTTabBarLib {
             item.IsEditing = true;
         }
 
+        // new folders and copies are for whole groups. without any group, adding a folder makes the first one.
         private void UpdateButtons() {
             bool onlyGroups = rows.Marked<GroupEntry>().Any() && !rows.Marked<FolderEntry>().Any();
             btnGroupsDuplicate.IsEnabled = onlyGroups;
+            btnGroupsAddFolder.IsEnabled = onlyGroups || CurrentGroups == null || CurrentGroups.Count == 0;
         }
 
         // the copies have no shortcut and no startup, those can only belong to one group.
@@ -115,11 +117,10 @@ namespace QTTabBarLib {
             rows.Select(copies);
         }
 
-        // puts the folder into every selected group, and below every selected tab.
+        // puts the folders into every selected group.
         private void btnGroupsAddFolder_Click(object sender, RoutedEventArgs e) {
             bool newGroup = CurrentGroups.Count == 0;
-            List<GroupEntry> groups = rows.Marked<ITreeViewItem>()
-                    .Select(item => (GroupEntry)(item.ParentItem ?? item)).Distinct().ToList();
+            List<GroupEntry> groups = rows.Marked<GroupEntry>().ToList();
             if(groups.Count == 0 && !newGroup) return;
 
             IList<string> paths = FoldersDialog.Show(Window.GetWindow(this));
@@ -132,11 +133,9 @@ namespace QTTabBarLib {
             }
             List<FolderEntry> added = new List<FolderEntry>();
             foreach(GroupEntry group in groups) {
-                FolderEntry above = group.Folders.LastOrDefault(f => f.IsMarked);
-                int index = above == null ? group.Folders.Count : group.Folders.IndexOf(above) + 1;
                 List<FolderEntry> folders = RowMoves.WithoutKnown(
                         paths.Select(path => new FolderEntry(path)), group.Folders, f => f.Path);
-                foreach(FolderEntry folder in folders) group.Folders.Insert(index++, folder);
+                foreach(FolderEntry folder in folders) group.Folders.Add(folder);
                 if(folders.Count > 0) group.IsExpanded = true;
                 added.AddRange(folders);
             }
