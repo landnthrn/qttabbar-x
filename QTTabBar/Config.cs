@@ -736,8 +736,8 @@ namespace QTTabBarLib {
                 FluentGlassAddressMode = 1;
                 FluentGlassAddressExtraPixels = 40;
                 FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
-                FluentGlassApplyCaptionColor = true;
-                FluentGlassApplyBorderColor = true;
+                FluentGlassApplyCaptionColor = false;
+                FluentGlassApplyBorderColor = false;
                 FluentGlassSuppressQtChildErase = true;
                 ActiveTabInBold = true;
                 // the colors don't follow the light/dark mode by default, so start with the ones that fit now.

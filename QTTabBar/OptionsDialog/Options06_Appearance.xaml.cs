@@ -29,6 +29,16 @@ using Rectangle = System.Windows.Shapes.Rectangle;
 namespace QTTabBarLib {
     internal partial class Options06_Appearance : OptionsDialogTab {
 
+        public static bool IsWindows11 {
+            get {
+                // Environment.OSVersion stops at windows 8 for programs that don't say they know newer ones.
+                using(Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion")) {
+                    int build;
+                    return key != null && int.TryParse(key.GetValue("CurrentBuildNumber") as string, out build) && build >= 22000;
+                }
+            }
+        }
+
         public Options06_Appearance() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options06_appearance.xaml");
 
@@ -95,10 +105,11 @@ namespace QTTabBarLib {
             }
         }
 
-        private void btnRebarBGColorChoose_Click(object sender, RoutedEventArgs e) {
-            ColorDialogEx cd = new ColorDialogEx { Color = WorkingConfig.skin.RebarColor };
+        private void btnColorChoose_Click(object sender, RoutedEventArgs e) {
+            Button button = (Button)sender;
+            ColorDialogEx cd = new ColorDialogEx { Color = (System.Drawing.Color)button.Tag };
             if(System.Windows.Forms.DialogResult.OK == cd.ShowDialog()) {
-                ((Button)sender).Tag = cd.Color;
+                button.Tag = cd.Color;
             }
         }
 		

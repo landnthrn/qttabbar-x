@@ -6307,8 +6307,14 @@ namespace QTTabBarLib {
             // Reapplying an already active DWM frame during every options commit
             // briefly exposes Explorer's black/solid fallback background. Only
             // attach a missing frame or disable one that the user switched off.
-            if(!FluentGlassManager.IsAppliedTo(ExplorerHandle) || !FluentGlassManager.Enabled) {
+            bool wasGlass = FluentGlassManager.IsAppliedTo(ExplorerHandle);
+            if(!FluentGlassManager.IsUpToDate(ExplorerHandle) || !FluentGlassManager.Enabled) {
                 ApplyFluentGlass();
+            }
+            MinSize = new Size(150, Config.Skin.TabHeight + (FluentGlassManager.Enabled ? 0 : 2));
+            if(wasGlass != FluentGlassManager.IsAppliedTo(ExplorerHandle)) {
+                PInvoke.InvalidateRect(ExplorerHandle, IntPtr.Zero, true);
+                Invalidate(true);
             }
             foreach(QTabItem item in tabControl1.TabPages) {
                 item.RefreshRectangle();

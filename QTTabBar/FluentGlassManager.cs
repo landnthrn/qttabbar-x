@@ -13,6 +13,7 @@ namespace QTTabBarLib {
         private const int AddressModeAuto = 1;
         private static readonly object appliedWindowsLock = new object();
         private static readonly HashSet<IntPtr> appliedWindows = new HashSet<IntPtr>();
+        private static readonly Dictionary<IntPtr, GlassSettings> appliedSettings = new Dictionary<IntPtr, GlassSettings>();
         private static readonly Dictionary<IntPtr, IntPtr> tabBarWindows = new Dictionary<IntPtr, IntPtr>();
         private static readonly Dictionary<IntPtr, SideBarInfo> sideBarWindows = new Dictionary<IntPtr, SideBarInfo>();
         private static readonly object nativeLoadLock = new object();
@@ -34,6 +35,23 @@ namespace QTTabBarLib {
             bool applyCaptionColor,
             bool applyBorderColor,
             bool suppressQtChildErase);
+
+        private struct GlassSettings {
+            internal int Mode, ExtraPixels, InactiveColor;
+            internal bool CaptionColor, BorderColor;
+
+            internal static GlassSettings Current {
+                get {
+                    return new GlassSettings {
+                        Mode = Config.Skin.FluentGlassAddressMode,
+                        ExtraPixels = Config.Skin.FluentGlassAddressExtraPixels,
+                        InactiveColor = Config.Skin.FluentGlassInactiveColor.ToArgb(),
+                        CaptionColor = Config.Skin.FluentGlassApplyCaptionColor,
+                        BorderColor = Config.Skin.FluentGlassApplyBorderColor
+                    };
+                }
+            }
+        }
 
         private sealed class SideBarInfo {
             internal IntPtr Window;
@@ -79,6 +97,16 @@ namespace QTTabBarLib {
             }
         }
 
+        // false if the settings have changed since the glass was applied.
+        internal static bool IsUpToDate(IntPtr explorerWindow) {
+            lock(appliedWindowsLock) {
+                GlassSettings settings;
+                return appliedWindows.Contains(explorerWindow) &&
+                        appliedSettings.TryGetValue(explorerWindow, out settings) &&
+                        settings.Equals(GlassSettings.Current);
+            }
+        }
+
         internal static void Apply(IntPtr explorerWindow, IntPtr tabBarWindow) {
             if(explorerWindow == IntPtr.Zero) {
                 return;
@@ -106,6 +134,16 @@ namespace QTTabBarLib {
                     SetApplied(explorerWindow, false);
                     return;
                 }
+
+                GlassSettings before;
+                bool uncolor;
+                lock(appliedWindowsLock) {
+                    uncolor = appliedSettings.TryGetValue(explorerWindow, out before) &&
+                            (before.CaptionColor && !Config.Skin.FluentGlassApplyCaptionColor ||
+                             before.BorderColor && !Config.Skin.FluentGlassApplyBorderColor);
+                }
+                // only switching the glass off gives the title bar and the border their own color back.
+                if(uncolor) QTTabBarNative_DisableFluentGlass(explorerWindow);
 
                 int mode = Config.Skin.FluentGlassAddressMode;
                 if(mode < 0 || mode > 2) {
@@ -194,6 +232,7 @@ namespace QTTabBarLib {
             try {
                 lock(appliedWindowsLock) {
                     appliedWindows.Remove(explorerWindow);
+                    appliedSettings.Remove(explorerWindow);
                     tabBarWindows.Remove(explorerWindow);
                     sideBarWindows.Remove(explorerWindow);
                 }
@@ -212,9 +251,11 @@ namespace QTTabBarLib {
             lock(appliedWindowsLock) {
                 if(applied) {
                     appliedWindows.Add(explorerWindow);
+                    appliedSettings[explorerWindow] = GlassSettings.Current;
                 }
                 else {
                     appliedWindows.Remove(explorerWindow);
+                    appliedSettings.Remove(explorerWindow);
                 }
             }
         }
