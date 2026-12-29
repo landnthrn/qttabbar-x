@@ -219,8 +219,7 @@
         </Grid>
         <qt:RestrictDesiredSize MinHeight="200">
             <r:TreeListView x:Name="tvwApps"
-                MouseDown="tvwApps_MouseDown"
-                PreviewKeyDown="tvwApps_PreviewKeyDown">
+                MouseDown="tvwApps_MouseDown">
                 <TreeView.ItemContainerStyle>
                     <Style TargetType="{x:Type r:TreeListViewItem}" BasedOn="{StaticResource {x:Type r:TreeListViewItem}}">
                         <Setter Property="IsSelected" Value="{Binding Path=IsSelected, Mode=TwoWay}" />
@@ -252,17 +251,15 @@
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
-                    <GridViewColumn Header="{qt:Resx Key=Options_Page10_Apps, Index=7}" Width="160">
+                    <GridViewColumn Header="{qt:Resx Key=Options_Page10_Apps, Index=7}" Width="190">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock x:Name="txtHotkey"
-                                    Text="{Binding Path=HotkeyString}"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
+                                <qt:ShortcutBox x:Name="cell"
+                                    Shortcut="{Binding Path=ShortcutKey}"
                                     Visibility="Collapsed"/>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding Path=IsFolder}" Value="False">
-                                        <Setter TargetName="txtHotkey" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="cell" Property="Visibility" Value="Visible"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>

@@ -31,7 +31,6 @@ using System;
 namespace QTTabBarLib {
     internal partial class Options10_Apps : OptionsDialogTab, IHotkeyContainer {
         private ParentedCollection<AppEntry> CurrentApps;
-        public event NewHotkeyRequestedHandler NewHotkeyRequested;
 
         public Options10_Apps() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options10_apps.xaml");
@@ -143,17 +142,6 @@ namespace QTTabBarLib {
             UpDownOnTreeView(tvwApps, sender == btnAppsMoveNodeUp, true);
         }
 
-        private void tvwApps_PreviewKeyDown(object sender, KeyEventArgs e) {
-            if(NewHotkeyRequested == null) return;
-            AppEntry entry = tvwApps.SelectedItem as AppEntry;
-            // keys typed into the name box are text, not a new hotkey.
-            if(entry == null || entry.IsFolder || entry.IsEditing || e.OriginalSource is TextBox) return;
-            Keys newKey;
-            if(!NewHotkeyRequested(e, entry.ShortcutKey, out newKey)) return;
-            entry.ShortcutKey = newKey;
-            e.Handled = true;
-        }
-
         private void btnVars_Click(object sender, RoutedEventArgs e) {
             var button = ((Button)sender);
             ContextMenu menu = button.ContextMenu;
@@ -200,10 +188,6 @@ namespace QTTabBarLib {
                     string AppPrefix = QTUtility.TextResourcesDic["Options_Page10_Apps"][17];
                     return string.Format(AppPrefix, Name);
                 }
-            }
-
-            public string HotkeyString {
-                get { return QTUtility2.MakeKeyString(ShortcutKey); }
             }
 
             public Image Icon {

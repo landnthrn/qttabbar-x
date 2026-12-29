@@ -30,7 +30,6 @@ using System;
 namespace QTTabBarLib {
     internal partial class Options09_Groups : OptionsDialogTab, IHotkeyContainer {
         private ParentedCollection<GroupEntry> CurrentGroups;
-        public event NewHotkeyRequestedHandler NewHotkeyRequested;
 
         public Options09_Groups() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options09_groups.xaml");
@@ -146,17 +145,6 @@ namespace QTTabBarLib {
             if(entry != null) entry.IsEditing = false;
         }
 
-        private void tvwGroups_PreviewKeyDown(object sender, KeyEventArgs e) {
-            if(NewHotkeyRequested == null) return;
-            GroupEntry entry = tvwGroups.SelectedItem as GroupEntry;
-            // keys typed into the name box are text, not a new hotkey.
-            if(entry == null || entry.IsEditing || e.OriginalSource is TextBox) return;
-            Keys newKey;
-            if(!NewHotkeyRequested(e, entry.ShortcutKey, out newKey)) return;
-            entry.ShortcutKey = newKey;
-            e.Handled = true;
-        }
-
         #region ---------- Binding Classes ----------
         // INotifyPropertyChanged is implemented automatically by Notify Property Weaver!
         #pragma warning disable 0067 // "The event 'PropertyChanged' is never used"
@@ -214,10 +202,6 @@ namespace QTTabBarLib {
                     string GroupPrefix = QTUtility.TextResourcesDic["Options_Page09_Groups"][7];
                     return string.Format(GroupPrefix, Name);
                 }
-            }
-
-            public string HotkeyString {
-                get { return QTUtility2.MakeKeyString(ShortcutKey); }
             }
             public bool IsEditing { get; set; }
             public bool IsSelected { get; set; }

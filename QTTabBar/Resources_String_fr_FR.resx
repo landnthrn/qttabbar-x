@@ -280,4 +280,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
   <data name="Options_DragTabs" xml:space="preserve">
     <value>Dragging a tab out;Tabs can be dragged out of the tab bar;Open it in a new window;Drag its folder on the disk (move, copy or shortcut);Hold Alt while dragging to do the other one.;When a tab opens in a new window;It leaves this window;It stays in both windows;Dragging a tab along the tab bar;Dragging changes the order of the tabs;Ctrl + drag copies the tab;Dropping files or folders onto a tab;They can be dropped onto a tab, into its folder;What a drop does:;Same as in Explorer;Copy;Move;Create a shortcut;Hovering over a tab while dragging:;Does nothing;Switches to the tab;Shows its subfolder menu;Hover time, in milliseconds:;Also accept folders dragged from this tab bar</value>
   </data>
+  <data name="Options_Lists" xml:space="preserve">
+    <value>Groups &amp; Tabs;Tab Count;Lock/Unlock;Press keys...;Clear the shortcut;Click a shortcut to change it.;Drag to reorder. Ctrl + drag copies tabs to another group.;Drag to reorder, or to move something into a folder.;Drag buttons to reorder, add or remove them.;Sort by:;Name (A-Z);Enabled first;Disabled first</value>
+  </data>
 </root>

@@ -206,8 +206,6 @@ namespace QTTabBarLib {
                 WorkingConfig = QTUtility2.DeepClone(ConfigManager.LoadedConfig);
                 foreach(OptionsDialogTab tab in tabbedPanel.Items) {
                     tab.WorkingConfig = WorkingConfig;
-                    IHotkeyContainer ihc = tab as IHotkeyContainer;
-                    if(ihc != null) ihc.NewHotkeyRequested += ProcessNewHotkey;
                     tab.InitializeConfig();
                 }
               //  QTUtility2.log("InitializeConfig end");
@@ -557,7 +555,7 @@ namespace QTTabBarLib {
             }
         }
 
-        private bool ProcessNewHotkey(KeyEventArgs e, Keys current, out Keys finalKey) {
+        internal bool ProcessNewHotkey(KeyEventArgs e, Keys current, out Keys finalKey) {
             finalKey = Keys.None;
             Key wpfKey = (e.Key == Key.System ? e.SystemKey : e.Key);
             ModifierKeys wpfModKeys = Keyboard.Modifiers;
@@ -571,11 +569,6 @@ namespace QTTabBarLib {
             }
 
             Keys hotkey = (Keys)KeyInterop.VirtualKeyFromKey(wpfKey);
-            if(hotkey == Keys.Escape) {
-                // Escape = clear
-                return true;
-            }
-
             // Urgh, so many conversions between WPF and WinForms...
             Keys modkey = Keys.None;
             if((wpfModKeys & ModifierKeys.Alt) != 0)        modkey |= Keys.Alt;
@@ -590,7 +583,8 @@ namespace QTTabBarLib {
             modkey |= hotkey;
             if(modkey == current) {
                 // trying to assign the same hotkey
-                return false;
+                finalKey = current;
+                return true;
             }
 
             // keys not allowed even with any modifier keys 
@@ -787,10 +781,8 @@ namespace QTTabBarLib {
         string KeyActionText { get; }
     }
 
-    internal delegate bool NewHotkeyRequestedHandler(KeyEventArgs keyEvent, Keys currentKey, out Keys newKey);
     internal interface IHotkeyContainer {
         IEnumerable<IHotkeyEntry> GetHotkeyEntries();
-        event NewHotkeyRequestedHandler NewHotkeyRequested;
     }
 
     /// <summary>

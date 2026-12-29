@@ -93,8 +93,7 @@
         </Grid>
         <qt:RestrictDesiredSize MinHeight="200">
             <r:TreeListView x:Name="tvwGroups"
-                MouseDown="tvwGroups_MouseDown"
-                PreviewKeyDown="tvwGroups_PreviewKeyDown">
+                MouseDown="tvwGroups_MouseDown">
                 <TreeView.ItemContainerStyle>
                     <Style TargetType="{x:Type r:TreeListViewItem}" BasedOn="{StaticResource {x:Type r:TreeListViewItem}}">
                         <Setter Property="IsSelected" Value="{Binding Path=IsSelected, Mode=TwoWay}" />
@@ -145,17 +144,31 @@
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
                     </GridViewColumn>
+                    <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=5}" Width="190">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <qt:ShortcutBox x:Name="cell"
+                                    Shortcut="{Binding Path=ShortcutKey}"
+                                    Visibility="Collapsed"/>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="GroupEntry">
+                                        <Setter TargetName="cell" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
                     <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=4}" Width="80">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
-                                <CheckBox x:Name="chkStartup"
-                                    IsChecked="{Binding Path=Startup}"
+                                <CheckBox x:Name="cell"
                                     HorizontalAlignment="Center"
+                                    IsChecked="{Binding Path=Startup}"
                                     VerticalAlignment="Center"
-                                    Visibility="Collapsed" />
+                                    Visibility="Collapsed"/>
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="GroupEntry">
-                                        <Setter TargetName="chkStartup" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="cell" Property="Visibility" Value="Visible"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
@@ -172,22 +185,6 @@
                                 <DataTemplate.Triggers>
                                     <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="FolderEntry">
                                         <Setter TargetName="chkLocked" Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </GridViewColumn.CellTemplate>
-                    </GridViewColumn>
-                    <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=5}" Width="140">
-                        <GridViewColumn.CellTemplate>
-                            <DataTemplate>
-                                <TextBlock x:Name="txtHotkey"
-                                    Text="{Binding Path=HotkeyString}"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Visibility="Collapsed" />
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="GroupEntry">
-                                        <Setter TargetName="txtHotkey" Property="Visibility" Value="Visible"/>
                                     </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>

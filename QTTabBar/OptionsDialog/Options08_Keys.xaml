@@ -58,14 +58,13 @@
                 Margin="13,4,0,4"/>
         </StackPanel>
         <TextBlock 
-            Text="{qt:Resx Key=Options_Page08_Keys, Index=1}"
+            Text="{qt:Resx Key=Options_Lists, Index=5}"
             TextWrapping="Wrap"
             DockPanel.Dock="Top"
             Margin="5,10,5,15"/>
         <qt:RestrictDesiredSize MinHeight="200">
             <ListView x:Name="lvwHotkeys"
-                PreviewKeyDown="lvwHotkeys_PreviewKeyDown"
-                TextInput="lvwHotkeys_TextInput"
+                IsTextSearchEnabled="False"
                 SelectionMode="Single"
                 BorderThickness="1.000001">
                 <ListBox.ItemContainerStyle>
@@ -141,12 +140,10 @@
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>
-                        <GridViewColumn Header="{qt:Resx Key=Options_Page08_Keys, Index=5}" Width="190">
+                        <GridViewColumn Header="{qt:Resx Key=Options_Page08_Keys, Index=5}" Width="210">
                             <GridViewColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock x:Name="txtKeyString"
-                                        Text="{Binding Path=HotkeyString}"
-                                        HorizontalAlignment="Center"/>
+                                    <qt:ShortcutBox Shortcut="{Binding Path=ShortcutKey}"/>
                                 </DataTemplate>
                             </GridViewColumn.CellTemplate>
                         </GridViewColumn>

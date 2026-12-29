@@ -26,7 +26,6 @@ using Keys = System.Windows.Forms.Keys;
 namespace QTTabBarLib {
     internal partial class Options08_Keys : OptionsDialogTab, IHotkeyContainer {
         private List<HotkeyEntry> HotkeyEntries;
-        public event NewHotkeyRequestedHandler NewHotkeyRequested;
 
         public Options08_Keys() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options08_keys.xaml");
@@ -103,22 +102,6 @@ namespace QTTabBarLib {
             return HotkeyEntries.Cast<IHotkeyEntry>();
         }
 
-        private void lvwHotkeys_PreviewKeyDown(object sender, KeyEventArgs e) {
-            if(NewHotkeyRequested == null) return;
-            if(lvwHotkeys.SelectedItems.Count != 1) return;
-            HotkeyEntry entry = (HotkeyEntry)lvwHotkeys.SelectedItem;
-            Keys newKey;
-            if(!NewHotkeyRequested(e, entry.ShortcutKey, out newKey)) return;
-            bool wasNotAssigned = !entry.Assigned;
-            entry.ShortcutKey = newKey;
-            if(wasNotAssigned && entry.Assigned) entry.Enabled = true;
-            e.Handled = true;
-        }
-
-        private void lvwHotkeys_TextInput(object sender, TextCompositionEventArgs e) {
-            e.Handled = true;
-        }
-
         #region ---------- Binding Classes ----------
         // INotifyPropertyChanged is implemented automatically by Notify Property Weaver!
         #pragma warning disable 0067 // "The event 'PropertyChanged' is never used"
@@ -139,13 +122,11 @@ namespace QTTabBarLib {
             }
             public Keys ShortcutKey {
                 get { return (Keys)(RawKey & ~QTUtility.FLAG_KEYENABLED); }
-                set { RawKey = (int)value | (Enabled ? QTUtility.FLAG_KEYENABLED : 0); }
+                // a new shortcut is switched on right away. changing one leaves the check mark as it is.
+                set { RawKey = (int)value | (Enabled || !Assigned ? QTUtility.FLAG_KEYENABLED : 0); }
             }
             public bool Assigned {
                 get { return ShortcutKey != Keys.None; }
-            }
-            public string HotkeyString {
-                get { return QTUtility2.MakeKeyString(ShortcutKey); }
             }
             public string PluginName { get; set; }
             public string KeyActionText { get
