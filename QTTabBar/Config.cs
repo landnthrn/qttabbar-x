@@ -405,6 +405,7 @@ namespace QTTabBarLib {
         public class _DragDrop {
             public bool TabDragSourceEnabled { get; set; }
             public bool TabDragSourceCreatesWindow { get; set; }
+            public bool TabLeavesWindow { get; set; }
             public bool TabDropTargetEnabled { get; set; }
             public TabDropDefaultEffect TabDropDefaultEffect { get; set; }
             public TabDropHoverAction TabDropHoverAction { get; set; }
@@ -417,6 +418,7 @@ namespace QTTabBarLib {
             public _DragDrop() {
                 TabDragSourceEnabled = true;
                 TabDragSourceCreatesWindow = true;
+                TabLeavesWindow = true;
                 TabDropTargetEnabled = true;
                 TabDropDefaultEffect = TabDropDefaultEffect.SystemDefault;
                 TabDropHoverAction = TabDropHoverAction.ShowSubfolderMenu;

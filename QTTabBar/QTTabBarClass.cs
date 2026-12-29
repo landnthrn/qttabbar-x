@@ -1367,12 +1367,7 @@ namespace QTTabBarLib {
                     CloneTabButton(ContextMenuedTab, null, true, -1);
                 }
                 else if(e.ClickedItem == tsmiCreateWindow) {
-                    using(IDLWrapper wrapper = new IDLWrapper(ContextMenuedTab.CurrentIDL)) {
-                        OpenNewWindow(wrapper);
-                    }
-                    if(/*!Config.KeepOnSeparate != */ ((ModifierKeys & Keys.Shift) != Keys.None)) {
-                        CloseTab(ContextMenuedTab);
-                    }
+                    OpenTabInNewWindow(ContextMenuedTab);
                 }
                 else if(e.ClickedItem == tsmiCopy) {
                     string currentPath = ContextMenuedTab.CurrentPath;
@@ -2311,6 +2306,19 @@ namespace QTTabBarLib {
             }
         }
 
+        // opens the tab in a new window. depending on the setting, it leaves this one.
+        private void OpenTabInNewWindow(QTabItem tab) {
+            bool move = Config.DragDrop.TabLeavesWindow && tabControl1.TabCount > 1;
+            using(IDLWrapper wrapper = new IDLWrapper(tab.CurrentIDL)) {
+                StaticReg.MovedLockedTab = move && tab.TabLocked ? wrapper.Path ?? "" : "";
+                if(!OpenNewWindow(wrapper)) {
+                    StaticReg.MovedLockedTab = "";
+                    return;
+                }
+            }
+            if(move) CloseTab(tab, true, false, true);
+        }
+
         // todo: clean, enum.
         internal bool DoFileTools(int index) {
             try {
@@ -2480,6 +2488,11 @@ namespace QTTabBarLib {
             {
                 QTUtility2.log("DoFirstNavigation !Config.Window.CaptureNewWindows || StaticReg.SkipNextCapture");
                 StaticReg.SkipNextCapture = false;
+                string movedLockedTab = StaticReg.MovedLockedTab;
+                if(movedLockedTab.Length > 0) {
+                    StaticReg.MovedLockedTab = "";
+                    if(movedLockedTab.PathEquals(path)) CurrentTab.TabLocked = true;
+                }
                 AddStartUpTabs(string.Empty, path);
                 InitializeOpenedWindow();
             }
@@ -6089,11 +6102,12 @@ namespace QTTabBarLib {
             }
         }
 
-        internal void OpenNewWindow(IDLWrapper idlwGiven) {
+        // returns false if no window was opened.
+        internal bool OpenNewWindow(IDLWrapper idlwGiven) {
             // Check that the folder exists and is navigable.
             if(idlwGiven == null || !idlwGiven.Available || !idlwGiven.HasPath || !idlwGiven.IsReadyIfDrive || idlwGiven.IsLinkToDeadFolder) {
                 QTUtility.SoundPlay();
-                return;
+                return false;
             }
             
             // If the IDL is a link, resolve it.  Otherwise keep using the one we're given.
@@ -6103,7 +6117,7 @@ namespace QTTabBarLib {
                 // Recheck a few things
                 if(!idlw.Available || !idlw.HasPath || !idlw.IsReadyIfDrive || !idlw.IsFolder) {
                     QTUtility.SoundPlay();
-                    return;
+                    return false;
                 }
 
                 bool isFolderTreeVisible = ShellBrowser.IsFolderTreeVisible();    
@@ -6139,7 +6153,8 @@ namespace QTTabBarLib {
                 }
 
                 StaticReg.SkipNextCapture = true;
-                if(ShellBrowser.Navigate(idlw, wFlags) != 0) {
+                bool opened = ShellBrowser.Navigate(idlw, wFlags) == 0;
+                if(!opened) {
                     string failedPath = idlw.Path;
                     if(!string.IsNullOrWhiteSpace(failedPath))
                     {
@@ -6153,6 +6168,7 @@ namespace QTTabBarLib {
                     StaticReg.SkipNextCapture = false;
                 }
                 QTUtility.fRestoreFolderTree = false;
+                return opened;
             }
         }
 
@@ -7488,11 +7504,7 @@ namespace QTTabBarLib {
                 ResetTabDrag();
                 TryCallButtonBar(bbar => bbar.RefreshButtons());
                 if(openWindow) {
-                    using(IDLWrapper wrapper = new IDLWrapper(dragOutItem.CurrentIDL)) {
-                        if(wrapper.Available) {
-                            OpenNewWindow(wrapper);
-                        }
-                    }
+                    OpenTabInNewWindow(dragOutItem);
                 }
                 return;
             }
@@ -8269,7 +8281,8 @@ namespace QTTabBarLib {
         }
 
         // �رձ�ǩ�� ��������򲻹ر�
-        protected bool CloseTab(QTabItem closingTab, bool fCritical, bool fSkipSync = false)
+        // fMoved: the tab goes on in another window, so it isn't a recently closed one.
+        protected bool CloseTab(QTabItem closingTab, bool fCritical, bool fSkipSync = false, bool fMoved = false)
         {
             if (closingTab == null)
             {
@@ -8285,7 +8298,7 @@ namespace QTTabBarLib {
                 return false;
             }
             lstActivatedTabs.Remove(closingTab);
-            AddToHistory(closingTab);
+            if(!fMoved) AddToHistory(closingTab);
             tabControl1.TabPages.Remove(closingTab);
             closingTab.OnClose();
             if (closingTab != CurrentTab)
