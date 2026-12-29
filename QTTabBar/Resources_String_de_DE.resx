@@ -269,7 +269,7 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Tab look;Redesigned: a thin outline;Original;A custom tab image is always used instead of these.</value>
+    <value>Tab look;Redesigned;Original;If a custom tab image is used, it will override the chosen option here.</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:</value>
