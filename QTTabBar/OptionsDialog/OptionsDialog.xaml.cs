@@ -764,6 +764,17 @@ namespace QTTabBarLib {
             }
         }
 
+        // the first column of a tree starts further right, but its cells are still as wide as the column.
+        // this is the margin that keeps them inside, for the level of the row.
+        internal class LevelToMarginConverter : IValueConverter {
+            public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
+                return new Thickness(0, 0, 20 + 18 * (int)value, 0);
+            }
+            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) {
+                throw new NotSupportedException();
+            }
+        }
+
         // Converts an object to its class name.
         // You can create ObjectToTypeConverter instead of this,
         // but VS2010 WPF Designer would refuse an expression like {x:Type SomeClass+NestedClass}

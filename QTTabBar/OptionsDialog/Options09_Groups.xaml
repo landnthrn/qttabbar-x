@@ -103,6 +103,7 @@
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
                                 <DockPanel
+                                    Margin="{Binding Path=Level, RelativeSource={RelativeSource AncestorType={x:Type r:TreeListViewItem}}, Converter={StaticResource LevelToMarginConverter}}"
                                     VerticalAlignment="Center">
                                     <Image
                                         DockPanel.Dock="Left"
