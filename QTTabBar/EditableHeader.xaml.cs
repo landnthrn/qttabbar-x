@@ -144,11 +144,14 @@ namespace QTTabBarLib {
         }
 
         private void txtHeaderEdit_KeyDown(object sender, KeyEventArgs e) {
+            // handled, so that the keys don't also close the window.
             if(e.Key == Key.Enter) {
                 EndEdit();
+                e.Handled = true;
             }
             else if(e.Key == Key.Escape) {
                 EndEdit(true);
+                e.Handled = true;
             }
         }
 
