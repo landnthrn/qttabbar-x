@@ -136,7 +136,7 @@
     <value>Liste;Details;Kacheln;Standard</value>
   </data>
   <data name="DialogButtons" xml:space="preserve">
-    <value>OK;Abbrechen;&amp;Übernehmen;&amp;Standard;Zurücksetzen &amp;Seite;&amp;Alles Zurücksetzen;Zurücksetzen;Hinzufügen;Hinzufügen...;Entfernen;Optionen;Aktivieren;Deaktivieren;Rückgängig;Laden...;Speichern...</value>
+    <value>OK;Abbrechen;&amp;Übernehmen;&amp;Standard;Zurücksetzen &amp;Seite;&amp;Alles Zurücksetzen;Zurücksetzen;Hinzufügen;Hinzufügen;Entfernen;Optionen;Aktivieren;Deaktivieren;Rückgängig;Laden...;Speichern...</value>
   </data>
   <data name="DragDropToolTip" xml:space="preserve">
     <value>Kopieren nach:;Verschieben nach:;Verknüpfung erstellen in:</value>

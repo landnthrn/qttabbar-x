@@ -142,7 +142,7 @@
     <value>Lista;Detalhes;Lado a lado;Padrão</value>
   </data>
   <data name="DialogButtons" xml:space="preserve">
-    <value>OK;Cancelar;&amp;Aplicar;Pa&amp;drão;Resetar &amp;Página;&amp;Resetar Todos;Resetar;Adicionar;Adicionar...;Remover;Opções;Ativar;Desativar;Desfazer;Carregar...;Salvar...</value>
+    <value>OK;Cancelar;&amp;Aplicar;Pa&amp;drão;Resetar &amp;Página;&amp;Resetar Todos;Resetar;Adicionar;Adicionar;Remover;Opções;Ativar;Desativar;Desfazer;Carregar...;Salvar...</value>
   </data>
   <data name="DragDropToolTip" xml:space="preserve">
     <value>Copiar para:;Mover para:;Criar atalho em:</value>

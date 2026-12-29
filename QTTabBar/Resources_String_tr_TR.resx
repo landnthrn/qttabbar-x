@@ -142,7 +142,7 @@
     <value>Liste;Detaylar;Döşemeler;Varsayılan</value>
   </data>
   <data name="DialogButtons" xml:space="preserve">
-    <value>Tamam;İptal;&amp;Uygula;&amp;Varsayılan;&amp;Sayfayı Sıfırla;&amp;Hepsini Sıfırla;Sıfırla;Ekle;Ekle...;Sil;Seçenekler;Etkinleştir;Etkisizleştir;Geri al;Yükle...;Kaydet...</value>
+    <value>Tamam;İptal;&amp;Uygula;&amp;Varsayılan;&amp;Sayfayı Sıfırla;&amp;Hepsini Sıfırla;Sıfırla;Ekle;Ekle;Sil;Seçenekler;Etkinleştir;Etkisizleştir;Geri al;Yükle...;Kaydet...</value>
   </data>
   <data name="DragDropToolTip" xml:space="preserve">
     <value>Kopyala:;Taşı:;Kısayol oluştur:</value>

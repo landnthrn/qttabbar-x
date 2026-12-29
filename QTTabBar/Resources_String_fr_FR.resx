@@ -142,7 +142,7 @@
     <value>Liste;Détails;Tuiles;Défaut</value>
   </data>
   <data name="DialogButtons" xml:space="preserve">
-    <value>OK;Annuler;&amp;Appliquer;&amp;Défaut;Réinitialiser &amp;Page;&amp;Tout réinitialiser;Réinitialiser;Ajouter;Ajouter..;Supprimer;Options;Activer;Désactiver;Annuler;Charger...;Sauvegarder...</value>
+    <value>OK;Annuler;&amp;Appliquer;&amp;Défaut;Réinitialiser &amp;Page;&amp;Tout réinitialiser;Réinitialiser;Ajouter;Ajouter;Supprimer;Options;Activer;Désactiver;Annuler;Charger...;Sauvegarder...</value>
   </data>
   <data name="DragDropToolTip" xml:space="preserve">
     <value>Copier dans:;Déplacer dans:;Créer un raccourci dans:</value>

@@ -142,7 +142,7 @@
     <value>Lista;Detalles;Mosaicos;Predeterminado</value>
   </data>
   <data name="DialogButtons" xml:space="preserve">
-    <value>Aceptar;Cancelar;&amp;Aplicar;&amp;Predeterminado;Rest. &amp;Página;&amp;Rest. Todo;Restaurar;Añadir;Añadir...;Eliminar;Opciones;Activar;Desactivar;Deshacer;Cargar...;Guardar...</value>
+    <value>Aceptar;Cancelar;&amp;Aplicar;&amp;Predeterminado;Rest. &amp;Página;&amp;Rest. Todo;Restaurar;Añadir;Añadir;Eliminar;Opciones;Activar;Desactivar;Deshacer;Cargar...;Guardar...</value>
   </data>
   <data name="DragDropToolTip" xml:space="preserve">
     <value>Copiar a:;Mover a:;Crear acceso directo en:</value>

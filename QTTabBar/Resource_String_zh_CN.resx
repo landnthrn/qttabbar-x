@@ -136,7 +136,7 @@
     <value>列表;详细;平铺;默认</value>
   </data>
   <data name="DialogButtons" xml:space="preserve">
-    <value>确定;取消;应用(&amp;A);默认值(&amp;D);重置&amp;该页;&amp;重置所有;重置;添加;添加...;删除;选项;启用;禁用;撤销;加载...;保存...</value>
+    <value>确定;取消;应用(&amp;A);默认值(&amp;D);重置&amp;该页;&amp;重置所有;重置;添加;添加;删除;选项;启用;禁用;撤销;加载...;保存...</value>
   </data>
   <data name="DragDropToolTip" xml:space="preserve">
     <value>复制到:;移到:;建立快捷方式到:</value>

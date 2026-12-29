@@ -136,7 +136,7 @@
     <value>List;Details;Tiles;Default</value>
   </data>
   <data name="DialogButtons" xml:space="preserve">
-    <value>OK;Cancel;&amp;Apply;&amp;Default;Reset &amp;Page;&amp;Reset All;Reset;Add;Add...;Remove;Options;Enable;Disable;Undo;Load...;Save...</value>
+    <value>OK;Cancel;&amp;Apply;&amp;Default;Reset &amp;Page;&amp;Reset All;Reset;Add;Add;Remove;Options;Enable;Disable;Undo;Load...;Save...</value>
   </data>
   <data name="DragDropToolTip" xml:space="preserve">
     <value>Copy to:;Move to:;Create shortcut in:</value>
@@ -163,19 +163,19 @@
     <value>Change how Explorer Windows behave.;Single Window mode;Capture new Explorer windows as new tabs;Do not capture new Explorer windows;Default location for new windows and tabs;Session saving;Start a new session each time;Restore all tabs from the previous session;Restore only the locked tabs from the previous session;When the close button is clicked;Close the window;Close the current tab;Close all unlocked tabs;Send the window to the Task Tray on;Close;Minimize;Blue Plus Button</value>
   </data>
   <data name="Options_Page02_Tabs" xml:space="preserve">
-    <value>Change options related to tabs.;Open new tabs:;When the current tab is closed, switch to the:;Switch to new tabs immediately;Reuse existing tabs;Rename ambiguous tabs;When drag-hovering over a tab,;Switch to it;Show the Subfolder Tip menu;Tab icons;Show folder icons on tabs;Show the Subfolder Tip menu when the icon is clicked;Show the drive letter on the icon;Close button;Show close button on tabs;Only with the Alt key down;Only on mouse hover;Tab Bar;Show navigation buttons on the tab bar;On the left;On the right;Allow multiple rows of tabs;Always put the row with the active tab on the bottom;Left of the current tab;Right of the current tab;In the leftmost position;In the rightmost position;Tab to the left;Tab to the right;Leftmost tab;Rightmost tab;Last activated tab;Behavior;Animate tab switching</value>
+    <value>Change options related to tabs.;Open new tabs:;When the current tab is closed, switch to the:;Switch to new tabs immediately;Reuse existing tabs;Rename ambiguous tabs;When drag-hovering over a tab,;Switch to it;Show the subfolder tip menu;Tab icons;Show folder icons on tabs;Show the subfolder tip menu when the icon is clicked;Show the drive letter on the icon;Close button;Show close button on tabs;Only with the Alt key down;Only on mouse hover;Tab bar;Show navigation buttons on the tab bar;On the left;On the right;Allow multiple rows of tabs;Always put the row with the active tab on the bottom;Left of the current tab;Right of the current tab;In the leftmost position;In the rightmost position;Tab to the left;Tab to the right;Leftmost tab;Rightmost tab;Last activated tab;Behavior;Animate tab switching</value>
   </data>
   <data name="Options_Page03_Tweaks" xml:space="preserve">
     <value>Enable or disable tweaks to Explorer's List View.;Tweaks that can be used with either List View;Display column headers in all view modes (Windows Vista/7);Use the standard filesystem view for Library folders (Windows 7);Deselect file extension when renaming files (Windows XP);Cycle selection with F2 while renaming;Wrap around when moving the selection with the arrow keys;Backspace goes up one level (Windows Vista/7);Scrolling with mouse wheel while holding shift scrolls horizontally;Tweaks that can only be used with the older List View;Enable the older List View control (Windows 7);Full row selection in Details view;Show grid lines in Details view;Alternate row colors in Details view;Foreground color:;Background color:</value>
   </data>
   <data name="Options_Page04_Tooltips" xml:space="preserve">
-    <value>Change the behavior of Subfolder and Preview tooltips.;Subfolder Tips;Enable Subfolder Tips;Only with the Shift key is down;Show files;Show preview tooltips when mousing over menu items;Preview tooltips;Enable preview tooltips;Only with the Shift key is down;Show file information below images;Maximum Width x Height:;Font:;Text filetypes;Image and Video filetypes;Preview delay (ms):;Preview opacity:;Preview cache entries:;Clear preview cache;Display more detailed tooltip</value>
+    <value>Change the behavior of Subfolder and Preview tooltips.;Subfolder tips;Enable subfolder tips;Only with the Shift key is down;Show files;Show preview tooltips when mousing over menu items;Preview tooltips;Enable preview tooltips;Only with the Shift key is down;Show file information below images;Maximum Width x Height:;Font:;Text filetypes;Image and Video filetypes;Preview delay (ms):;Preview opacity:;Preview cache entries:;Clear preview cache;Display more detailed tooltip</value>
   </data>
   <data name="Options_Page05_General" xml:space="preserve">
     <value>General options for QTTabBar-X's behavior.;Taskbar integration;Show tab previews on the Taskbar;History;Keep history of closed tabs;Clear now;Keep history of opened files;Network;Network timeout (Enter 0 for system default):;Check for updates periodically;Check now;Export;Export Settings...;Clear file history?;Clear tab history?;Sound;Enable Sound;Enable Log</value>
   </data>
   <data name="Options_Page06_Appearance" xml:space="preserve">
-    <value>Change the appearance of tabs or the tab bar.;Tab image;Use custom tab image:;Sizing margins:;Overlap area:;Content margins:;Hit test transparent areas;Tab size;Height:;Min Width:;Max Width:;Sizing mode:;Full width;Same size;Tab text;Text Colors:;Shadow Colors:;Active Color;Inactive Color;Mouseover Color;Text Font:;Alignment:;Left;Center;Toolbar Background;Image;Solid color;Image each bar separately;Stretch mode:;Sizing margins:;Skin file;Import Skin...;Export Skin...;Stretch;True size;Tile</value>
+    <value>Change the appearance of tabs or the tab bar.;Tab image;Use custom tab image:;Sizing margins:;Overlap area:;Content margins:;Hit test transparent areas;Tab size;Height:;Min Width:;Max Width:;Sizing mode:;Full width;Same size;Tab text;Text Colors:;Shadow Colors:;Active Color;Inactive Color;Mouseover Color;Text Font:;Alignment:;Left;Center;Toolbar background;Image;Solid color;Image each bar separately;Stretch mode:;Sizing margins:;Skin file;Import Skin...;Export Skin...;Stretch;True size;Tile</value>
   </data>
   <data name="Options_TabButtonImages" xml:space="preserve">
     <value>Tab button images;Use custom close-button image:;Close-button offset (X, Y):;Use custom lock icon:;Lock-icon offset (X, Y):</value>
@@ -187,19 +187,19 @@
     <value>Change keyboard shortcuts.;Select an action from the list and press the key gesture you would like to bind to it.  Press Escape to clear the binding.;Other keyboard options;Show the Tab Switcher window when Ctrl + Tab is pressed;Action;Keystroke;This key is already assigned to:;Should it be reassigned?;Keystroke conflict</value>
   </data>
   <data name="Options_Page09_Groups" xml:space="preserve">
-    <value>Create and manage tab groups.;To assign a Shortcut Key to a group, select it and press the appropriate key gesture.  Press Escape to clear the binding.;Create New Group;Folder;Startup;Shortcut Key;New Group;Open group "{0}"</value>
+    <value>Create and manage tab groups.;To assign a Shortcut Key to a group, select it and press the appropriate key gesture.  Press Escape to clear the binding.;Create new group;Folder;Startup;Shortcut Key;New Group;Open group "{0}"</value>
   </data>
   <data name="Options_Page10_Apps" xml:space="preserve">
-    <value>Create shortcuts to commonly used files or applications.;To assign a Shortcut Key to an application, select it and press the appropriate key gesture.  Press Escape to clear the binding.;Create New Folder;Path:;Arguments:;Working Directory:;Application;Shortcut Key;The following keywords are replaced with double-quoted path strings at runtime.;Selected files.;Selected folders.;Selected files and folders.;Current folder.;Current folder if no selection, otherwise selected folder.;New Folder;Remove this folder and its contents?;Launch application "{0}"</value>
+    <value>Create shortcuts to commonly used files or applications.;To assign a Shortcut Key to an application, select it and press the appropriate key gesture.  Press Escape to clear the binding.;Create new folder;Path:;Arguments:;Working Directory:;Application;Shortcut Key;The following keywords are replaced with double-quoted path strings at runtime.;Selected files.;Selected folders.;Selected files and folders.;Current folder.;Current folder if no selection, otherwise selected folder.;New Folder;Remove this folder and its contents?;Launch application "{0}"</value>
   </data>
   <data name="Options_Page11_ButtonBar" xml:space="preserve">
-    <value>Customize the Button Bar.;Buttons;Button Bar Options;Large icons;Show labels on buttons;Lock the order of dropdown button menus;Lock the size of the search box;Custom Button Images</value>
+    <value>Customize the Button Bar.;Buttons;Button Bar options;Large icons;Show labels on buttons;Lock the order of dropdown button menus;Lock the size of the search box;Custom button images</value>
   </data>
   <data name="Options_Page12_Plugins" xml:space="preserve">
     <value>Manage third-party plugins.;Install a Plugin;(Disabled);by {0};{0} has been removed.;This plugin will be installed when you press OK or Apply.;This plugin will be enabled when you press OK or Apply.;This plugin will be disabled when you press OK or Apply.;Uninstalling this plugin will also uninstall the following plugins:;Proceed?;Enable all;Disable all</value>
   </data>
   <data name="Options_Page13_Language" xml:space="preserve">
-    <value>Change the language.;Main language;Use built-in language:;Use language file:;Plugin language files;Language File Editor;Show Language Editor...;Original;Translated;Reset all entries to their original value?;Error saving file.;简体中文;English;German</value>
+    <value>Change the language.;Main language;Use built-in language:;Use language file:;Plugin language files;Language file editor;Show Language Editor...;Original;Translated;Reset all entries to their original value?;Error saving file.;简体中文;English;German</value>
   </data>
   <data name="Options_Page14_About" xml:space="preserve">
     <value>View credits and version information.;Original code by {0};Lead Developer:;Other Developers:;Icons and graphics:;If you find QTTabBar useful, please consider making a small donation.;汉化修改：;Build by: {0}</value>
@@ -228,7 +228,7 @@
  "{0}".</value>
   </data>
   <data name="TabBar_NewGroup" xml:space="preserve">
-    <value>Create New Group;Group name:;Add all tabs</value>
+    <value>Create new group;Group name:;Add all tabs</value>
   </data>
   <data name="TabBar_Option_Genre" xml:space="preserve">
     <value>Window;Tabs;Tweaks;Tooltips;General;Appearance;Mouse;Drag &amp; Drop;Keys;Groups;Applications;Button Bar;Plugins;Language;About</value>
@@ -264,7 +264,7 @@
     <value>Tab look;Redesigned: a thin outline;Original;A custom tab image is always used instead of these.</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
-    <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:</value>
+    <value>Fluent glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:</value>
   </data>
   <data name="Options_DragTabs" xml:space="preserve">
     <value>Dragging a tab out;Tabs can be dragged out of the tab bar;Open it in a new window;Drag its folder on the disk (move, copy or shortcut);Hold Alt while dragging to do the other one.;When a tab opens in a new window;It leaves this window;It stays in both windows;Dragging a tab along the tab bar;Dragging changes the order of the tabs;Ctrl + drag copies the tab;Dropping files or folders onto a tab;They can be dropped onto a tab, into its folder;What a drop does:;Same as in Explorer;Copy;Move;Create a shortcut;Hovering over a tab while dragging:;Does nothing;Switches to the tab;Shows its subfolder menu;Hover time, in milliseconds:;Also accept folders dragged from this tab bar</value>
