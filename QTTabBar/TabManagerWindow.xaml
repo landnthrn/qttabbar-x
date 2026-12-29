@@ -190,8 +190,6 @@
                     Padding="4,3"/>
             </Grid>
             <UniformGrid Margin="-4,0" Rows="1">
-                <TextBox x:Name="txtGroup"
-                    Margin="4,0"/>
                 <Button
                     Click="btnCreateGroup_Click"
                     Content="{qt:Resx Key=TabBar_NewGroup, Index=0}"

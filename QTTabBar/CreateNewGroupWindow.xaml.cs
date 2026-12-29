@@ -26,6 +26,14 @@ namespace QTTabBarLib {
     internal partial class CreateNewGroupWindow : Window {
         private readonly QTabItem clickedTab;
         private readonly List<QTabItem> tabs;
+        // the name the group really got, after OK.
+        public string GroupName { get; private set; }
+
+        // for tabs that are already chosen.
+        public CreateNewGroupWindow(List<QTabItem> tabs, IntPtr owner) : this(tabs[0], tabs, owner) {
+            cmbTabs.SelectedIndex = 1;
+            cmbTabs.Visibility = lblTabs.Visibility = Visibility.Collapsed;
+        }
 
         public CreateNewGroupWindow(QTabItem clickedTab, IEnumerable<QTabItem> tabs, IntPtr owner) {
             this.clickedTab = clickedTab;
@@ -66,6 +74,7 @@ namespace QTTabBarLib {
             List<QTabItem> chosen = ChosenTabs(cmbTabs.SelectedIndex).ToList();
             GroupsManager.AddGroup(free, chosen.Select(tab => tab.CurrentPath),
                     chosen.Where(tab => tab.TabLocked).Select(tab => tab.CurrentPath));
+            GroupName = free;
             DialogResult = true;
         }
     }

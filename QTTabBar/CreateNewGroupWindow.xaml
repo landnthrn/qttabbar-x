@@ -60,7 +60,7 @@
                 Margin="0,4"
                 MinHeight="28"
                 TextChanged="txtName_TextChanged"/>
-            <Label
+            <Label x:Name="lblTabs"
                 Content="{qt:Resx Key=NewGroup_Tabs, Index=0}"
                 Grid.Row="1"
                 Margin="0,4,12,4"/>

@@ -159,18 +159,8 @@ namespace QTTabBarLib {
         }
 
         private void btnCreateGroup_Click(object sender, RoutedEventArgs e) {
-            string name = txtGroup.Text.Trim(), free = name;
-            if(name.Length == 0) {
-                txtGroup.Focus();
-                return;
-            }
-            for(int i = 1; GroupsManager.GetGroup(free) != null; i++) {
-                free = name + " (" + i + ")";
-            }
-            GroupsManager.AddGroup(free, TickedTabs.Select(tab => tab.CurrentPath),
-                    TickedTabs.Where(tab => tab.TabLocked).Select(tab => tab.CurrentPath));
-            txtGroup.Text = "";
-            txtStatus.Text = Text(17, free);
+            CreateNewGroupWindow window = new CreateNewGroupWindow(TickedTabs, new WindowInteropHelper(this).Handle);
+            if(window.ShowDialog() == true) txtStatus.Text = Text(17, window.GroupName);
         }
 
         private void btnAddToGroup_Click(object sender, RoutedEventArgs e) {
