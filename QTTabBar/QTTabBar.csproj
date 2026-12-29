@@ -522,6 +522,7 @@
     <Compile Include="MenuColors.cs" />
     <Compile Include="DefaultButtonBar.cs" />
     <Compile Include="ExtraPluginIds.cs" />
+    <Compile Include="FoldersDialog.cs" />
     <Compile Include="RestoredTabs.cs" />
     <Compile Include="AccentColor.cs" />
     <Compile Include="OpenHere.cs" />

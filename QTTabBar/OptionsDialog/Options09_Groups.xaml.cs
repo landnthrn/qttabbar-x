@@ -122,8 +122,8 @@ namespace QTTabBarLib {
                     .Select(item => (GroupEntry)(item.ParentItem ?? item)).Distinct().ToList();
             if(groups.Count == 0 && !newGroup) return;
 
-            FolderBrowserDialogEx dlg = new FolderBrowserDialogEx();
-            if(dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+            IList<string> paths = FoldersDialog.Show(Window.GetWindow(this));
+            if(paths.Count == 0) return;
 
             if(newGroup) {
                 GroupEntry group = new GroupEntry(QTUtility.TextResourcesDic["Options_Page09_Groups"][6]);
@@ -133,11 +133,12 @@ namespace QTTabBarLib {
             List<FolderEntry> added = new List<FolderEntry>();
             foreach(GroupEntry group in groups) {
                 FolderEntry above = group.Folders.LastOrDefault(f => f.IsMarked);
-                FolderEntry folder = new FolderEntry(dlg.SelectedPath);
-                if(RowMoves.WithoutKnown(new[] { folder }, group.Folders, f => f.Path).Count == 0) continue;
-                group.Folders.Insert(above == null ? group.Folders.Count : group.Folders.IndexOf(above) + 1, folder);
-                group.IsExpanded = true;
-                added.Add(folder);
+                int index = above == null ? group.Folders.Count : group.Folders.IndexOf(above) + 1;
+                List<FolderEntry> folders = RowMoves.WithoutKnown(
+                        paths.Select(path => new FolderEntry(path)), group.Folders, f => f.Path);
+                foreach(FolderEntry folder in folders) group.Folders.Insert(index++, folder);
+                if(folders.Count > 0) group.IsExpanded = true;
+                added.AddRange(folders);
             }
             tvwGroups.Focus();
             if(newGroup) {
