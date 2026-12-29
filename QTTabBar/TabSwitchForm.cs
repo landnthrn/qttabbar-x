@@ -171,6 +171,7 @@ namespace QTTabBarLib {
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             Image image = GetImage(tab);
             if(image != null) g.DrawImage(image, icon);
+            if(tab.fLocked) LockIcon.Draw(g, icon);
 
             Rectangle name = Rectangle.FromLTRB(icon.Right + S(8), row.Y, row.Right - S(8), row.Bottom);
             TextRenderer.DrawText(g, tab.strDisplay, font, name, colors.Text, Flags | TextFormatFlags.EndEllipsis);
@@ -269,11 +270,13 @@ namespace QTTabBarLib {
         public readonly string strDisplay;
         public readonly string strImageKey;
         public readonly string strPath;
+        public readonly bool fLocked;
 
-        public PathData(string strDisplay, string strPath, string strImageKey) {
+        public PathData(string strDisplay, string strPath, string strImageKey, bool fLocked) {
             this.strDisplay = strDisplay;
             this.strPath = strPath;
             this.strImageKey = strImageKey;
+            this.fLocked = fLocked;
         }
     }
 }

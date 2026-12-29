@@ -6945,7 +6945,7 @@ namespace QTTabBarLib {
                     if(!string.IsNullOrEmpty(item.Comment)) {
                         strDisplay += str + item.Comment;
                     }
-                    lstPaths.Add(new PathData(strDisplay, item.CurrentPath, item.ImageKey));
+                    lstPaths.Add(new PathData(strDisplay, item.CurrentPath, item.ImageKey, item.TabLocked));
                 }
                 tabSwitcher.ShowSwitcher(ExplorerHandle, tabControl1.SelectedIndex, lstPaths);
             }
