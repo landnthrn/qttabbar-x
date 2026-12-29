@@ -190,16 +190,12 @@ namespace QTTabBarLib {
                 ofd.Multiselect = true;
 
                 if(System.Windows.Forms.DialogResult.OK != ofd.ShowDialog()) return;
-                bool fFirst = true;
                 foreach(string path in ofd.FileNames) {
                     PluginAssembly pa = new PluginAssembly(path);
                     if(!pa.PluginInfosExist) continue;
                     CreatePluginEntry(pa, true);
-                    if(!fFirst) continue;
-                    fFirst = false;
-                    lstPluginView.SelectedItem = CurrentPlugins[CurrentPlugins.Count - 1];
-                    lstPluginView.ScrollIntoView(lstPluginView.SelectedItem);
                 }
+                if(lstPluginView.SelectedItem != null) lstPluginView.ScrollIntoView(lstPluginView.SelectedItem);
             }
         }
 
@@ -254,6 +250,25 @@ namespace QTTabBarLib {
             }
         }
 
+        // by name, or with the enabled or disabled ones first. they count as they will be after OK or apply.
+        private int Compare(PluginEntry a, PluginEntry b) {
+            if(cmbSort.SelectedIndex > 0 && a.WillBeEnabled != b.WillBeEnabled) {
+                return a.WillBeEnabled == (cmbSort.SelectedIndex == 1) ? -1 : 1;
+            }
+            return string.Compare(a.Title, b.Title, true);
+        }
+
+        private void cmbSort_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            if(CurrentPlugins == null) return;
+            List<PluginEntry> sorted = CurrentPlugins.ToList();
+            sorted.Sort(Compare);
+            for(int i = 0; i < sorted.Count; i++) {
+                int at = CurrentPlugins.IndexOf(sorted[i]);
+                if(at != i) CurrentPlugins.Move(at, i);
+            }
+            if(sorted.Count > 0) lstPluginView.ScrollIntoView(sorted[0]);
+        }
+
         private void CreatePluginEntry(PluginAssembly pa, bool fAddedByUser) {
             if(!pa.PluginInfosExist || CurrentPlugins.Any(pe => pe.Path == pa.Path)) {
                 return;
@@ -267,8 +282,9 @@ namespace QTTabBarLib {
                     // Check the file exists by qwop ?
                     PluginEntry entry = new PluginEntry(this, pi, pa) { InstallOnClose = fAddedByUser };
                     int i = 0;
-                    while (i < CurrentPlugins.Count && string.Compare(CurrentPlugins[i].Title, entry.Title, true) <= 0) ++i;
+                    while (i < CurrentPlugins.Count && Compare(CurrentPlugins[i], entry) <= 0) ++i;
                     CurrentPlugins.Insert(i, entry);
+                    if(fAddedByUser) lstPluginView.SelectedItem = entry;
                 }
             }
         }
@@ -300,6 +316,9 @@ namespace QTTabBarLib {
             public bool InstallOnClose { get; set; }
             public bool UninstallOnClose { get; set; }
             public bool Enabled { get { return PluginInfo.Enabled; } set { PluginInfo.Enabled = value; } }
+            public bool WillBeEnabled {
+                get { return !UninstallOnClose && (EnableOnClose || InstallOnClose || Enabled && !DisableOnClose); }
+            }
             public string PluginID { get { return PluginInfo.PluginID; } }
             public string Path { get { return PluginInfo.Path; } }
             public Visibility StatusVisibility { get {
