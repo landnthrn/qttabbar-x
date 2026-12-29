@@ -236,7 +236,7 @@ namespace QTTabBarLib {
             SetColor(colors, "OptText",        dark ? "#EBEBEB" : "#1C1C1E");
             SetColor(colors, "OptDim",         dark ? "#96969B" : "#6B6B72");
 
-            System.Drawing.Color accent = AccentColor.System;
+            System.Drawing.Color accent = AccentColor.Current;
             System.Drawing.Color back = dark ? System.Drawing.Color.FromArgb(38, 38, 41) : System.Drawing.Color.White;
             System.Drawing.Color text = dark ? System.Drawing.Color.FromArgb(235, 235, 235) : System.Drawing.Color.FromArgb(28, 28, 30);
             System.Drawing.Color fill = AccentColor.Fill(accent, back);
@@ -394,6 +394,7 @@ namespace QTTabBarLib {
             ConfigManager.LoadedConfig = QTUtility2.DeepClone(WorkingConfig);
             ConfigManager.WriteConfig();
             ConfigManager.UpdateConfig();
+            ApplyColors(this, QTUtility.InNightMode);
         }
 
         private void CategoryListBoxItem_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e) {

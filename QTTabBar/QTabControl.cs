@@ -688,7 +688,7 @@ namespace QTTabBarLib {
                 return;
             }
 
-            Color baseColor = AccentColor.Fill(AccentColor.System,
+            Color baseColor = AccentColor.Fill(AccentColor.Current,
                     QTUtility.InNightMode ? Color.FromArgb(32, 32, 32) : Color.WhiteSmoke);
             using(Pen glow = new Pen(Color.FromArgb(80, baseColor), 5f))
             using(Pen line = new Pen(Color.FromArgb(210, baseColor), 2f)) {

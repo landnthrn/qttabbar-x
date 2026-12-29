@@ -289,4 +289,7 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
   <data name="Options_Session" xml:space="preserve">
     <value>Merge duplicate tabs when restoring</value>
   </data>
+  <data name="Options_Accent" xml:space="preserve">
+    <value>QTTabBar-X accent color;Windows accent color;Custom color:</value>
+  </data>
 </root>

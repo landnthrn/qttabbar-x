@@ -292,4 +292,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
   <data name="Options_Session" xml:space="preserve">
     <value>Merge duplicate tabs when restoring</value>
   </data>
+  <data name="Options_Accent" xml:space="preserve">
+    <value>QTTabBar-X accent color;Windows accent color;Custom color:</value>
+  </data>
 </root>

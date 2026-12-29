@@ -32,11 +32,11 @@ namespace QTTabBarLib {
 
         // checked entries.
         internal Color Marked {
-            get { return AccentColor.Mark(AccentColor.System, Back, Text); }
+            get { return AccentColor.Mark(AccentColor.Current, Back, Text); }
         }
 
         internal Color Accent {
-            get { return AccentColor.Fill(AccentColor.System, Back); }
+            get { return AccentColor.Fill(AccentColor.Current, Back); }
         }
 
         internal static MenuColors Current {

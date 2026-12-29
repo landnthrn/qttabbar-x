@@ -645,6 +645,8 @@ namespace QTTabBarLib {
             public bool RebarImageSeperateBars   { get; set; }
             public Padding RebarSizeMargin       { get; set; }
             public bool OriginalTabLook          { get; set; }
+            public bool UseCustomAccentColor     { get; set; }
+            public Color CustomAccentColor       { get; set; }
             public bool UseFluentExplorerGlass   { get; set; }
             public int FluentGlassAddressMode    { get; set; }
             public int FluentGlassAddressExtraPixels { get; set; }
@@ -735,6 +737,7 @@ namespace QTTabBarLib {
                 RebarImageSeperateBars = false;
                 RebarSizeMargin = Padding.Empty;
                 UseFluentExplorerGlass = true;
+                CustomAccentColor = AccentColor.Fallback;
                 FluentGlassAddressMode = 1;
                 FluentGlassAddressExtraPixels = 40;
                 FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);

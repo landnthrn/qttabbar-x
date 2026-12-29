@@ -3,13 +3,14 @@ using System.Drawing;
 using QTTabBarLib.Interop;
 
 namespace QTTabBarLib {
-    // windows' accent color, and the shades of it that stay readable on a given background.
+    // windows' accent color or the user's own one, and the shades of it that stay readable on a given background.
     internal static class AccentColor {
         // used when windows gives no color.
-        private static readonly Color Fallback = Color.FromArgb(109, 73, 253);
+        internal static readonly Color Fallback = Color.FromArgb(109, 73, 253);
 
-        internal static Color System {
+        internal static Color Current {
             get {
+                if(Config.Skin.UseCustomAccentColor) return Config.Skin.CustomAccentColor;
                 try {
                     uint color;
                     bool opaque;

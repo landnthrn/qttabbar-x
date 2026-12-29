@@ -46,6 +46,28 @@
                 Style="{StaticResource PageHeaderStyle}"/>
         </DockPanel>
         <Label
+            Content="{qt:Resx Key=Options_Accent, Index=0}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <RadioButton
+            Content="{qt:Resx Key=Options_Accent, Index=1}"
+            GroupName="Accent"
+            IsChecked="{Binding Path=UseCustomAccentColor, Converter={StaticResource BoolInverterConverter}}"
+            Style="{StaticResource RadioStyle}"/>
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="radCustomAccent"
+                Content="{qt:Resx Key=Options_Accent, Index=2}"
+                GroupName="Accent"
+                IsChecked="{Binding Path=UseCustomAccentColor}"
+                Style="{StaticResource RadioStyle}"/>
+            <Button
+                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                Click="btnColorChoose_Click"
+                IsEnabled="{Binding Path=IsChecked, ElementName=radCustomAccent}"
+                Margin="12,0,0,0"
+                Style="{StaticResource ColorButtonStyle}"
+                Tag="{Binding Path=CustomAccentColor, Mode=TwoWay}"/>
+        </StackPanel>
+        <Label
             Content="{qt:Resx Key=Options_TabLook, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <RadioButton
