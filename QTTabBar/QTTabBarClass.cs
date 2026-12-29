@@ -1475,7 +1475,7 @@ namespace QTTabBarLib {
                     tsmiHistory.DropDown.ResumeLayout();
                     contextMenuTab.Items.Remove(menuTextBoxTabAlias);
                     if(!Config.Tabs.RenameAmbTabs) {
-                        contextMenuTab.Items.Insert(contextMenuTab.Items.IndexOf(tsmiCopy) + 1, menuTextBoxTabAlias);
+                        contextMenuTab.Items.Insert(contextMenuTab.Items.IndexOf(tsmiCreateWindow) + 1, menuTextBoxTabAlias);
                         if(ContextMenuedTab.Comment.Length > 0) {
                             menuTextBoxTabAlias.Text = ContextMenuedTab.Comment;
                             menuTextBoxTabAlias.ForeColor = MenuColors.Current.Text;
@@ -4875,7 +4875,7 @@ namespace QTTabBarLib {
                     tsmiCloseLeft = new ToolStripMenuItem(QTUtility.ResMain[2]);
                     tsmiCloseAllButThis = new ToolStripMenuItem(QTUtility.ResMain[3]);
                     tsmiAddToGroup = new ToolStripMenuItem(QTUtility.ResMain[4]);
-                    tsmiCreateGroup = new ToolStripMenuItem(QTUtility.ResMain[5] + "...");
+                    tsmiCreateGroup = new ToolStripMenuItem(QTUtility.ResMain[5]);
                     tsmiLockThis = new ToolStripMenuItem(QTUtility.ResMain[6]);
                     tsmiCloneThis = new ToolStripMenuItem(QTUtility.ResMain[7]);
                     tsmiCreateWindow = new ToolStripMenuItem(QTUtility.ResMain[8]);
@@ -4893,14 +4893,15 @@ namespace QTTabBarLib {
 
                     menuTextBoxTabAlias = new ToolStripTextBox();
                     tssep_Tab1 = new ToolStripSeparator();
+                    tssep_Tab2 = new ToolStripSeparator();
                     tssep_Tab3 = new ToolStripSeparator();
                     contextMenuTab.SuspendLayout();
                     contextMenuTab.Items[0].Dispose();
                     contextMenuTab.Items.AddRange(new ToolStripItem[] { 
                         tsmiClose, tsmiCloseRight, tsmiCloseLeft, tsmiCloseAllButThis, 
-                        tssep_Tab1, tsmiLockThis, tsmiCloneThis, tsmiCreateWindow, tsmiCopy,
-                        tsmiAddToGroup, tsmiCreateGroup, tsmiTabOrder, tsmiHistory,
-                        tssep_Tab3, tsmiProp, tsmiOpenPowerShell, tsmiOpenCmd,
+                        tssep_Tab1, tsmiLockThis, tsmiCloneThis, tsmiCreateWindow,
+                        tssep_Tab2, tsmiAddToGroup, tsmiCreateGroup, tsmiTabOrder, tsmiHistory,
+                        tssep_Tab3, tsmiProp, tsmiCopy, tsmiOpenPowerShell, tsmiOpenCmd,
                         // enableApiHook
                     });
 
@@ -4926,6 +4927,7 @@ namespace QTTabBarLib {
                     menuTextBoxTabAlias.KeyPress += menuTextBoxTabAlias_KeyPress;
                     tsmiTabOrder.DropDown = new ContextMenuStripEx(components, false);
                     tssep_Tab1.Enabled = false;
+                    tssep_Tab2.Enabled = false;
                     tssep_Tab3.Enabled = false;
                     contextMenuTab.ResumeLayout(false);
                 }
@@ -4936,7 +4938,7 @@ namespace QTTabBarLib {
                     tsmiCloseLeft.Text = QTUtility.ResMain[2];
                     tsmiCloseAllButThis.Text = QTUtility.ResMain[3];
                     tsmiAddToGroup.Text = QTUtility.ResMain[4];
-                    tsmiCreateGroup.Text = QTUtility.ResMain[5] + "...";
+                    tsmiCreateGroup.Text = QTUtility.ResMain[5];
                     tsmiLockThis.Text = QTUtility.ResMain[6];
                     tsmiCloneThis.Text = QTUtility.ResMain[7];
                     tsmiCreateWindow.Text = QTUtility.ResMain[8];
