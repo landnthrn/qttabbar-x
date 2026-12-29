@@ -523,6 +523,7 @@
     <Compile Include="ExtraPluginIds.cs" />
     <Compile Include="AccentColor.cs" />
     <Compile Include="OpenHere.cs" />
+    <Compile Include="LockIcon.cs" />
     <Compile Include="PathShortener.cs" />
     <Compile Include="PathText.cs" />
     <Compile Include="RowList.cs" />

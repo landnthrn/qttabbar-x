@@ -132,6 +132,14 @@ namespace QTTabBarLib {
             rows.Remove(rows.OutermostMarked());
         }
 
+        // locks all selected tabs, or unlocks them when all are locked. a group stands for all its tabs.
+        private void btnGroupsLock_Click(object sender, RoutedEventArgs e) {
+            List<FolderEntry> tabs = rows.Marked<FolderEntry>()
+                    .Concat(rows.Marked<GroupEntry>().SelectMany(g => g.Folders)).Distinct().ToList();
+            bool locked = tabs.Any(f => !f.Locked);
+            foreach(FolderEntry tab in tabs) tab.Locked = locked;
+        }
+
         private void DropRows(RowLanding landing, IList moving, bool copy) {
             GroupEntry group = landing.Parent as GroupEntry;
             if(group == null) {
@@ -183,9 +191,14 @@ namespace QTTabBarLib {
                     return QTUtility2.MakePathDisplayText(Path, true);
                 }
             }
-            public Image Icon {
+            public Image PlainIcon {
                 get {
                     return QTUtility.GetIcon(Path, false).ToBitmap();
+                }
+            }
+            public Image Icon {
+                get {
+                    return Locked ? LockIcon.On(PlainIcon) : PlainIcon;
                 }
             }
             public bool IsVirtualFolder {
@@ -245,7 +258,7 @@ namespace QTTabBarLib {
             }
 
             private void RefreshIcon() {
-                Icon = Folders.Count == 0 ? QTUtility.ImageListGlobal.Images["folder"] : Folders.First().Icon;
+                Icon = Folders.Count == 0 ? QTUtility.ImageListGlobal.Images["folder"] : Folders.First().PlainIcon;
             }
 
             public GroupEntry(string name, Keys shortcutKey, bool startup, IEnumerable<FolderEntry> folders) {

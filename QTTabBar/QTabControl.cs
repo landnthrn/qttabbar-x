@@ -1893,7 +1893,7 @@ namespace QTTabBarLib {
             }
         }
 
-        private static Bitmap LoadBitmapWithoutLock(string path) {
+        internal static Bitmap LoadBitmapWithoutLock(string path) {
             using(Bitmap source = new Bitmap(path)) {
                 Bitmap result = new Bitmap(source);
                 if(Path.GetExtension(path).PathEquals(".bmp")) {
