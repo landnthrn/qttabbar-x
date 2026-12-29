@@ -17,10 +17,10 @@ namespace QTTabBarLib {
             set { WriteProp("SkipNextCapture", value ? 1 : 0); }
         }
 
-        // the folder of a locked tab that is moving to the new window that is about to open.
-        internal static string MovedLockedTab {
-            get { return (string)ReadProp("MovedLockedTab") ?? ""; }
-            set { WriteProp("MovedLockedTab", value); }
+        // tabs for the new window that is about to open, see the class MovedTabs.
+        internal static string[] MovedTabs {
+            get { return ReadProp("MovedTabs") as string[] ?? new string[0]; }
+            set { WriteProp("MovedTabs", value); }
         }
 
         internal static UniqueList<string> ExecutedPathsList = new UniqueList<string>(16); // todo

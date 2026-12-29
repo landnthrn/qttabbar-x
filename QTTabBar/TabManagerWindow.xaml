@@ -149,6 +149,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="1.35*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
@@ -170,15 +171,21 @@
                     Margin="4,0"
                     Padding="4,3"/>
                 <Button
+                    Click="btnNewWindow_Click"
+                    Content="{qt:Resx Key=TabManager, Index=7}"
+                    Grid.Column="3"
+                    Margin="4,0"
+                    Padding="4,3"/>
+                <Button
                     Click="btnSeparateWindows_Click"
                     Content="{qt:Resx Key=TabManager, Index=8}"
-                    Grid.Column="3"
+                    Grid.Column="4"
                     Margin="4,0"
                     Padding="4,3"/>
                 <Button
                     Click="btnCloseTabs_Click"
                     Content="{qt:Resx Key=TabManager, Index=9}"
-                    Grid.Column="4"
+                    Grid.Column="5"
                     Margin="4,0"
                     Padding="4,3"/>
             </Grid>

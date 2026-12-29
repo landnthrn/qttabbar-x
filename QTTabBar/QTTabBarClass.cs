@@ -1375,7 +1375,7 @@ namespace QTTabBarLib {
                     CloneTabButton(ContextMenuedTab, null, true, -1);
                 }
                 else if(e.ClickedItem == tsmiCreateWindow) {
-                    OpenTabInNewWindow(ContextMenuedTab);
+                    OpenTabsInNewWindow(new List<QTabItem> { ContextMenuedTab });
                 }
                 else if(e.ClickedItem == tsmiCopy) {
                     string currentPath = ContextMenuedTab.CurrentPath;
@@ -2268,17 +2268,49 @@ namespace QTTabBarLib {
             return path.Length == 0 || QTUtility2.IsShellPathButNotFileSystem(path) ? null : path;
         }
 
-        // opens the tab in a new window. depending on the setting, it leaves this one.
-        internal void OpenTabInNewWindow(QTabItem tab) {
-            bool move = Config.DragDrop.TabLeavesWindow && tabControl1.TabCount > 1;
-            using(IDLWrapper wrapper = new IDLWrapper(tab.CurrentIDL)) {
-                StaticReg.MovedLockedTab = move && tab.TabLocked ? wrapper.Path ?? "" : "";
+        // opens tabs together in a new window, with their locks. depending on the setting, they leave this one,
+        // unless it would have no tab left.
+        private void OpenTabsInNewWindow(List<QTabItem> tabs) {
+            bool move = Config.DragDrop.TabLeavesWindow && tabControl1.TabCount > tabs.Count;
+            // tabs whose folder is gone stay here.
+            if(tabs.Count > 1) {
+                tabs = tabs.Where(tab => {
+                    using(IDLWrapper wrapper = new IDLWrapper(tab.CurrentPath)) return wrapper.Available;
+                }).ToList();
+            }
+            if(tabs.Count == 0) {
+                QTUtility.SoundPlay();
+                return;
+            }
+            using(IDLWrapper wrapper = new IDLWrapper(tabs[0].CurrentIDL)) {
+                StaticReg.MovedTabs = MovedTabs.Write(tabs.Select((tab, i) =>
+                        new KeyValuePair<string, bool>(i == 0 ? wrapper.Path : tab.CurrentPath, tab.TabLocked)));
                 if(!OpenNewWindow(wrapper)) {
-                    StaticReg.MovedLockedTab = "";
+                    StaticReg.MovedTabs = new string[0];
                     return;
                 }
             }
-            if(move) CloseTab(tab, true, false, true);
+            if(move) CloseTabs(tabs, true, true);
+        }
+
+        // the rest of the tabs that came with the folder this window was opened with.
+        private void TakeMovedTabs(string path) {
+            string[] saved = StaticReg.MovedTabs;
+            if(saved.Length == 0) return;
+            StaticReg.MovedTabs = new string[0];
+            List<KeyValuePair<string, bool>> tabs = MovedTabs.Read(saved, path);
+            for(int i = 0; i < tabs.Count; i++) {
+                QTabItem tab = CurrentTab;
+                if(i > 0) {
+                    using(IDLWrapper wrapper = new IDLWrapper(tabs[i].Key)) {
+                        if(!wrapper.Available) continue;
+                        tab = CreateNewTab(wrapper);
+                    }
+                    int index = tabControl1.TabPages.IndexOf(tab);
+                    if(index < tabControl1.TabCount - 1) tabControl1.TabPages.Relocate(index, tabControl1.TabCount - 1);
+                }
+                if(tabs[i].Value) tab.TabLocked = true;
+            }
         }
 
         // todo: clean, enum.
@@ -2450,13 +2482,9 @@ namespace QTTabBarLib {
             {
                 QTUtility2.log("DoFirstNavigation !Config.Window.CaptureNewWindows || StaticReg.SkipNextCapture");
                 StaticReg.SkipNextCapture = false;
-                string movedLockedTab = StaticReg.MovedLockedTab;
-                if(movedLockedTab.Length > 0) {
-                    StaticReg.MovedLockedTab = "";
-                    if(movedLockedTab.PathEquals(path)) CurrentTab.TabLocked = true;
-                }
                 AddStartUpTabs(string.Empty, path);
                 MoveStartTabToEnd();
+                TakeMovedTabs(path);
                 InitializeOpenedWindow();
             }
             else if(path.StartsWith(QTUtility.ResMisc[0]) ||
@@ -7401,7 +7429,7 @@ namespace QTTabBarLib {
                 ResetTabDrag();
                 TryCallButtonBar(bbar => bbar.RefreshButtons());
                 if(openWindow) {
-                    OpenTabInNewWindow(dragOutItem);
+                    OpenTabsInNewWindow(new List<QTabItem> { dragOutItem });
                 }
                 return;
             }
@@ -8259,7 +8287,7 @@ namespace QTTabBarLib {
             return true;
         }
 
-        protected void CloseTabs(IEnumerable<QTabItem> tabs, bool fCritical = false)
+        protected void CloseTabs(IEnumerable<QTabItem> tabs, bool fCritical = false, bool fMoved = false)
         {
             tabControl1.SetRedraw(false);
             bool closeCurrent = false;
@@ -8268,11 +8296,11 @@ namespace QTTabBarLib {
                 if (tab == CurrentTab)
                     closeCurrent = true;
                 else
-                    CloseTab(tab, fCritical, true);
+                    CloseTab(tab, fCritical, true, fMoved);
             }
             if (closeCurrent)
             {
-                CloseTab(CurrentTab, fCritical);
+                CloseTab(CurrentTab, fCritical, false, fMoved);
             }
             else
             {

@@ -34,6 +34,7 @@ namespace QTTabBarLib {
                 TabManagerWindow window = new TabManagerWindow(tabControl1.TabPages, clickedTab ?? CurrentTab, ExplorerHandle) {
                     Reorder = OrderTabs,
                     Clone = tabs => tabs.ForEach(tab => CloneTabButton(tab, null, false, -1)),
+                    OpenTogether = tabs => OpenTabsInNewWindow(tabs),
                     OpenSeparately = OpenInSeparateWindows,
                     CloseAll = CloseChosenTabs
                 };
@@ -75,7 +76,7 @@ namespace QTTabBarLib {
         private void OpenNextWindow() {
             if(tabsForWindows.Count > 0 && !IsDisposed) {
                 QTabItem tab = tabsForWindows.Dequeue();
-                if(tabControl1.TabPages.Contains(tab)) OpenTabInNewWindow(tab);
+                if(tabControl1.TabPages.Contains(tab)) OpenTabsInNewWindow(new List<QTabItem> { tab });
             }
             if(tabsForWindows.Count > 0 && !IsDisposed || timerForWindows == null) return;
             timerForWindows.Dispose();

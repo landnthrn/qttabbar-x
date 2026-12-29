@@ -37,7 +37,7 @@ namespace QTTabBarLib {
         // these work right away.
         public Action<List<QTabItem>> Reorder;
         // these close the window first. the chosen one is in Afterwards.
-        public Action<List<QTabItem>> Clone, OpenSeparately, CloseAll;
+        public Action<List<QTabItem>> Clone, OpenTogether, OpenSeparately, CloseAll;
         public Action Afterwards { get; private set; }
 
         public TabManagerWindow(IEnumerable<QTabItem> tabs, QTabItem clickedTab, IntPtr owner) {
@@ -144,6 +144,10 @@ namespace QTTabBarLib {
 
         private void btnClone_Click(object sender, RoutedEventArgs e) {
             CloseAnd(Clone);
+        }
+
+        private void btnNewWindow_Click(object sender, RoutedEventArgs e) {
+            CloseAnd(OpenTogether);
         }
 
         private void btnSeparateWindows_Click(object sender, RoutedEventArgs e) {
