@@ -1180,7 +1180,7 @@ namespace QTTabBarLib {
                 Width = 12;
 
                 // ���ѡ�еĲ˵�������Ĭ��Ϊ0. �´δ򿪵�ʱ���Զ���λ��������
-                lstSelectedIndex = 0;
+                lstSelectedIndex = 4; // general
             }
         }
     }

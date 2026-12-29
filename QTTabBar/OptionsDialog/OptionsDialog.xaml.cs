@@ -129,7 +129,9 @@ namespace QTTabBarLib {
                 dialog.Show();
 
                 if (dialog.lstCategories != null && dialog.WorkingConfig != null) {
-                    dialog.lstCategories.SelectedIndex = dialog.WorkingConfig.desktop.lstSelectedIndex;
+                    // saved as the number of the page, which stays the same when the order changes.
+                    dialog.lstCategories.SelectedItem = dialog.tabbedPanel.Items.Cast<object>()
+                            .FirstOrDefault(tab => ((OptionsDialogTab)tab).Index == dialog.WorkingConfig.desktop.lstSelectedIndex) ?? dialog.tabbedPanel.Items[0];
                 }
 
                 Dispatcher.Run();
@@ -174,23 +176,22 @@ namespace QTTabBarLib {
                 this.Title = string.Format("{0} {1} Stable", this.Title.Trim(), assemblyVersion);
 
              //   QTUtility2.log("set title end");           
-                int i = 0;
                 tabbedPanel.ItemsSource = new OptionsDialogTab[] {
-                    new Options01_Window        { Index = i++},
-                    new Options02_Tabs          { Index = i++},
-                    new Options03_Tweaks        { Index = i++},
-                    new Options04_Tooltips      { Index = i++},
-                    new Options05_General       { Index = i++},
-                    new Options06_Appearance    { Index = i++},
-                    new Options07_Mouse         { Index = i++},
-                    new Options15_DragDrop      { Index = i++},
-                    new Options08_Keys          { Index = i++},
-                    new Options09_Groups        { Index = i++}, // can not use dll
-                    new Options10_Apps          { Index = i++},
-                    new Options11_ButtonBar     { Index = i++},
-                    new Options12_Plugins       { Index = i++},
-                    new Options13_Language      { Index = i++},
-                    new Options14_About         { Index = i}
+                    new Options05_General        { Index = 4 },
+                    new Options06_Appearance     { Index = 5 },
+                    new Options04_Tooltips       { Index = 3 },
+                    new Options01_Window         { Index = 0 },
+                    new Options02_Tabs           { Index = 1 },
+                    new Options03_Tweaks         { Index = 2 },
+                    new Options08_Keys           { Index = 8 },
+                    new Options07_Mouse          { Index = 6 },
+                    new Options15_DragDrop       { Index = 7 },
+                    new Options09_Groups         { Index = 9 },
+                    new Options10_Apps           { Index = 10 },
+                    new Options11_ButtonBar      { Index = 11 },
+                    new Options12_Plugins        { Index = 12 },
+                    new Options13_Language       { Index = 13 },
+                    new Options14_About          { Index = 14 }
                 };
 
                // QTUtility2.log("tabbedPanel.ItemsSource end");    
@@ -428,8 +429,7 @@ namespace QTTabBarLib {
             lbt.IsSelected = true;
             e.Handled = true;
 
-            // the last selected list box item.
-            WorkingConfig.desktop.lstSelectedIndex = lstCategories.SelectedIndex;
+            WorkingConfig.desktop.lstSelectedIndex = ((OptionsDialogTab)lstCategories.SelectedItem).Index;
         }
 
         private void CategoryListBoxItem_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
