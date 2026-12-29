@@ -27,38 +27,58 @@
                 Style="{StaticResource PageHeaderStyle}"/>
         </DockPanel>
 
-        <CheckBox x:Name="chkTabDragSourceEnabled"
-            Content="{qt:Resx Key=Options_Page15_DragDrop, Index=14}"
-            IsChecked="{Binding Path=TabDragSourceEnabled}"
-            Margin="13,14,0,4"
-            Style="{StaticResource CheckStyle}"/>
-
         <Label
-            Content="{qt:Resx Key=Options_Page15_DragDrop, Index=15}"
-            Margin="37,4,0,4"/>
-        <StackPanel Margin="24,0,0,10">
+            Content="{qt:Resx Key=Options_DragTabs, Index=0}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <CheckBox x:Name="chkDragOut"
+            Content="{qt:Resx Key=Options_DragTabs, Index=1}"
+            IsChecked="{Binding Path=TabDragSourceEnabled}"
+            Style="{StaticResource CheckStyle}"/>
+        <StackPanel IsEnabled="{Binding Path=IsChecked, ElementName=chkDragOut}" Margin="24,0,0,0">
             <RadioButton
-                Content="{qt:Resx Key=Options_Page15_DragDrop, Index=16}"
-                IsChecked="{Binding Path=TabDragSourceCreatesWindow, Converter={StaticResource BoolInverterConverter}}"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDragSourceEnabled}"
-                Style="{StaticResource RadioStyle}"/>
-            <RadioButton
-                Content="{qt:Resx Key=Options_Page15_DragDrop, Index=17}"
+                Content="{qt:Resx Key=Options_DragTabs, Index=2}"
                 IsChecked="{Binding Path=TabDragSourceCreatesWindow}"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDragSourceEnabled}"
                 Style="{StaticResource RadioStyle}"/>
+            <RadioButton
+                Content="{qt:Resx Key=Options_DragTabs, Index=3}"
+                IsChecked="{Binding Path=TabDragSourceCreatesWindow, Converter={StaticResource BoolInverterConverter}}"
+                Style="{StaticResource RadioStyle}"/>
+            <Label
+                Content="{qt:Resx Key=Options_DragTabs, Index=4}"
+                Foreground="{DynamicResource OptDim}"
+                Margin="13,2,0,0"/>
         </StackPanel>
-
-        <CheckBox x:Name="chkTabDropTargetEnabled"
-            Content="{qt:Resx Key=Options_Page15_DragDrop, Index=1}"
+        <Label
+            Content="{qt:Resx Key=Options_DragTabs, Index=5}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <RadioButton
+            Content="{qt:Resx Key=Options_DragTabs, Index=6}"
+            IsChecked="{Binding Path=TabLeavesWindow}"
+            Style="{StaticResource RadioStyle}"/>
+        <RadioButton
+            Content="{qt:Resx Key=Options_DragTabs, Index=7}"
+            IsChecked="{Binding Path=TabLeavesWindow, Converter={StaticResource BoolInverterConverter}}"
+            Style="{StaticResource RadioStyle}"/>
+        <Label
+            Content="{qt:Resx Key=Options_DragTabs, Index=8}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <CheckBox x:Name="chkReorder"
+            Content="{qt:Resx Key=Options_DragTabs, Index=9}"
+            IsChecked="{Binding Path=TabBarDropTargetEnabled}"
+            Style="{StaticResource CheckStyle}"/>
+        <CheckBox
+            Content="{qt:Resx Key=Options_DragTabs, Index=10}"
+            IsChecked="{Binding Path=TabBarDropAllowDuplicate}"
+            IsEnabled="{Binding Path=IsChecked, ElementName=chkReorder}"
+            Style="{StaticResource IndentedCheckStyle}"/>
+        <Label
+            Content="{qt:Resx Key=Options_DragTabs, Index=11}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <CheckBox x:Name="chkDropOnTab"
+            Content="{qt:Resx Key=Options_DragTabs, Index=12}"
             IsChecked="{Binding Path=TabDropTargetEnabled}"
             Style="{StaticResource CheckStyle}"/>
-
-        <Label
-            Content="{qt:Resx Key=Options_Page15_DragDrop, Index=2}"
-            Style="{StaticResource SectionHeaderStyle}"/>
-
-        <Grid Margin="13,0,0,0">
+        <Grid IsEnabled="{Binding Path=IsChecked, ElementName=chkDropOnTab}" Margin="37,2,0,2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" MaxWidth="360"/>
                 <ColumnDefinition Width="240"/>
@@ -68,79 +88,52 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-
             <Label
-                Content="{qt:Resx Key=Options_Page15_DragDrop, Index=3}"
-                Margin="0,0,16,0"
-                Padding="0"
-                VerticalAlignment="Center"/>
+                Content="{qt:Resx Key=Options_DragTabs, Index=13}"
+                Grid.Row="0"
+                Margin="0,0,16,0"/>
             <ComboBox
                 Grid.Column="1"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDropTargetEnabled}"
+                Grid.Row="0"
+                Margin="0,3"
                 SelectedValue="{Binding Path=TabDropDefaultEffect}"
                 SelectedValuePath="Tag">
-                <ComboBoxItem Content="{qt:Resx Key=Options_Page15_DragDrop, Index=4}" Tag="{x:Static qt:TabDropDefaultEffect.SystemDefault}"/>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Page15_DragDrop, Index=5}" Tag="{x:Static qt:TabDropDefaultEffect.Copy}"/>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Page15_DragDrop, Index=6}" Tag="{x:Static qt:TabDropDefaultEffect.Move}"/>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Page15_DragDrop, Index=7}" Tag="{x:Static qt:TabDropDefaultEffect.Link}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_DragTabs, Index=14}" Tag="{x:Static qt:TabDropDefaultEffect.SystemDefault}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_DragTabs, Index=15}" Tag="{x:Static qt:TabDropDefaultEffect.Copy}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_DragTabs, Index=16}" Tag="{x:Static qt:TabDropDefaultEffect.Move}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_DragTabs, Index=17}" Tag="{x:Static qt:TabDropDefaultEffect.Link}"/>
             </ComboBox>
-
             <Label
+                Content="{qt:Resx Key=Options_DragTabs, Index=18}"
                 Grid.Row="1"
-                Content="{qt:Resx Key=Options_Page15_DragDrop, Index=8}"
-                Padding="0"
-                Margin="0,8,16,0"
-                VerticalAlignment="Center"/>
+                Margin="0,0,16,0"/>
             <ComboBox
                 Grid.Column="1"
                 Grid.Row="1"
-                Margin="0,8,0,0"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDropTargetEnabled}"
+                Margin="0,3"
                 SelectedValue="{Binding Path=TabDropHoverAction}"
                 SelectedValuePath="Tag">
-                <ComboBoxItem Content="{qt:Resx Key=Options_Page15_DragDrop, Index=9}" Tag="{x:Static qt:TabDropHoverAction.None}"/>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Page15_DragDrop, Index=10}" Tag="{x:Static qt:TabDropHoverAction.SelectTab}"/>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Page15_DragDrop, Index=11}" Tag="{x:Static qt:TabDropHoverAction.ShowSubfolderMenu}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_DragTabs, Index=19}" Tag="{x:Static qt:TabDropHoverAction.None}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_DragTabs, Index=20}" Tag="{x:Static qt:TabDropHoverAction.SelectTab}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_DragTabs, Index=21}" Tag="{x:Static qt:TabDropHoverAction.ShowSubfolderMenu}"/>
             </ComboBox>
-
             <Label
+                Content="{qt:Resx Key=Options_DragTabs, Index=22}"
                 Grid.Row="2"
-                Content="{qt:Resx Key=Options_Page15_DragDrop, Index=12}"
-                Padding="0"
-                Margin="0,8,16,0"
-                VerticalAlignment="Center"/>
+                Margin="0,0,16,0"/>
             <qt:Spinner
                 Grid.Column="1"
                 Grid.Row="2"
-                Min="100"
-                Max="5000"
                 HorizontalAlignment="Left"
-                Margin="0,8,0,0"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDropTargetEnabled}"
+                Margin="0,3"
+                Max="5000"
+                Min="100"
                 Value="{Binding Path=TabDropHoverTime}"/>
         </Grid>
-
-        <CheckBox x:Name="chkTabDropAcceptSameTabBar"
-            Content="{qt:Resx Key=Options_Page15_DragDrop, Index=13}"
+        <CheckBox
+            Content="{qt:Resx Key=Options_DragTabs, Index=23}"
             IsChecked="{Binding Path=TabDropAcceptSameTabBar}"
-            IsEnabled="{Binding Path=IsChecked, ElementName=chkTabDropTargetEnabled}"
-            Margin="13,12,0,4"
-            Style="{StaticResource CheckStyle}"/>
-
-        <CheckBox x:Name="chkTabBarDropTargetEnabled"
-            Content="{qt:Resx Key=Options_Page15_DragDrop, Index=18}"
-            IsChecked="{Binding Path=TabBarDropTargetEnabled}"
-            Margin="13,14,0,4"
-            Style="{StaticResource CheckStyle}"/>
-        <CheckBox
-            Content="{qt:Resx Key=Options_Page15_DragDrop, Index=19}"
-            IsChecked="{Binding Path=TabBarDropAcceptSameTabBar}"
-            IsEnabled="{Binding Path=IsChecked, ElementName=chkTabBarDropTargetEnabled}"
-            Style="{StaticResource IndentedCheckStyle}"/>
-        <CheckBox
-            Content="{qt:Resx Key=Options_Page15_DragDrop, Index=20}"
-            IsChecked="{Binding Path=TabBarDropAllowDuplicate}"
-            IsEnabled="{Binding Path=IsChecked, ElementName=chkTabBarDropTargetEnabled}"
+            IsEnabled="{Binding Path=IsChecked, ElementName=chkDropOnTab}"
             Style="{StaticResource IndentedCheckStyle}"/>
     </StackPanel>
 </qt:OptionsDialogTab>

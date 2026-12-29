@@ -6,7 +6,12 @@ namespace QTTabBarLib {
         }
 
         public override void InitializeConfig() {
-            // Bindings keep the page synchronized with WorkingConfig.
+            // two settings that only work together. the page shows them as one.
+            Config._DragDrop settings = WorkingConfig.dragdrop;
+            if(!settings.TabBarDropAcceptSameTabBar) {
+                settings.TabBarDropAcceptSameTabBar = true;
+                settings.TabBarDropTargetEnabled = false;
+            }
         }
 
         public override void ResetConfig() {
