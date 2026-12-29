@@ -407,7 +407,7 @@ namespace QTTabBarLib {
                 else if(tabLocked) {
                     num = Owner.LockIconReservedWidth + margin;
                 }
-                if((Owner.EnableCloseButton && !Owner.TabCloseButtonOnHover) && !Owner.TabCloseButtonOnAlt) {
+                if((Owner.HasCloseButton(this) && !Owner.TabCloseButtonOnHover) && !Owner.TabCloseButtonOnAlt) {
                     num += Owner.CloseButtonReservedWidth;
                 }
                 TitleTextSize = GetTextSize(titleText, graphics, true);

@@ -1054,7 +1054,7 @@ namespace QTTabBarLib {
                     g.DrawImage(bmpLocked, lockRect);
                 }
                 bool isComment = baseTabItem.Comment.Length > 0;
-                if((fDrawCloseButton && !fCloseBtnOnHover) && !fNowShowCloseBtnAlt) {
+                if((HasCloseButton(baseTabItem) && !fCloseBtnOnHover) && !fNowShowCloseBtnAlt) {
                     textRect.Width -= CloseButtonReservedWidth - 2;
                 }
                 float textWidth = isComment ? 
@@ -1152,7 +1152,7 @@ namespace QTTabBarLib {
                         }
                     }
                 }
-                if(fDrawCloseButton && (!fCloseBtnOnHover || fHot)) {
+                if(HasCloseButton(baseTabItem) && (!fCloseBtnOnHover || fHot)) {
                     Rectangle closeButtonRectangle = GetCloseButtonRectangle(baseTabItem.TabBounds, bSelected);
                     if(customCloseButtonImages != null) {
                         DrawCustomCloseButton(g, closeButtonRectangle, index);
@@ -1557,6 +1557,11 @@ namespace QTTabBarLib {
             return GetItemRectangle(index);
         }
 
+        // locked tabs can't be closed with the button, so they don't have one.
+        internal bool HasCloseButton(QTabItem tab) {
+            return fDrawCloseButton && !tab.TabLocked;
+        }
+
         private bool HitTestOnButtons(Rectangle rctTab, Point pntClient, bool fCloseButton, bool fSelected) {
             if(fCloseButton) {
                 return GetCloseButtonRectangle(rctTab, fSelected).Contains(pntClient);
@@ -1630,7 +1635,7 @@ namespace QTTabBarLib {
             if(!fSuppressDoubleClick) {
                 int num;
                 QTabItem tabMouseOn = GetTabMouseOn(out num);
-                if(((!fDrawCloseButton || (tabMouseOn == null)) || !HitTestOnButtons(tabMouseOn.TabBounds, e.Location, true, num == iSelectedIndex)) && ((!fDrawFolderImg || !fShowSubDirTip) || ((tabMouseOn == null) || !HitTestOnButtons(tabMouseOn.TabBounds, e.Location, false, num == iSelectedIndex)))) {
+                if(((tabMouseOn == null) || !HasCloseButton(tabMouseOn) || !HitTestOnButtons(tabMouseOn.TabBounds, e.Location, true, num == iSelectedIndex)) && ((!fDrawFolderImg || !fShowSubDirTip) || ((tabMouseOn == null) || !HitTestOnButtons(tabMouseOn.TabBounds, e.Location, false, num == iSelectedIndex)))) {
                     base.OnMouseDoubleClick(e);
                     fSuppressMouseUp = true;
                 }
@@ -1642,7 +1647,7 @@ namespace QTTabBarLib {
             QTabItem tabMouseOn = GetTabMouseOn(out num);
             if(tabMouseOn != null) {
                 bool cancel = e.Button == MouseButtons.Right;
-                if((!cancel && fDrawCloseButton) && HitTestOnButtons(tabMouseOn.TabBounds, e.Location, true, num == iSelectedIndex)) {
+                if((!cancel && HasCloseButton(tabMouseOn)) && HitTestOnButtons(tabMouseOn.TabBounds, e.Location, true, num == iSelectedIndex)) {
                     PInvoke.InvalidateRect(Handle, IntPtr.Zero, true);
                     return;
                 }
