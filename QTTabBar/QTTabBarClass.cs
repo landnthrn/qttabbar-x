@@ -1391,7 +1391,7 @@ namespace QTTabBarLib {
                     ShellMethods.ShowProperties(ContextMenuedTab.CurrentIDL);
                 }
                 else if (e.ClickedItem == tsmiOpenCmd) { // add by qwop.
-                    OpenCmd( null );
+                    OpenCommandHere(null);
                 } else if (e.ClickedItem == enableApiHook)
                 {
                     EnableApiHook();
@@ -2112,7 +2112,7 @@ namespace QTTabBarLib {
                     break;
                 /***** add by qwop start ***/
                 case BindAction.OpenCmd:  // ��������ʾ��
-                    OpenCmd( tab ); // add by qwop...
+                    OpenCommandHere(tab);
                     break;
                 case BindAction.ItemsOpenInNewTabNoSel: // ��ѡ�е��ļ��� ����ǩҳ(������)
                     Address[] addressArray;
@@ -2226,92 +2226,35 @@ namespace QTTabBarLib {
         [DllImport("User32.dll")]
         private static extern bool SetFocus(IntPtr hWnd);
 
-        private const int WS_SHOWNORMAL = 1;
-
-        private void cmdPath(string currentPath)
-        {
-            System.Diagnostics.Process process = new System.Diagnostics.Process();
-            process.StartInfo.WindowStyle = System.Diagnostics.ProcessWindowStyle.Normal;
-            process.StartInfo.FileName = "cmd.exe";
-            process.StartInfo.Arguments = "/k cd " + currentPath;
-            process.StartInfo.WorkingDirectory = currentPath;
-            process.Start();
-
-            ShowWindowAsync(process.MainWindowHandle, WS_SHOWNORMAL); //��ʾ������ע�͵�
-            SetForegroundWindow(process.MainWindowHandle);            //�ŵ�ǰ��
-            SetFocus(process.MainWindowHandle);
+        // tab: null for the tab whose right-click menu is open.
+        private void OpenCommandHere(QTabItem tab) {
+            string folder = GetRealFolder(tab ?? ContextMenuedTab);
+            if(folder == null || !Directory.Exists(folder)) {
+                QTUtility.SoundPlay();
+                return;
+            }
+            try {
+                System.Diagnostics.ProcessStartInfo info = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe")) {
+                    WorkingDirectory = folder,
+                    UseShellExecute = true
+                };
+                using(System.Diagnostics.Process.Start(info)) { }
+            }
+            catch(Exception ex) {
+                QTUtility2.MakeErrorLog(ex, "OpenCommandHere");
+                QTUtility.SoundPlay();
+            }
         }
 
-        /************************************************************************/
-        /* �򿪵�ǰĿ¼�� ������ʾ��                                            */
-        /************************************************************************/
-        private void OpenCmd( QTabItem tab )
-        {
-            /*            if ( tab == null ) {
-                            return ;
-                        }*/
-            if (ShellBrowser.GetIShellBrowser() != null) { 
-                string currentPath = "";
-                if (tab != null)
-                {
-                    currentPath = tab.CurrentPath;
-                }
-                else
-                {
-                    currentPath = ContextMenuedTab.CurrentPath;
-                }
-            
-                if (currentPath.IndexOf("???") != -1)
-                {
-                    currentPath = currentPath.Substring(0, currentPath.IndexOf("???"));
-                }
-                else if (currentPath.IndexOf("*?*?*") != -1)
-                {
-                    currentPath = currentPath.Substring(0, currentPath.IndexOf("*?*?*"));
-                }
-                // �ж��ļ��Ƿ����
-                if (Directory.Exists(currentPath))
-                {
-                    /*
-                    ProcessStartInfo startInfo = new ProcessStartInfo("cmd");
-                    startInfo.WindowStyle = ProcessWindowStyle.Normal;
-                    startInfo.Verb = "runas";
-                    startInfo.CreateNoWindow = false;
-                
-                
-                    startInfo.WorkingDirectory = currentPath;
-                    // ���ӻ�ȡ����
-                    Process instance = Process.Start(startInfo );
-                    //  instance.WaitForInputIdle();
-                    
-                    if (!instance.WaitForInputIdle(10000)) // 10 s timout 
-                    {
-                        throw new ApplicationException("Process takes too much time to start");
-                    }
-                    */
-
-                    cmdPath(currentPath);
-
-                } // end for open cmd.
-                else { 
-                    // �Ҳ���·�����ϵͳ��
-                    if (QTUtility2.PathExists("C:\\"))
-                    {
-                        cmdPath("C:\\");
-                    } else if (QTUtility2.PathExists("D:\\"))
-                    {
-                        cmdPath("D:\\");
-                    }
-                    else if (QTUtility2.PathExists("E:\\"))
-                    {
-                        cmdPath("E:\\");
-                    }
-                    else if (QTUtility2.PathExists("F:\\"))
-                    {
-                        cmdPath("F:\\");
-                    }
-                }
+        // the tab's folder on disk, or null for places like this PC.
+        private static string GetRealFolder(QTabItem tab) {
+            string path = tab == null ? null : tab.CurrentPath;
+            if(string.IsNullOrEmpty(path)) return null;
+            foreach(string mark in new[] { "???", "*?*?*" }) {
+                int index = path.IndexOf(mark);
+                if(index != -1) path = path.Substring(0, index);
             }
+            return path.Length == 0 || QTUtility2.IsShellPathButNotFileSystem(path) ? null : path;
         }
 
         // opens the tab in a new window. depending on the setting, it leaves this one.
