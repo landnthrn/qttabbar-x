@@ -695,6 +695,12 @@ namespace QTTabBarLib {
                 }
             }
 
+            // the tab manager plugin calls this by name.
+            public void ShowTabManager(ITab tab) {
+                TabWrapper wrapper = tab as TabWrapper;
+                tabBar.ShowTabManager(wrapper == null ? null : wrapper.Tab);
+            }
+
             public bool SelectionChangedAttached {
                 get {
                     return (SelectionChanged != null);
@@ -718,11 +724,6 @@ namespace QTTabBarLib {
                     this.tab = tab;
                     this.tabBar = tabBar;
                     this.tab.Closed += tab_Closed;
-                }
-
-                // the tab manager plugin calls this by name.
-                public void OpenInNewWindow() {
-                    if(tab != null) tabBar.OpenTabInNewWindow(tab);
                 }
 
                 public bool Browse(Address address) {

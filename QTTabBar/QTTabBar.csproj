@@ -397,6 +397,9 @@
     <Compile Include="CreateNewGroupWindow.xaml.cs">
       <DependentUpon>CreateNewGroupWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="TabManagerWindow.xaml.cs">
+      <DependentUpon>TabManagerWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="DataGridViewEx.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -522,6 +525,7 @@
     <Compile Include="MenuColors.cs" />
     <Compile Include="DefaultButtonBar.cs" />
     <Compile Include="ExtraPluginIds.cs" />
+    <Compile Include="TabManager.cs" />
     <Compile Include="FoldersDialog.cs" />
     <Compile Include="RestoredTabs.cs" />
     <Compile Include="AccentColor.cs" />
@@ -700,6 +704,10 @@
     <Page Include="OptionsDialog\Options02_Tabs.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="TabManagerWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="CreateNewGroupWindow.xaml">
       <SubType>Designer</SubType>

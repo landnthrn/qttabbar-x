@@ -74,6 +74,17 @@ namespace QTTabBarLib {
         public abstract RowLanding FindLanding(Point point, IList rows);
         protected virtual void Clicked(object row, MouseButtonEventArgs e) { }
         protected virtual void Hover(RowLanding landing) { }
+        // if the second click of a double click works like the first one.
+        protected virtual bool FastClicksCount { get { return false; } }
+
+        // what a press does when the button is released without dragging. without one, it works right away.
+        protected virtual Action ReleaseAction(object row, ModifierKeys keys) {
+            // it could be the start of dragging all selected rows.
+            if(!IsMarked(row)) return null;
+            if(keys == ModifierKeys.Control) return () => Mark(row, false);
+            if(keys == ModifierKeys.None && MarkedRows.Skip(1).Any()) return () => MarkOnly(new object[] { row });
+            return null;
+        }
 
         // ----- selecting -----
 
@@ -105,22 +116,18 @@ namespace QTTabBarLib {
         private void List_MouseDown(object sender, MouseButtonEventArgs e) {
             onRelease = null;
             pressed = RowAt(e.OriginalSource as DependencyObject);
-            if(pressed == null || e.ClickCount > 1) {
+            if(pressed == null || e.ClickCount > 1 && !FastClicksCount) {
                 pressed = null;
                 return;
             }
             start = e.GetPosition(List);
             object row = pressed;
             ModifierKeys keys = Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift);
-            if(IsMarked(row)) {
-                // it could be the start of dragging all of them, so this waits until the button is released.
-                if(keys == ModifierKeys.Control) onRelease = () => Mark(row, false);
-                else if(keys == ModifierKeys.None && MarkedRows.Skip(1).Any()) onRelease = () => MarkOnly(new object[] { row });
-                if(onRelease != null) {
-                    ElementOf(row).Focus();
-                    e.Handled = true;
-                    return;
-                }
+            onRelease = ReleaseAction(row, keys);
+            if(onRelease != null) {
+                ElementOf(row).Focus();
+                e.Handled = true;
+                return;
             }
             Clicked(row, e);
         }
@@ -335,7 +342,7 @@ namespace QTTabBarLib {
     }
 
     // for list boxes with SelectionMode Extended.
-    internal sealed class ListBoxRows : RowList {
+    internal class ListBoxRows : RowList {
         private readonly ListBox box;
         // rows that come from another list go to a fixed place, so only the whole list is marked.
         public bool IsSorted;

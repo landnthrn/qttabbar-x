@@ -2258,7 +2258,7 @@ namespace QTTabBarLib {
         }
 
         // the tab's folder on disk, or null for places like this PC.
-        private static string GetRealFolder(QTabItem tab) {
+        internal static string GetRealFolder(QTabItem tab) {
             string path = tab == null ? null : tab.CurrentPath;
             if(string.IsNullOrEmpty(path)) return null;
             foreach(string mark in new[] { "???", "*?*?*" }) {
