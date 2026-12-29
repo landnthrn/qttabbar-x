@@ -265,4 +265,7 @@
   <data name="Options_PlusButton" xml:space="preserve">
     <value>Кнопка новой вкладки;Использовать своё изображение:</value>
   </data>
+  <data name="TabBar_OpenHere" xml:space="preserve">
+    <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
+  </data>
 </root>

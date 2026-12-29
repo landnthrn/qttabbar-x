@@ -265,4 +265,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
   <data name="Options_PlusButton" xml:space="preserve">
     <value>Botón de nueva pestaña;Usar imagen personalizada:</value>
   </data>
+  <data name="TabBar_OpenHere" xml:space="preserve">
+    <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
+  </data>
 </root>

@@ -262,4 +262,7 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
   <data name="Options_PlusButton" xml:space="preserve">
     <value>Schaltfläche für neuen Tab;Angepasste Grafik verwenden:</value>
   </data>
+  <data name="TabBar_OpenHere" xml:space="preserve">
+    <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
+  </data>
 </root>

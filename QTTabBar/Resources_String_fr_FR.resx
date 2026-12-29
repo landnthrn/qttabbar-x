@@ -265,4 +265,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
   <data name="Options_PlusButton" xml:space="preserve">
     <value>Bouton Nouvel onglet;Utiliser une image personnalisée :</value>
   </data>
+  <data name="TabBar_OpenHere" xml:space="preserve">
+    <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
+  </data>
 </root>

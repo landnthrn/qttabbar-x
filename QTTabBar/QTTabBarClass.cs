@@ -1390,8 +1390,8 @@ namespace QTTabBarLib {
                 else if(e.ClickedItem == tsmiProp) {
                     ShellMethods.ShowProperties(ContextMenuedTab.CurrentIDL);
                 }
-                else if (e.ClickedItem == tsmiOpenCmd) { // add by qwop.
-                    OpenCommandHere(null);
+                else if(e.ClickedItem == tsmiOpenPowerShell || e.ClickedItem == tsmiOpenCmd) {
+                    OpenCommandHere(null, e.ClickedItem == tsmiOpenPowerShell);
                 } else if (e.ClickedItem == enableApiHook)
                 {
                     EnableApiHook();
@@ -1436,6 +1436,10 @@ namespace QTTabBarLib {
                         }
                         tsmiTabOrder.Enabled = tsmiCloseAllButThis.Enabled = true;
                     }
+                    string[] openHereTexts = QTUtility.TextResourcesDic["TabBar_OpenHere"];
+                    tsmiOpenPowerShell.Text = openHereTexts[0];
+                    tsmiOpenCmd.Text = openHereTexts[1];
+                    tsmiOpenPowerShell.Enabled = tsmiOpenCmd.Enabled = GetRealFolder(ContextMenuedTab) != null;
                     tsmiClose.Enabled = !ContextMenuedTab.TabLocked;
                     tsmiLockThis.Text = ContextMenuedTab.TabLocked ? QTUtility.ResMain[20] : QTUtility.ResMain[6];
                     if(GroupsManager.GroupCount > 0) {
@@ -2112,7 +2116,7 @@ namespace QTTabBarLib {
                     break;
                 /***** add by qwop start ***/
                 case BindAction.OpenCmd:  // ��������ʾ��
-                    OpenCommandHere(tab);
+                    OpenCommandHere(tab, false);
                     break;
                 case BindAction.ItemsOpenInNewTabNoSel: // ��ѡ�е��ļ��� ����ǩҳ(������)
                     Address[] addressArray;
@@ -2227,14 +2231,16 @@ namespace QTTabBarLib {
         private static extern bool SetFocus(IntPtr hWnd);
 
         // tab: null for the tab whose right-click menu is open.
-        private void OpenCommandHere(QTabItem tab) {
+        private void OpenCommandHere(QTabItem tab, bool powerShell) {
             string folder = GetRealFolder(tab ?? ContextMenuedTab);
             if(folder == null || !Directory.Exists(folder)) {
                 QTUtility.SoundPlay();
                 return;
             }
             try {
-                System.Diagnostics.ProcessStartInfo info = new System.Diagnostics.ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe")) {
+                System.Diagnostics.ProcessStartInfo info = new System.Diagnostics.ProcessStartInfo(powerShell
+                        ? Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe")
+                        : Path.Combine(Environment.SystemDirectory, "cmd.exe")) {
                     WorkingDirectory = folder,
                     UseShellExecute = true
                 };
@@ -2242,7 +2248,9 @@ namespace QTTabBarLib {
             }
             catch(Exception ex) {
                 QTUtility2.MakeErrorLog(ex, "OpenCommandHere");
-                QTUtility.SoundPlay();
+                MessageForm.Show(ExplorerHandle,
+                        string.Format(QTUtility.TextResourcesDic["TabBar_OpenHere"][4], ex.Message),
+                        string.Empty, MessageBoxIcon.Asterisk, 0x2710);
             }
         }
 
@@ -4877,8 +4885,8 @@ namespace QTTabBarLib {
                     tsmiTabOrder = new ToolStripMenuItem(QTUtility.ResMain[0x1c]);
 
                     /** add by qwop 2012-07-13.*/
-                    int len = QTUtility.ResMain.Length;
-                    tsmiOpenCmd = new ToolStripMenuItem(QTUtility.ResMain[len - 1]);
+                    tsmiOpenPowerShell = new ToolStripMenuItem();
+                    tsmiOpenCmd = new ToolStripMenuItem();
                     enableApiHook = new ToolStripMenuItem("Enable Image Hook");
                     /** add by qwop 2012-07-13.*/
 
@@ -4892,7 +4900,7 @@ namespace QTTabBarLib {
                         tsmiClose, tsmiCloseRight, tsmiCloseLeft, tsmiCloseAllButThis, 
                         tssep_Tab1, tsmiLockThis, tsmiCloneThis, tsmiCreateWindow, tsmiCopy,
                         tsmiAddToGroup, tsmiCreateGroup, tsmiTabOrder, tsmiHistory,
-                        tssep_Tab3, tsmiProp, tsmiOpenCmd,
+                        tssep_Tab3, tsmiProp, tsmiOpenPowerShell, tsmiOpenCmd,
                         // enableApiHook
                     });
 

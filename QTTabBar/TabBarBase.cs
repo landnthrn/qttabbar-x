@@ -45,6 +45,7 @@ namespace QTTabBarLib
 
         /*add by qwop 2012.07.13*/
         protected ToolStripMenuItem tsmiOpenCmd;
+        protected ToolStripMenuItem tsmiOpenPowerShell;
         protected ToolStripMenuItem enableApiHook;
         /*add by qwop 2012.07.13*/
 

@@ -265,4 +265,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
   <data name="Options_PlusButton" xml:space="preserve">
     <value>Yeni sekme düğmesi;Özel resim kullan:</value>
   </data>
+  <data name="TabBar_OpenHere" xml:space="preserve">
+    <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
+  </data>
 </root>
