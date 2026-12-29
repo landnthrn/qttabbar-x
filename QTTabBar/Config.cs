@@ -738,7 +738,7 @@ namespace QTTabBarLib {
                 RebarImageFile = "";  // �������Զ���ͼƬ
                 RebarImageSeperateBars = false;
                 RebarSizeMargin = Padding.Empty;
-                UseFluentExplorerGlass = true;
+                UseFluentExplorerGlass = false;
                 CustomAccentColor = AccentColor.Fallback;
                 FluentGlassAddressMode = 1;
                 FluentGlassAddressExtraPixels = 40;
