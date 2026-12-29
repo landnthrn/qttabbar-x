@@ -37,7 +37,7 @@ namespace QTTabBarLib {
         // these work right away.
         public Action<List<QTabItem>> Reorder;
         // these close the window first. the chosen one is in Afterwards.
-        public Action<List<QTabItem>> Clone, OpenTogether, OpenSeparately, CloseAll;
+        public Action<List<QTabItem>> Clone, OpenTogether, OpenSeparately, CloneWindow, CloseAll;
         public Action Afterwards { get; private set; }
 
         public TabManagerWindow(IEnumerable<QTabItem> tabs, QTabItem clickedTab, IntPtr owner) {
@@ -75,7 +75,7 @@ namespace QTTabBarLib {
 
         private void ShowCount() {
             int count = Ticked.Count;
-            pnlActions.IsEnabled = count > 0;
+            pnlTabs.IsEnabled = pnlGroups.IsEnabled = btnNewWindow.IsEnabled = btnSeparateWindows.IsEnabled = count > 0;
             txtStatus.Text = Text(10, count, tabs.Count);
         }
 
@@ -152,6 +152,13 @@ namespace QTTabBarLib {
 
         private void btnSeparateWindows_Click(object sender, RoutedEventArgs e) {
             CloseAnd(OpenSeparately);
+        }
+
+        // all tabs, ticked or not.
+        private void btnCloneWindow_Click(object sender, RoutedEventArgs e) {
+            List<QTabItem> all = tabs.Select(row => row.Tab).ToList();
+            Afterwards = () => CloneWindow(all);
+            Close();
         }
 
         private void btnCloseTabs_Click(object sender, RoutedEventArgs e) {

@@ -143,62 +143,56 @@
             Foreground="{DynamicResource OptDim}"
             Margin="0,8,0,10"
             TextTrimming="CharacterEllipsis"/>
-        <StackPanel x:Name="pnlActions">
-            <Grid Margin="-4,0,-4,8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="1.35*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Button
-                    Click="btnLock_Click"
-                    Content="{qt:Resx Key=Options_Lists, Index=2}"
-                    Margin="4,0"
-                    Padding="4,3"/>
-                <Button
-                    Click="btnClone_Click"
-                    Content="{qt:Resx Key=TabManager, Index=5}"
-                    Grid.Column="1"
-                    Margin="4,0"
-                    Padding="4,3"/>
-                <Button
-                    Click="btnCopyPaths_Click"
-                    Content="{qt:Resx Key=TabManager, Index=6}"
-                    Grid.Column="2"
-                    Margin="4,0"
-                    Padding="4,3"/>
-                <Button
-                    Click="btnNewWindow_Click"
-                    Content="{qt:Resx Key=TabManager, Index=7}"
-                    Grid.Column="3"
-                    Margin="4,0"
-                    Padding="4,3"/>
-                <Button
-                    Click="btnSeparateWindows_Click"
-                    Content="{qt:Resx Key=TabManager, Index=8}"
-                    Grid.Column="4"
-                    Margin="4,0"
-                    Padding="4,3"/>
-                <Button
-                    Click="btnCloseTabs_Click"
-                    Content="{qt:Resx Key=TabManager, Index=9}"
-                    Grid.Column="5"
-                    Margin="4,0"
-                    Padding="4,3"/>
-            </Grid>
-            <UniformGrid Margin="-4,0" Rows="1">
-                <Button
-                    Click="btnCreateGroup_Click"
-                    Content="{qt:Resx Key=TabBar_NewGroup, Index=0}"
-                    Margin="4,0"/>
-                <Button x:Name="btnAddToGroup"
-                    Click="btnAddToGroup_Click"
-                    Content="{qt:Resx Key=TabBar_Menu, Index=4}"
-                    Margin="4,0"/>
-            </UniformGrid>
-        </StackPanel>
+        <UniformGrid x:Name="pnlTabs" Margin="-4,0,-4,8" Rows="1">
+            <Button
+                Click="btnLock_Click"
+                Content="{qt:Resx Key=Options_Lists, Index=2}"
+                Margin="4,0"
+                Padding="4,3"/>
+            <Button
+                Click="btnClone_Click"
+                Content="{qt:Resx Key=TabManager, Index=5}"
+                Margin="4,0"
+                Padding="4,3"/>
+            <Button
+                Click="btnCopyPaths_Click"
+                Content="{qt:Resx Key=TabManager, Index=6}"
+                Margin="4,0"
+                Padding="4,3"/>
+            <Button
+                Click="btnCloseTabs_Click"
+                Content="{qt:Resx Key=TabManager, Index=9}"
+                Margin="4,0"
+                Padding="4,3"/>
+        </UniformGrid>
+        <UniformGrid Margin="-4,0,-4,8" Rows="1">
+            <Button x:Name="btnNewWindow"
+                Click="btnNewWindow_Click"
+                Content="{qt:Resx Key=TabManager, Index=7}"
+                Margin="4,0"
+                Padding="4,3"/>
+            <Button x:Name="btnSeparateWindows"
+                Click="btnSeparateWindows_Click"
+                Content="{qt:Resx Key=TabManager, Index=8}"
+                Margin="4,0"
+                Padding="4,3"/>
+            <Button
+                Click="btnCloneWindow_Click"
+                Content="{qt:Resx Key=TabManager, Index=19}"
+                Margin="4,0"
+                Padding="4,3"/>
+        </UniformGrid>
+        <UniformGrid x:Name="pnlGroups" Margin="-4,0" Rows="1">
+            <Button
+                Click="btnCreateGroup_Click"
+                Content="{qt:Resx Key=TabBar_NewGroup, Index=0}"
+                Margin="4,0"
+                Padding="4,3"/>
+            <Button x:Name="btnAddToGroup"
+                Click="btnAddToGroup_Click"
+                Content="{qt:Resx Key=TabBar_Menu, Index=4}"
+                Margin="4,0"
+                Padding="4,3"/>
+        </UniformGrid>
     </StackPanel>
 </Window>

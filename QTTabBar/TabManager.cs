@@ -34,8 +34,9 @@ namespace QTTabBarLib {
                 TabManagerWindow window = new TabManagerWindow(tabControl1.TabPages, clickedTab ?? CurrentTab, ExplorerHandle) {
                     Reorder = OrderTabs,
                     Clone = tabs => tabs.ForEach(tab => CloneTabButton(tab, null, false, -1)),
-                    OpenTogether = tabs => OpenTabsInNewWindow(tabs),
+                    OpenTogether = OpenTabsInNewWindow,
                     OpenSeparately = OpenInSeparateWindows,
+                    CloneWindow = tabs => OpenTabsInNewWindow(tabs, false),
                     CloseAll = CloseChosenTabs
                 };
                 window.ShowDialog();

@@ -2278,7 +2278,10 @@ namespace QTTabBarLib {
         // opens tabs together in a new window, with their locks. depending on the setting, they leave this one,
         // unless it would have no tab left.
         private void OpenTabsInNewWindow(List<QTabItem> tabs) {
-            bool move = Config.DragDrop.TabLeavesWindow && tabControl1.TabCount > tabs.Count;
+            OpenTabsInNewWindow(tabs, Config.DragDrop.TabLeavesWindow && tabControl1.TabCount > tabs.Count);
+        }
+
+        private void OpenTabsInNewWindow(List<QTabItem> tabs, bool leave) {
             // tabs whose folder is gone stay here.
             if(tabs.Count > 1) {
                 tabs = tabs.Where(tab => {
@@ -2297,7 +2300,7 @@ namespace QTTabBarLib {
                     return;
                 }
             }
-            if(move) CloseTabs(tabs, true, true);
+            if(leave) CloseTabs(tabs, true, true);
         }
 
         // the rest of the tabs that came with the folder this window was opened with.
