@@ -51,7 +51,6 @@ namespace QTTabBarLib
         protected ToolStripSeparator tssep_Sys1;
         protected ToolStripSeparator tssep_Sys2;
         protected ToolStripSeparator tssep_Tab1;
-        protected ToolStripSeparator tssep_Tab2;
         protected ToolStripSeparator tssep_Tab3;
         protected ContextMenuStripEx contextMenuSys;
         protected ContextMenuStripEx contextMenuTab;

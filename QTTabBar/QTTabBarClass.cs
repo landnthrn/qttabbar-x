@@ -1469,7 +1469,7 @@ namespace QTTabBarLib {
                     tsmiHistory.DropDown.ResumeLayout();
                     contextMenuTab.Items.Remove(menuTextBoxTabAlias);
                     if(!Config.Tabs.RenameAmbTabs) {
-                        contextMenuTab.Items.Insert(12, menuTextBoxTabAlias);
+                        contextMenuTab.Items.Insert(contextMenuTab.Items.IndexOf(tsmiCopy) + 1, menuTextBoxTabAlias);
                         if(ContextMenuedTab.Comment.Length > 0) {
                             menuTextBoxTabAlias.Text = ContextMenuedTab.Comment;
                             menuTextBoxTabAlias.ForeColor = MenuColors.Current.Text;
@@ -4942,16 +4942,14 @@ namespace QTTabBarLib {
 
                     menuTextBoxTabAlias = new ToolStripTextBox();
                     tssep_Tab1 = new ToolStripSeparator();
-                    tssep_Tab2 = new ToolStripSeparator();
                     tssep_Tab3 = new ToolStripSeparator();
                     contextMenuTab.SuspendLayout();
                     contextMenuTab.Items[0].Dispose();
                     contextMenuTab.Items.AddRange(new ToolStripItem[] { 
                         tsmiClose, tsmiCloseRight, tsmiCloseLeft, tsmiCloseAllButThis, 
-                        tssep_Tab1, tsmiAddToGroup, tsmiCreateGroup, tssep_Tab2, tsmiLockThis, 
-                        tsmiCloneThis, tsmiCreateWindow, tsmiCopy, tsmiTabOrder, tssep_Tab3, tsmiProp,
-                        tsmiHistory,
-                        tsmiOpenCmd,
+                        tssep_Tab1, tsmiLockThis, tsmiCloneThis, tsmiCreateWindow, tsmiCopy,
+                        tsmiAddToGroup, tsmiCreateGroup, tsmiTabOrder, tsmiHistory,
+                        tssep_Tab3, tsmiProp, tsmiOpenCmd,
                         // enableApiHook
                     });
 
@@ -4977,7 +4975,6 @@ namespace QTTabBarLib {
                     menuTextBoxTabAlias.KeyPress += menuTextBoxTabAlias_KeyPress;
                     tsmiTabOrder.DropDown = new ContextMenuStripEx(components, false);
                     tssep_Tab1.Enabled = false;
-                    tssep_Tab2.Enabled = false;
                     tssep_Tab3.Enabled = false;
                     contextMenuTab.ResumeLayout(false);
                 }
