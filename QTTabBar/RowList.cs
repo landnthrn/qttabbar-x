@@ -211,7 +211,8 @@ namespace QTTabBarLib {
                     return;
                 }
                 source.List.MouseMove += Move;
-                source.List.MouseLeftButtonUp += Up;
+                // before the list sees it: a ListBox lets go of the mouse first, which would cancel the drag.
+                source.List.PreviewMouseLeftButtonUp += Up;
                 source.List.LostMouseCapture += Lost;
                 if(window != null) window.PreviewKeyDown += KeyDown;
                 timer.Start();
@@ -279,7 +280,7 @@ namespace QTTabBarLib {
                 bool copy = Copy;
                 timer.Stop();
                 source.List.MouseMove -= Move;
-                source.List.MouseLeftButtonUp -= Up;
+                source.List.PreviewMouseLeftButtonUp -= Up;
                 source.List.LostMouseCapture -= Lost;
                 if(window != null) window.PreviewKeyDown -= KeyDown;
                 if(mark != null) mark.Remove();
