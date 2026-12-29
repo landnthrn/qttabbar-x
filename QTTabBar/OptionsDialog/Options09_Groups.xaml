@@ -87,7 +87,7 @@
                     <HierarchicalDataTemplate ItemsSource="{Binding Path=Folders}"/>
                 </TreeView.ItemTemplate>
                 <r:TreeListView.Columns>
-                    <GridViewColumn Header="{qt:Resx Key=Options_Page09_Groups, Index=3}" Width="340">
+                    <GridViewColumn Header="{qt:Resx Key=Options_Lists, Index=0}" Width="340">
                         <GridViewColumn.CellTemplate>
                             <DataTemplate>
                                 <DockPanel
@@ -123,6 +123,22 @@
                                         <Setter TargetName="ehrName" Property="Text" Value="{Binding Path=DisplayText, Mode=OneWay}"/>
                                         <Setter TargetName="ehrName" Property="ReadOnly" Value="True"/>
                                     </MultiDataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="{qt:Resx Key=Options_Lists, Index=1}" Width="90">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock x:Name="cell"
+                                    HorizontalAlignment="Center"
+                                    Text="{Binding Path=Folders.Count}"
+                                    VerticalAlignment="Center"
+                                    Visibility="Collapsed"/>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="GroupEntry">
+                                        <Setter TargetName="cell" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
                                 </DataTemplate.Triggers>
                             </DataTemplate>
                         </GridViewColumn.CellTemplate>
