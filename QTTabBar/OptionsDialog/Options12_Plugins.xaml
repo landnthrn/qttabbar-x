@@ -49,7 +49,7 @@
             <ComboBox x:Name="cmbSort"
                 DockPanel.Dock="Right"
                 Margin="8,4,0,8"
-                SelectedIndex="0"
+                SelectedIndex="1"
                 SelectionChanged="cmbSort_SelectionChanged"
                 VerticalAlignment="Top"
                 Width="140">
