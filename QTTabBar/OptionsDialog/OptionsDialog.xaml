@@ -70,16 +70,6 @@
                 </Style>
             </DockPanel.Resources>
             <StackPanel
-                DockPanel.Dock="Left"
-                Orientation="Horizontal">
-                <Button x:Name="btnResetPage"
-                    Click="btnResetPage_Click"
-                    Content="{qt:Resx Key=DialogButtons, Index=4 }"/>
-                <Button x:Name="btnResetAll"
-                    Click="btnResetAll_Click"
-                    Content="{qt:Resx Key=DialogButtons, Index=5 }"/>
-            </StackPanel>
-            <StackPanel
                 DockPanel.Dock="Right"
                 Orientation="Horizontal">
                 <Button x:Name="btnOK"
@@ -202,9 +192,39 @@
             </TabControl.ItemContainerStyle>
             <TabControl.ContentTemplate>
                 <DataTemplate>
-                    <ScrollViewer
-                        Content="{Binding}"
-                        VerticalScrollBarVisibility="Auto"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <ContentPresenter Content="{Binding}"/>
+                            <WrapPanel
+                                Grid.Row="1"
+                                Margin="20,4,20,16">
+                                <Button
+                                    Click="btnResetPage_Click"
+                                    Content="{qt:Resx Key=DialogButtons, Index=4}"
+                                    IsEnabled="{Binding Path=CanReset}"
+                                    Margin="0,4,8,0"/>
+                                <Button
+                                    Click="btnResetAll_Click"
+                                    Content="{qt:Resx Key=DialogButtons, Index=5}"
+                                    Margin="0,4,0,0">
+                                    <Button.Style>
+                                        <Style TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Converter={StaticResource ObjectToClassNameConverter}}" Value="Options05_General">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </WrapPanel>
+                        </Grid>
+                    </ScrollViewer>
                 </DataTemplate>
             </TabControl.ContentTemplate>
         </TabControl>

@@ -136,7 +136,7 @@
     <value>List;Details;Tiles;Default</value>
   </data>
   <data name="DialogButtons" xml:space="preserve">
-    <value>OK;Cancel;&amp;Apply;&amp;Default;Reset &amp;Page;&amp;Reset All;Reset;Add;Add;Remove;Options;Enable;Disable;Undo;Load...;Save...</value>
+    <value>OK;Cancel;&amp;Apply;&amp;Default;Reset page to defaults;Reset all settings to defaults;Reset;Add;Add;Remove;Options;Enable;Disable;Undo;Load...;Save...</value>
   </data>
   <data name="DragDropToolTip" xml:space="preserve">
     <value>Copy to:;Move to:;Create shortcut in:</value>

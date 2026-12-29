@@ -59,6 +59,8 @@ namespace QTTabBarLib {
             }         
         }
 
+        public override bool CanReset { get { return false; } }
+
         public override void ResetConfig() {    
         }
 

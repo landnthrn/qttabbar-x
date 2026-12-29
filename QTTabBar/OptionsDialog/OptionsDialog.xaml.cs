@@ -842,6 +842,9 @@ namespace QTTabBarLib {
         // This is the index of the resource string that will be displayed in the category list.
         public int Index { get; set; }
 
+        // false for the pages where ResetConfig does nothing.
+        public virtual bool CanReset { get { return true; } }
+
         // Called when the options dialog is first shown, and when the user clicks Apply (after commit)
         public abstract void InitializeConfig();
 
