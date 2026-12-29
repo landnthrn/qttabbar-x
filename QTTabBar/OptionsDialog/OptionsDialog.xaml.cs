@@ -881,6 +881,14 @@ namespace QTTabBarLib {
 
         #endregion
 
+        // keeps the first column as wide as the room next to the others, also when the window is resized.
+        protected static void FillFirstColumn(FrameworkElement list, GridViewColumnCollection columns) {
+            list.SizeChanged += (sender, e) => {
+                double others = columns.Skip(1).Sum(column => column.ActualWidth > 0 ? column.ActualWidth : column.Width);
+                columns[0].Width = Math.Max(160, e.NewSize.Width - others - 36);
+            };
+        }
+
         // Common Font Chooser button click handler.
         protected void btnFontChoose_Click(object sender, RoutedEventArgs e) {
             var button = (Button)sender;

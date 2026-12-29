@@ -29,6 +29,7 @@ namespace QTTabBarLib {
 
         public Options08_Keys() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options08_keys.xaml");
+            FillFirstColumn(lvwHotkeys, ((System.Windows.Controls.GridView)lvwHotkeys.View).Columns);
         }
 
         public override void InitializeConfig() {

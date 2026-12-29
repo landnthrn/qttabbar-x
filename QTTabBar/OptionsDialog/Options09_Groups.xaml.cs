@@ -34,6 +34,7 @@ namespace QTTabBarLib {
 
         public Options09_Groups() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options09_groups.xaml");
+            FillFirstColumn(tvwGroups, tvwGroups.Columns);
             // groups are at the top level, tabs are in groups.
             rows = new TreeRows(tvwGroups, (parent, moving) =>
                     parent == null ? moving[0] is GroupEntry : parent is GroupEntry && moving[0] is FolderEntry) {

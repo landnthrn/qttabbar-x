@@ -35,6 +35,7 @@ namespace QTTabBarLib {
 
         public Options10_Apps() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options10_apps.xaml");
+            FillFirstColumn(tvwApps, tvwApps.Columns);
             rows = new TreeRows(tvwApps, (parent, moving) => parent == null || ((AppEntry)parent).IsFolder) {
                 Pick = row => rows.OutermostMarked(),
                 Drop = (landing, moving, copy) => {
