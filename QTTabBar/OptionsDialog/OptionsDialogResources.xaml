@@ -700,6 +700,8 @@
         <Setter Property="BorderBrush"      Value="{DynamicResource OptBorder}"/>
         <Setter Property="BorderThickness"  Value="1"/>
         <Setter Property="Foreground"       Value="{DynamicResource OptText}"/>
+        <!-- by pixels, so tall rows and groups don't jump -->
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
         <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -753,6 +755,7 @@
         </Setter>
     </Style>
     <Style TargetType="ListView">
+        <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
         <Setter Property="Background"       Value="{DynamicResource OptField}"/>
         <Setter Property="BorderBrush"      Value="{DynamicResource OptBorder}"/>
         <Setter Property="BorderThickness"  Value="1"/>
@@ -801,6 +804,7 @@
 
     <!-- trees with columns -->
     <Style TargetType="{x:Type r:TreeListView}">
+        <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
         <Setter Property="Background"       Value="{DynamicResource OptField}"/>
         <Setter Property="BorderBrush"      Value="{DynamicResource OptBorder}"/>
         <Setter Property="BorderThickness"  Value="1"/>
