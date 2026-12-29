@@ -144,7 +144,9 @@ namespace QTTabBarLib {
             IList rows = Pick(pressed);
             pressed = null;
             onRelease = null;
-            if(rows.Count > 0) drag = new Drag(this, rows);
+            if(rows.Count == 0) return;
+            drag = new Drag(this, rows);
+            if(!drag.Start()) drag = null;
         }
 
         private void List_MouseUp(object sender, MouseButtonEventArgs e) {
@@ -206,17 +208,21 @@ namespace QTTabBarLib {
                 window = Window.GetWindow(source.List);
                 cursorBefore = Mouse.OverrideCursor;
                 timer = new DispatcherTimer(TimeSpan.FromMilliseconds(60), DispatcherPriority.Input, Tick, source.List.Dispatcher);
-                if(!Mouse.Capture(source.List, CaptureMode.Element)) {
-                    End(false);
-                    return;
-                }
-                source.List.MouseMove += Move;
-                // before the list sees it: a ListBox lets go of the mouse first, which would cancel the drag.
+            }
+
+            // false if the button was already released.
+            public bool Start() {
+                // before the list sees them: a ListBox lets go of the mouse when the button is released,
+                // which would cancel the drag.
+                source.List.PreviewMouseMove += Move;
                 source.List.PreviewMouseLeftButtonUp += Up;
                 source.List.LostMouseCapture += Lost;
                 if(window != null) window.PreviewKeyDown += KeyDown;
+                if(!Mouse.Capture(source.List, CaptureMode.Element)) End(false);
+                if(ended) return false;
                 timer.Start();
                 Track();
+                return true;
             }
 
             private bool Copy {
@@ -254,6 +260,7 @@ namespace QTTabBarLib {
             }
 
             private void Move(object sender, MouseEventArgs e) {
+                e.Handled = true;
                 Track();
             }
 
@@ -279,7 +286,7 @@ namespace QTTabBarLib {
                 ended = true;
                 bool copy = Copy;
                 timer.Stop();
-                source.List.MouseMove -= Move;
+                source.List.PreviewMouseMove -= Move;
                 source.List.PreviewMouseLeftButtonUp -= Up;
                 source.List.LostMouseCapture -= Lost;
                 if(window != null) window.PreviewKeyDown -= KeyDown;
