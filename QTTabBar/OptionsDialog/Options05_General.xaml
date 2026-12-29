@@ -129,6 +129,41 @@
                 MinWidth="75"/>
         </WrapPanel>
         <Label
+            Content="{qt:Resx Key=Options_OpenHere, Index=0}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <Grid Margin="13,0,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" MaxWidth="420"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Label
+                Content="{qt:Resx Key=Options_OpenHere, Index=1}"
+                Margin="0,0,16,0"/>
+            <TextBox
+                Grid.Column="1"
+                Margin="0,3"
+                MinHeight="28"
+                Text="{Binding Path=PowerShellCommand}"/>
+            <Label
+                Content="{qt:Resx Key=Options_OpenHere, Index=2}"
+                Grid.Row="1"
+                Margin="0,0,16,0"/>
+            <TextBox
+                Grid.Column="1"
+                Grid.Row="1"
+                Margin="0,3"
+                MinHeight="28"
+                Text="{Binding Path=CmdCommand}"/>
+        </Grid>
+        <Label
+            Content="{qt:Resx Key=Options_OpenHere, Index=3}"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,4,0,0"/>
+        <Label
             Content="{qt:Resx Key=Options_Page05_General, Index=11}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <Button x:Name="btnExport"

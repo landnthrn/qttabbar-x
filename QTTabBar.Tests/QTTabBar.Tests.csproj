@@ -20,5 +20,6 @@
     <Compile Include="..\QTTabBar\TabDragRules.cs" Link="TabDragRules.cs" />
     <Compile Include="..\QTTabBar\GroupLocks.cs" Link="GroupLocks.cs" />
     <Compile Include="..\QTTabBar\ExtraPluginIds.cs" Link="ExtraPluginIds.cs" />
+    <Compile Include="..\QTTabBar\OpenHere.cs" Link="OpenHere.cs" />
   </ItemGroup>
 </Project>

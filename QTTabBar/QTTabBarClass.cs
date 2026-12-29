@@ -2238,13 +2238,12 @@ namespace QTTabBarLib {
                 return;
             }
             try {
-                System.Diagnostics.ProcessStartInfo info = new System.Diagnostics.ProcessStartInfo(powerShell
-                        ? Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe")
-                        : Path.Combine(Environment.SystemDirectory, "cmd.exe")) {
-                    WorkingDirectory = folder,
-                    UseShellExecute = true
-                };
-                using(System.Diagnostics.Process.Start(info)) { }
+                if(powerShell) {
+                    OpenHere.Run(Config.Misc.PowerShellCommand, OpenHere.DefaultPowerShell, folder);
+                }
+                else {
+                    OpenHere.Run(Config.Misc.CmdCommand, OpenHere.DefaultCmd, folder);
+                }
             }
             catch(Exception ex) {
                 QTUtility2.MakeErrorLog(ex, "OpenCommandHere");

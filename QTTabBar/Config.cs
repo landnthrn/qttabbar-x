@@ -580,8 +580,12 @@ namespace QTTabBarLib {
             public bool AutoUpdate               { get; set; }
             public bool SoundBox { get; set; }
             public bool EnableLog { get; set; }
+            public string CmdCommand { get; set; }
+            public string PowerShellCommand { get; set; }
 
             public _Misc() {
+                CmdCommand = OpenHere.DefaultCmd;
+                PowerShellCommand = OpenHere.DefaultPowerShell;
                 TaskbarThumbnails = false;
                 KeepHistory = true;
                 TabHistoryCount = 15;
