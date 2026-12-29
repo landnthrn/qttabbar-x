@@ -1104,7 +1104,7 @@ namespace QTTabBarLib {
                     // TODO: check this
                     using(RegistryKey key = Registry.CurrentUser.CreateSubKey(RegConst.Root)) {
                         if(Config.Misc.KeepHistory) {
-                            foreach(QTabItem item in tabControl1.TabPages) {
+                            if(!onlyTabGiven) foreach(QTabItem item in tabControl1.TabPages) {
                                 // ������� �ڴ������ھ��֮ǰ�������ڿؼ��ϵ��� Invoke �� BeginInvoke��
                                 AddToHistory(item);
                             }

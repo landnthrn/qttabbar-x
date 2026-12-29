@@ -52,6 +52,7 @@ namespace QTTabBarLib {
         private const string TabBarMark = "QTTabBarX.TabBar";
         // the tab bar of another window under the dragged tab.
         private IntPtr dragTargetBar;
+        private bool onlyTabGiven;
 
         // so other windows can recognize it, also from another process.
         internal static void MarkAsTabBar(IntPtr handle, bool on) {
@@ -104,7 +105,15 @@ namespace QTTabBarLib {
                 return;
             }
             WindowUtils.BringExplorerToFront(PInvoke.GetAncestor(tabBar, 2));
-            if(!copy) CloseChosenTabs(new List<QTabItem> { tab }, true);
+            if(copy) return;
+            if(tabControl1.TabCount > 1) {
+                CloseChosenTabs(new List<QTabItem> { tab }, true);
+                return;
+            }
+            // the only tab lives on in the other window, so closing this one must not save it for restoring.
+            tab.TabLocked = false;
+            onlyTabGiven = true;
+            WindowUtils.CloseExplorer(ExplorerHandle, 2, true);
         }
 
         // called for the window under the mouse.
