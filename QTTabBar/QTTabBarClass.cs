@@ -1387,6 +1387,9 @@ namespace QTTabBarLib {
                     }
                     QTUtility2.SetStringClipboard(currentPath);
                 }
+                else if(e.ClickedItem == tsmiCopyName) {
+                    QTUtility2.SetStringClipboard(QTUtility2.MakePathDisplayText(ContextMenuedTab.CurrentPath, false));
+                }
                 else if(e.ClickedItem == tsmiProp) {
                     ShellMethods.ShowProperties(ContextMenuedTab.CurrentIDL);
                 }
@@ -4880,6 +4883,7 @@ namespace QTTabBarLib {
                     tsmiCloneThis = new ToolStripMenuItem(QTUtility.ResMain[7]);
                     tsmiCreateWindow = new ToolStripMenuItem(QTUtility.ResMain[8]);
                     tsmiCopy = new ToolStripMenuItem(QTUtility.ResMain[9]);
+                    tsmiCopyName = new ToolStripMenuItem(QTUtility.TextResourcesDic["TabBar_CopyName"][0]);
                     tsmiProp = new ToolStripMenuItem(QTUtility.ResMain[10]);
                     tsmiHistory = new ToolStripMenuItem(QTUtility.ResMain[11]);
                     tsmiTabOrder = new ToolStripMenuItem(QTUtility.ResMain[0x1c]);
@@ -4901,7 +4905,7 @@ namespace QTTabBarLib {
                         tsmiClose, tsmiCloseRight, tsmiCloseLeft, tsmiCloseAllButThis, 
                         tssep_Tab1, tsmiLockThis, tsmiCloneThis, tsmiCreateWindow,
                         tssep_Tab2, tsmiAddToGroup, tsmiCreateGroup, tsmiTabOrder, tsmiHistory,
-                        tssep_Tab3, tsmiProp, tsmiCopy, tsmiOpenPowerShell, tsmiOpenCmd,
+                        tssep_Tab3, tsmiProp, tsmiCopy, tsmiCopyName, tsmiOpenPowerShell, tsmiOpenCmd,
                         // enableApiHook
                     });
 
@@ -4943,6 +4947,7 @@ namespace QTTabBarLib {
                     tsmiCloneThis.Text = QTUtility.ResMain[7];
                     tsmiCreateWindow.Text = QTUtility.ResMain[8];
                     tsmiCopy.Text = QTUtility.ResMain[9];
+                    tsmiCopyName.Text = QTUtility.TextResourcesDic["TabBar_CopyName"][0];
                     tsmiProp.Text = QTUtility.ResMain[10];
                     tsmiHistory.Text = QTUtility.ResMain[11];
                     tsmiTabOrder.Text = QTUtility.ResMain[0x1c];

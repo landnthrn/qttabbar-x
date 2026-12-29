@@ -29,6 +29,7 @@ namespace QTTabBarLib
         protected ToolStripMenuItem tsmiCloseRight;
         protected ToolStripMenuItem tsmiCloseWindow;
         protected ToolStripMenuItem tsmiCopy;
+        protected ToolStripMenuItem tsmiCopyName;
         protected ToolStripMenuItem tsmiCreateGroup;
         protected ToolStripMenuItem tsmiCreateWindow;
         protected ToolStripMenuItem tsmiExecuted;

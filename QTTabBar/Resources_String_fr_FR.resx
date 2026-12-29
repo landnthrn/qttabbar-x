@@ -286,4 +286,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
   <data name="NewGroup_Tabs" xml:space="preserve">
     <value>Tabs:;Only this tab;Add all tabs;Add all locked tabs;Add all unlocked tabs</value>
   </data>
+  <data name="TabBar_CopyName" xml:space="preserve">
+    <value>Copy name</value>
+  </data>
 </root>

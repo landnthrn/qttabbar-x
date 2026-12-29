@@ -276,4 +276,7 @@
   <data name="NewGroup_Tabs" xml:space="preserve">
     <value>Tabs:;Only this tab;Add all tabs;Add all locked tabs;Add all unlocked tabs</value>
   </data>
+  <data name="TabBar_CopyName" xml:space="preserve">
+    <value>Copy name</value>
+  </data>
 </root>
