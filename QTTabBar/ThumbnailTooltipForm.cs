@@ -826,6 +826,8 @@ namespace QTTabBarLib {
             return r;
         }
 
+        private const int TEXT_TYPE_BYTES = 0x10000;
+
         /// <summary> 
         /// ͨ���������ļ������ж��ļ��ı������� 
         /// </summary> 
@@ -839,9 +841,15 @@ namespace QTTabBarLib {
             Encoding reVal = Encoding.Default;
 
             BinaryReader r = new BinaryReader(fs, System.Text.Encoding.Default);
-            int i;
-            int.TryParse(fs.Length.ToString(), out i);
-            byte[] ss = r.ReadBytes(i);
+            // the start of the file is enough. reading a huge file whole for its preview blocks Explorer.
+            byte[] ss = r.ReadBytes(TEXT_TYPE_BYTES);
+            if(ss.Length == TEXT_TYPE_BYTES) {
+                // the last character may be cut in half, which wouldn't look like UTF-8.
+                int length = ss.Length;
+                while(length > ss.Length - 6 && (ss[length - 1] & 0xC0) == 0x80) length--;
+                if(ss[length - 1] >= 0xC0) length--;
+                Array.Resize(ref ss, length);
+            }
             if (IsUTF8Bytes(ss) || (ss[0] == 0xEF && ss[1] == 0xBB && ss[2] == 0xBF))
             {
                 reVal = Encoding.UTF8;
