@@ -701,6 +701,12 @@ namespace QTTabBarLib {
                 tabBar.ShowTabManager(wrapper == null ? null : wrapper.Tab);
             }
 
+            // the batch rename plugin calls this by name.
+            public void ShowBatchRename(ITab tab) {
+                TabWrapper wrapper = tab as TabWrapper;
+                tabBar.ShowBatchRename(wrapper == null ? null : wrapper.Tab);
+            }
+
             public bool SelectionChangedAttached {
                 get {
                     return (SelectionChanged != null);

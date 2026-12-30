@@ -334,4 +334,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
   <data name="Options_EverythingSearch" xml:space="preserve">
     <value>Search box;Search the whole PC with Everything;Press Enter in the search box to get a list of files and folders from the whole PC, and click one to open it.;The app "Everything" has to be installed and running. If it isn't, the search box searches the open folder as usual.;Number of results:</value>
   </data>
+  <data name="BatchRename" xml:space="preserve">
+    <value>Batch rename;Find:;Replace with:;Match case;Regular expression;Also change the file extension;New name:;First number:;Leave it empty to keep the names. # becomes a number, ### a number with 3 digits. "Trip ###" makes Trip 001, Trip 002...;Letters:;Keep as they are;lowercase;UPPERCASE;First Letters Big;Rename:;Only the {0} selected;Files;Folders;Also in subfolders;Undo;Rename;This regular expression isn't valid.;{0} of {1} will be renamed.;{0} can't be renamed.;Only the first {0} are shown.;Not a valid name;Name is too long;Name is already used;Didn't work;Rename {0} items now?;{0} renamed.;{0} got their old name back.;This only works in a normal folder.</value>
+  </data>
 </root>

@@ -234,6 +234,7 @@ namespace QTTabBarLib {
                // Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\SampleSplitButton.dll",                 
                 Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\ShowStatusBar.dll", 
                 Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\ActivateByMouseHover.dll",
+                Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\BatchRename.dll",
                 ExtraPluginsPath
             };
 

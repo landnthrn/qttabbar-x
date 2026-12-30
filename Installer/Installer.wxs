@@ -159,6 +159,10 @@ Language="1033"
                     <File Id="f18" Name="ShowStatusBar.dll" Source="..\Plugins\ShowStatusBar\bin\Release\ShowStatusBar.dll" KeyPath="yes" />
                   </Component>
 
+                  <Component Id="BatchRename" Win64="yes" Guid="3f8b61d7-0a94-4e25-b7c3-91d5e2a80f46" DisableRegistryReflection="yes">
+                    <File Id="f23" Name="BatchRename.dll" Source="..\Plugins\BatchRename\bin\Release\BatchRename.dll" KeyPath="yes" />
+                  </Component>
+
                   <Component Id="TabManager" Win64="yes" Guid="8d0f6a4e-3c52-4b1b-9e0a-6f3a2c7d51b8" DisableRegistryReflection="yes">
                     <File Id="f22" Name="TabManager.dll" Source="..\Plugins\TabManager\bin\Release\TabManager.dll" KeyPath="yes" />
                   </Component>
@@ -394,6 +398,7 @@ Language="1033"
             <ComponentRef Id="QTViewModeButton" />
           <!--<ComponentRef Id="SampleSplitButton" /> -->
             <ComponentRef Id="ShowStatusBar" />
+            <ComponentRef Id="BatchRename" />
             <ComponentRef Id="TabManager" />
             <ComponentRef Id="ActivateByMouseHover" />
             <ComponentRef Id="SetHome" />

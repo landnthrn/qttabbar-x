@@ -60,6 +60,7 @@ try {
         'Plugins\QTViewModeButton\ViewModeButton.csproj',
         'Plugins\ActivateByMouseHover\ActivateByMouseHover.csproj',
         'Plugins\ShowStatusBar\ShowStatusBar.csproj',
+        'Plugins\BatchRename\BatchRename.csproj',
         'Plugins\TabManager\TabManager.csproj'
     )
     foreach ($project in $managedProjects) {
