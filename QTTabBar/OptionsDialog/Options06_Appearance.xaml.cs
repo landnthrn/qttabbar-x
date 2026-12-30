@@ -48,13 +48,18 @@ namespace QTTabBarLib {
             NameScope.SetNameScope(ctxShadowTextColor, NameScope.GetNameScope(this));
         }
 
+        private BackgroundPicture savedPicture;
+
         public override void InitializeConfig() {
-            // Not needed; everything is done through bindings
+            // the rest is done through bindings
+            savedPicture = BackgroundPicture.Load(BackgroundPicture.ConfigFile);
+            pnlBackgroundPicture.DataContext = BackgroundPicture.Load(BackgroundPicture.ConfigFile);
         }
 
         public override void ResetConfig() {
             WorkingConfig.skin = new Config._Skin();
             DataContext = WorkingConfig.skin;
+            pnlBackgroundPicture.DataContext = new BackgroundPicture();
         }
 
         public static Color GetMenuItemColor(MenuItem item)
@@ -65,6 +70,16 @@ namespace QTTabBarLib {
         }
         public override void CommitConfig()
         {
+            BackgroundPicture picture = (BackgroundPicture)pnlBackgroundPicture.DataContext;
+            if(savedPicture != null && !picture.Matches(savedPicture)) {
+                try {
+                    if(picture.Save(BackgroundPicture.ConfigFile)) savedPicture = BackgroundPicture.Load(BackgroundPicture.ConfigFile);
+                }
+                catch(System.Exception ex) {
+                    QTUtility2.MakeErrorLog(ex, "saving the background picture");
+                }
+            }
+
             /*var oldSkin = new Config._Skin();
             var activeColor = GetMenuItemColor(miTabTextActiveColor);
             var inactiveColor = GetMenuItemColor(miTabTextInactiveColor);
