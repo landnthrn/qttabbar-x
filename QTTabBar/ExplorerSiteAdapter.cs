@@ -25,6 +25,7 @@ namespace QTTabBarLib {
     // toolband via SetSite (which only happens if Explorer hosts a rebar/toolband
     // UI at all). Wraps a live IWebBrowser2 for an already-open window so
     // QTTabBarClass can attach to it directly, without ever being docked.
+    // It isn't an IOleWindow, so BandObject.ReBarHandle stays empty: there is no rebar.
     internal class ExplorerSiteAdapter : _IServiceProvider, IInputObjectSite {
         private readonly IWebBrowser2 webBrowser;
 
@@ -40,17 +41,6 @@ namespace QTTabBarLib {
 
         public int OnFocusChangeIS(object punkObj, int fSetFocus) {
             return 0;
-        }
-
-        public void GetWindow(out IntPtr phwnd) {
-            // Deliberately IntPtr.Zero, not the Explorer frame HWND: BandObject.SetSite
-            // stores this as ReBarHandle, and a non-zero value makes ShowDW take a
-            // rebar-visual-fix path that BeginInvokes on the control before its window
-            // handle exists (we have no real rebar band to report here).
-            phwnd = IntPtr.Zero;
-        }
-
-        public void ContextSensitiveHelp(bool fEnterMode) {
         }
     }
 }

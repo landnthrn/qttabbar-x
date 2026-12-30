@@ -340,6 +340,12 @@ namespace QTTabBarLib {
             QTUtility2.ENABLE_LOGGER = Config.Misc.EnableLog;
         }
 
+        // Windows 11 has no place for the tab bar. QTTabBar can still attach to its windows (see AutoLoader), but
+        // the tabs can't be seen then, so whatever works with tabs has to leave the window to Explorer.
+        private bool NoTabBar {
+            get { return QTUtility.IsWin11 && ReBarHandle == IntPtr.Zero; }
+        }
+
         private void AddInsertTab(QTabItem tab) {
             QTUtility2.log(  "QTTabBarClass AddInsertTab  " );
             switch(Config.Tabs.NewTabPosition) {
@@ -375,7 +381,7 @@ namespace QTTabBarLib {
 
         private void AddStartUpTabs(string openingGRP, string openingPath) {
             QTUtility2.log(  "QTTabBarClass AddStartUpTabs openingGRP "  + openingGRP + " openingPath " + openingPath);
-            if(ModifierKeys == Keys.Shift || InstanceManager.GetTotalInstanceCount() != 0) return;
+            if(NoTabBar || ModifierKeys == Keys.Shift || InstanceManager.GetTotalInstanceCount() != 0) return;
             List<QTabItem> usedTabs = new List<QTabItem>();
             foreach(KeyValuePair<string, bool> entry in GroupsManager.Groups
                     .Where(g => g.Startup && openingGRP != g.Name).SelectMany(g => g.GetPathsWithLocks())) {
@@ -651,7 +657,7 @@ namespace QTTabBarLib {
                                 }
                                 break;
                             }
-
+                            if(NoTabBar) break;
                             
                             using (RegistryKey key = Registry.CurrentUser.CreateSubKey(RegConst.Root))
                             {
@@ -790,19 +796,10 @@ namespace QTTabBarLib {
 
                         case WM.XBUTTONDOWN:
                         case WM.XBUTTONUP:
-                            // On Win11 QTTabBar doesn't own navigation - its private travel
-                            // log is a stale copy of whichever native tab it bound to first
-                            // (same reason WM_BROWSEOBJECT bails, and DoBindAction no-ops
-                            // GoBack/GoForward there). Let Explorer handle the X buttons
-                            // natively so back/forward act on the tab the user is actually in.
-                            if(QTUtility.IsWin11) break;
-                            // Don't use the live MouseButtons state here: by the time
-                            // WM.XBUTTONUP arrives the button has already been released,
-                            // so MouseButtons would always report None. Decode which
-                            // XButton fired from the MOUSEHOOKSTRUCTEX in lParam instead
-                            // (same struct HandleMOUSEWHEEL uses for the wheel delta).
-                            MOUSEHOOKSTRUCTEX mhsx = (MOUSEHOOKSTRUCTEX)Marshal.PtrToStructure(lParam, typeof(MOUSEHOOKSTRUCTEX));
-                            int xButton = mhsx.mouseData >> 0x10;
+                            if(NoTabBar) break;
+                            MOUSEHOOKSTRUCTEX mouseData = (MOUSEHOOKSTRUCTEX)Marshal.PtrToStructure(
+                                    lParam, typeof(MOUSEHOOKSTRUCTEX));
+                            int xButton = PInvoke.HiWord(mouseData.mouseData);
                             Keys modifierKeys = ModifierKeys;
                             MouseChord chord = xButton == 1
                                     ? MouseChord.X1
@@ -947,12 +944,7 @@ namespace QTTabBarLib {
         }
 
         private void ClearTravelLogs() {
-            // Win11 native tabs each keep their own travel log and QTTabBar delegates
-            // back/forward straight to Explorer there (its simulated tabs don't render).
-            // Stripping that log to its first entry - which is what this method does, to
-            // keep the old QTTabBar per-tab history from doubling up - leaves Explorer's
-            // Back button nowhere to go but Home. Leave the native log intact on Win11.
-            if(QTUtility.IsWin11) return;
+            if(NoTabBar) return;
             IEnumTravelLogEntry ppenum = null;
             try {
                 if((TravelLog.EnumEntries(0x30, out ppenum) != 0) || (ppenum == null)) {
@@ -1769,14 +1761,7 @@ namespace QTTabBarLib {
         }
 
         private bool DoBindAction(BindAction action, bool fRepeat = false, QTabItem tab = null, IDLWrapper item = null) {
-            // Windows 11 has no rebar for the tab bar to dock into (see ContextMenuOptions/
-            // ExplorerSiteAdapter), so tabs and everything tab-related never render there.
-            // Only allow the two features that work without a visible tab bar: double-click
-            // to go up a level, and SubDirTip preview.
-            if(QTUtility.IsWin11 && action != BindAction.UpOneLevel && action != BindAction.ShowSDTSelected) {
-                return false;
-            }
-
+            if(NoTabBar && action != BindAction.UpOneLevel && action != BindAction.ShowSDTSelected) return false;
             if(fRepeat && !(
                     action == BindAction.GoBack ||
                     action == BindAction.GoForward ||
@@ -2578,14 +2563,8 @@ namespace QTTabBarLib {
 
                 // 1. set capture new window
                 // 2. ctrl key not pressed.
-                // 3. instsance count > 0
-                // Not on Windows 11: this folds the new window into a tab elsewhere and
-                // closes it via Explorer.Quit() below, but tabs never render there (see
-                // the DoBindAction gate above) - the window would just vanish with nowhere
-                // visible for its content to go, and worse, the fall-through after
-                // Explorer.Quit() (no return - see the commented-out one two lines down)
-                // re-initializes the closing window, which loops.
-                if (!QTUtility.IsWin11 &&
+                // 3. instsance count > 0 
+                if (!NoTabBar &&
                     Config.Window.CaptureNewWindows &&
                     ModifierKeys != Keys.Control &&
                     InstanceManager.GetTotalInstanceCount() > 0) {
@@ -3074,12 +3053,8 @@ namespace QTTabBarLib {
             // ��������ʱ��ˢ���ļ�����ͼ
             QTUtility2.log("QTTabBarClass ShellBrowser.OnNavigateComplete reset field FolderView");
             ShellBrowser.OnNavigateComplete();
-
-            // In-tab navigation can recreate the list view under us without a WM_DESTROY,
-            // stranding the double-click subclass on a dead window. Navigation just completed,
-            // so the new view exists now - re-bind it if the current one went dead.
             if(listViewManager != null) listViewManager.EnsureCurrentViewLive();
-
+            
             // if(fFinalRelease && !IsShown) {
             if(!IsShown && !fNowQuitting) {
                 QTUtility2.log("QTTabBarClass Explorer_NavigateComplete2  !IsShown");
@@ -3368,16 +3343,7 @@ namespace QTTabBarLib {
 
             if(msg.Msg == WM_BROWSEOBJECT) {
                 SBSP flags = (SBSP)Marshal.ReadInt32(msg.WParam);
-                // Windows 11's native Explorer tabs (22H2+) each keep their own travel
-                // log, and QTTabBar's simulated tabs never render there (see the
-                // DoBindAction gate) - its private history is a stale copy of whichever
-                // native tab it bound to first, so replaying it here navigates the wrong
-                // tab. Leave msg.Result at 0 so the hook (DetourBrowseObject) falls
-                // through to Explorer's own BrowseObject, which runs on the exact tab
-                // the user clicked back/forward in.
-                if(QTUtility.IsWin11 && (flags & (SBSP.NAVIGATEBACK | SBSP.NAVIGATEFORWARD)) != 0) {
-                    return true;
-                }
+                if(NoTabBar && (flags & (SBSP.NAVIGATEBACK | SBSP.NAVIGATEFORWARD)) != 0) return true;
                 if((flags & SBSP.NAVIGATEBACK) != 0) {
                     msg.Result = (IntPtr)1;
                     QTUtility2.log("explorerController_MessageCaptured WM_BROWSEOBJECT: NAVIGATEBACK");
@@ -3492,6 +3458,7 @@ namespace QTTabBarLib {
                     return false;
                 }
                 case WM.CLOSE:
+                    if(NoTabBar) return false;
                     if(iSequential_WM_CLOSE > 0) {
                         return true;
                     }
@@ -3600,16 +3567,10 @@ namespace QTTabBarLib {
                     switch(command) {
                         case APPCOMMAND_BROWSER_BACKWARD:
                         case APPCOMMAND_BROWSER_FORWARD:
-                            QTUtility2.log("APPCOMMAND_BROWSER_" +
-                                    (command == APPCOMMAND_BROWSER_BACKWARD ? "BACKWARD" : "FORWARD"));
-                            // A mouse-generated APPCOMMAND is Explorer's to handle - returning
-                            // true here would consume it and nothing would navigate at all.
-                            // Win10: CallbackMouseProc already ate the XBUTTON, so this only
-                            // arrives when the hook missed it. Win11: CallbackMouseProc lets the
-                            // XBUTTON through on purpose so Explorer navigates the native tab the
-                            // user is actually in. Only driver/keyboard-generated commands - which
-                            // the mouse hook never sees - map to a configured bind action.
-                            if(!fProcess) return false;
+                            QTUtility2.log(command == APPCOMMAND_BROWSER_BACKWARD
+                                    ? "APPCOMMAND_BROWSER_BACKWARD"
+                                    : "APPCOMMAND_BROWSER_FORWARD");
+                            if(!fProcess || NoTabBar) return false;
                             MouseChord chord = QTUtility.MakeMouseChord(
                                     command == APPCOMMAND_BROWSER_BACKWARD ? MouseChord.X1 : MouseChord.X2,
                                     ModifierKeys);
@@ -4261,8 +4222,24 @@ namespace QTTabBarLib {
             }
         }
 
+        // the keys that have nothing to do with tabs. the rest, like Ctrl+W and Alt+Left, is for Explorer's own tabs.
+        private bool HandleKeyWithoutTabBar(Keys mkey, bool fRepeat) {
+            if(mkey == Keys.F2) return Config.Tweaks.F2Selection && listView.HandleF2();
+            if(mkey == Keys.Back && Config.Tweaks.BackspaceUpLevel && listView.HasFocus()) {
+                if(!fRepeat) UpOneLevel();
+                return true;
+            }
+            int shortcut = Array.IndexOf(Config.Keys.Shortcuts, (int)mkey | QTUtility.FLAG_KEYENABLED);
+            if(shortcut != -1) return DoBindAction((BindAction)shortcut);
+            UserApp app = fRepeat ? null : AppsManager.UserApps.FirstOrDefault(a => a.ShortcutKey == mkey);
+            if(app == null) return false;
+            AppsManager.Execute(app, ShellBrowser);
+            return true;
+        }
+
         private bool HandleKEYDOWN(Keys key, bool fRepeat) {
             Keys mkey = key | ModifierKeys;
+            if(NoTabBar) return HandleKeyWithoutTabBar(mkey, fRepeat);
 
             if(key == Keys.Escape && (tabDragOutItem != null || (NowTabDragging && tabDuplicateDropIndex >= 0))) {
                 ResetTabDrag();
@@ -5194,6 +5171,7 @@ namespace QTTabBarLib {
 
         private bool ListView_SelectionActivated(Keys modKeys) {
             QTUtility2.log("ListView_SelectionActivated");
+            if(NoTabBar) return false;
             if(timerSelectionChanged != null) {
                 timerSelectionChanged.Enabled = false;
             }
@@ -5430,9 +5408,6 @@ namespace QTTabBarLib {
                 ExtendedListViewCommon elvc = listView as ExtendedListViewCommon;
                 if (elvc != null)
                 {
-                    // ListViewMonitor re-surfaces the same instance when the user
-                    // switches back to a still-open Windows 11 native tab - detach
-                    // first so handlers never stack up and fire twice.
                     elvc.ItemCountChanged -= ListView_ItemCountChanged;
                     elvc.ItemCountChanged += ListView_ItemCountChanged;
                     elvc.SelectionActivated -= ListView_SelectionActivated;
@@ -6541,7 +6516,7 @@ namespace QTTabBarLib {
 
         private void RefreshTaskbarTabPreviews(bool updateSnapshot) {
             try {
-                if(!Config.Misc.TaskbarThumbnails) {
+                if(!Config.Misc.TaskbarThumbnails || NoTabBar) {
                     DisposeTaskbarSnapshotTimer();
                     if(taskbarTabPreviews != null) {
                         taskbarTabPreviews.Dispose();
@@ -6951,7 +6926,7 @@ namespace QTTabBarLib {
             if((fShow && !FirstNavigationCompleted) && ((Explorer != null) && (Explorer.ReadyState == tagREADYSTATE.READYSTATE_COMPLETE))) {
                 InitializeInstallation();
             }
-            if(!fShow) {
+            if(!fShow && !NoTabBar) {
                 using(RegistryKey key = Registry.CurrentUser.CreateSubKey(RegConst.Root)) {
                     key.SetValue("BreakTabBar", BandHasBreak() ? 1 : 0);
                 }

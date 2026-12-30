@@ -25,10 +25,8 @@ namespace QTTabBarLib {
 
     // Adds "QTTabBar Options" to a folder background's right-click menu, so QTTabBar
     // is reachable/usable even when Explorer never hosts the toolbar (e.g. newer
-    // Windows 11 builds with no rebar/toolband UI left). The per-window attach this
-    // used to also offer here ("Enable QTTabBar (experimental)") is now the
-    // Options > Window > "Enable QTTabBar on every Explorer window" toggle instead,
-    // which covers every window automatically via AutoLoader.
+    // Windows 11 builds with no rebar/toolband UI left). Attaching to every window is
+    // the Options > Window > "Enable QTTabBar on every Explorer window" toggle, see AutoLoader.
     [Guid("B3FFB6A3-3BC5-4D2F-8C49-6432D7174A3E"), ComVisible(true), ClassInterface(ClassInterfaceType.None)]
     public class ContextMenuOptions : IContextMenu, IShellExtInit {
         private const string KEYNAME = @"Directory\Background\shellex\ContextMenuHandlers\QTTabBar";
@@ -58,7 +56,9 @@ namespace QTTabBarLib {
         }
 
         public int QueryContextMenu(IntPtr hMenu, uint indexMenu, uint idCmdFirst, uint idCmdLast, uint uFlags) {
-            if((uFlags & CMF_DEFAULTONLY) != 0) return 0;
+            // Windows 10 has the toolbars, which offer the options already. This doesn't use QTUtility,
+            // because that would load the settings in every program that shows a file dialog.
+            if((uFlags & CMF_DEFAULTONLY) != 0 || Environment.OSVersion.Version.Build < 22000) return 0;
             // Insert at indexMenu (like the other classic shell extensions) instead of
             // appending, so the item lands in the extensions cluster instead of at the
             // very bottom of the menu.

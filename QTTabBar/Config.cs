@@ -298,7 +298,7 @@ namespace QTTabBarLib {
             public bool TrayOnClose              { get; set; }
             public bool TrayOnMinimize           { get; set; }
             public bool AutoHookWindow           { get; set; }
-            public bool AutoEnableExperimental { get; set; }
+            public bool AutoEnableExperimental   { get; set; } // attach to every window on Windows 11, see AutoLoader
             public bool ShowFailNavMsg           { get; set; } // SHOW_FAIL_NAV_MSG
            
             public byte[] DefaultLocation        { get; set; }

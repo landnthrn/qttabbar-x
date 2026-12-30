@@ -214,6 +214,14 @@ Language="1033"
                                 <RegistryValue Value="QTTabBar-X AutoLoader" Type="string" Action="write" KeyPath="yes"/>
                             </RegistryKey>
                         </Component>
+                        <Component Id="ContextMenuOptionsReg_$(var.arch)" Win64="$(var.win64)" DisableRegistryReflection="$(var.win64)">
+                            <?if $(var.arch) = x64?>
+                                <Condition>VersionNT64</Condition>
+                            <?endif?>
+                            <RegistryKey Root="HKCR" Key="Directory\Background\shellex\ContextMenuHandlers\QTTabBar" ForceCreateOnInstall="yes" ForceDeleteOnUninstall="yes">
+                                <RegistryValue Value="{B3FFB6A3-3BC5-4D2F-8C49-6432D7174A3E}" Type="string" Action="write" KeyPath="yes"/>
+                            </RegistryKey>
+                        </Component>
                         <Component Id="InstallDate_$(var.arch)" Win64="$(var.win64)" DisableRegistryReflection="$(var.win64)">
                             <?if $(var.arch) = x64?>
                                 <Condition>VersionNT64</Condition>
@@ -397,6 +405,7 @@ Language="1033"
                 <ComponentRef Id="QTTabBarReg_$(var.arch)" />
                 <ComponentRef Id="QTButtonBarReg_$(var.arch)" />
                 <ComponentRef Id="AutoLoaderReg_$(var.arch)" />
+                <ComponentRef Id="ContextMenuOptionsReg_$(var.arch)" />
                 <ComponentRef Id="InstallDate_$(var.arch)" />
                 <!--<ComponentRef Id="NoCaptureAt_$(var.arch)" />-->
 

@@ -19,6 +19,8 @@ namespace QTTabBarLib {
     internal partial class Options01_Window : OptionsDialogTab {
         public Options01_Window() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options01_window.xaml");
+            // Windows 10 has the toolbars for this.
+            if(!QTUtility.IsWin11) chkAutoEnable.Visibility = System.Windows.Visibility.Collapsed;
         }
 
         public override void InitializeConfig() {

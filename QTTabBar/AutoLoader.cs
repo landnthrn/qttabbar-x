@@ -79,31 +79,31 @@ namespace QTTabBarLib {
                 QCommandBarVertical.EnsureUserExplorerBarRegistration();
                 // QTUtility2.flog("QTTabBar AutoLoader SetSite ActivateIt ");
                 ActivateIt();
-
-                // Windows 11 has no toolbar rebar to host the band, so nothing else ever
-                // attaches QTTabBarClass to a window there. Make sure QTUtility's static init
-                // has run (normally the band triggers it), then attach once the window is
-                // visible - attaching straight from SetSite takes down Explorer's ability to
-                // open further windows. Poll on this thread's own message loop, give up after
-                // a few tries.
-                System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(QTUtility).TypeHandle);
-                if (QTUtility.IsWin11 && Config.Window.AutoEnableExperimental) {
-                    IWebBrowser2 wb = explorer;
-                    ActionDelayer.Add(() => {
-                        try {
-                            IntPtr hwnd = (IntPtr)wb.HWND;
-                            if (hwnd == IntPtr.Zero || !PInvoke.IsWindowVisible(hwnd)) return false;
-                            ContextMenuOptions.AttachToWindow(wb);
-                        }
-                        catch {
-                            // treat as "done trying", not "keep retrying"
-                        }
-                        return true;
-                    }, 500, 500, 10);
-                }
+                AttachWithoutTabBar();
             }
 
             return 0;
+        }
+
+        // Windows 11 has no rebar for the tab bar, so nothing else attaches QTTabBar to its windows.
+        private void AttachWithoutTabBar() {
+            if(Environment.OSVersion.Version.Build < 22000) return;
+            // normally the tab bar triggers this. without it, the settings below aren't loaded yet.
+            System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(QTUtility).TypeHandle);
+            if(!Config.Window.AutoEnableExperimental) return;
+            // attaching right here keeps Explorer from opening more windows, so wait until this one is visible.
+            IWebBrowser2 browser = explorer;
+            ActionDelayer.Add(() => {
+                try {
+                    IntPtr hwnd = (IntPtr)browser.HWND;
+                    if(hwnd == IntPtr.Zero || !PInvoke.IsWindowVisible(hwnd)) return false;
+                    ContextMenuOptions.AttachToWindow(browser);
+                }
+                catch(Exception ex) {
+                    QTUtility2.MakeErrorLog(ex, "AutoLoader AttachWithoutTabBar");
+                }
+                return true;
+            }, 500, 500, 10);
         }
 
         private static void InstallCrashDiagnostics() {
