@@ -1567,7 +1567,8 @@ namespace QTTabBarLib {
 
         private void toolStrip_ItemClicked(object sender, ToolStripItemClickedEventArgs e) {
             if(e.ClickedItem == null || e.ClickedItem.Tag == null) return;
-            InstanceManager.GetThreadTabBar().ProcessButtonBarClick((int)e.ClickedItem.Tag);
+            QTTabBarClass tabbar = InstanceManager.GetThreadTabBar();
+            if(tabbar != null) tabbar.ProcessButtonBarClick((int)e.ClickedItem.Tag);
         }
 
         private void toolStrip_MouseActivated(object sender, EventArgs e) {
@@ -1773,7 +1774,7 @@ namespace QTTabBarLib {
 
         private void UnloadPluginsOnCreation() {
             QTTabBarClass tabbar = InstanceManager.GetThreadTabBar();
-            if(tabbar == null) return;
+            if(tabbar == null || tabbar.pluginServer == null) return;
             foreach(Plugin plugin in tabbar.pluginServer.Plugins) {
                 PluginType pluginType = plugin.PluginInformation.PluginType;
                 string pluginID = plugin.PluginInformation.PluginID;

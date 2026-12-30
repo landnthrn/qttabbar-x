@@ -8599,6 +8599,7 @@ namespace QTTabBarLib {
             QTUtility2.log("tabControl1_SelectedIndexChanged" );
             RefreshTaskbarTabPreviews();
             QTabItem selectedTab = tabControl1.SelectedTab;
+            if(selectedTab == null) return;
             string currentPath = selectedTab.CurrentPath;
             if (IsSpecialFolderNeedsToTravel(currentPath) &&
                LogEntryDic.ContainsKey(selectedTab.GetLogHash(true, 0)))
