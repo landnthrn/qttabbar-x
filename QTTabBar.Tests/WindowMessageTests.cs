@@ -68,6 +68,7 @@ namespace QTTabBar.Tests {
             Set(tab, "dicScrollPercent", new Dictionary<string, double> { { @"C:\now", 40 } });
             Set(tab, "<Branches>k__BackingField", new List<LogData> { log });
             Set(tab, "<TitleTextSize>k__BackingField", new SizeF(5, 6));
+            Set(tab, "<TabColor>k__BackingField", Color.FromArgb(1, 2, 3));
             tab.TabBounds = new Rectangle(1, 2, 3, 4);
             return tab;
         }
@@ -77,6 +78,7 @@ namespace QTTabBar.Tests {
             Assert.AreEqual(@"C:\before", ((Stack<LogData>)Get(tab, "stckHistoryBackward")).Peek().Path);
             Assert.AreEqual(@"C:\now\file", ((Dictionary<string, Address[]>)Get(tab, "dicSelectedItems"))[@"C:\now"][0].Path);
             Assert.AreEqual(40, tab.GetScrollPercentAt(@"C:\now"));
+            Assert.AreEqual(Color.FromArgb(1, 2, 3), tab.TabColor);
             Assert.AreEqual(new Rectangle(1, 2, 3, 4), tab.TabBounds);
         }
 
