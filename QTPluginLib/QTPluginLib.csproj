@@ -67,7 +67,6 @@
     <Compile Include="Commands.cs" />
     <Compile Include="CONSTANTS.cs" />
     <Compile Include="DisplayStyle.cs" />
-    <Compile Include="DpiAwareForm.cs" />
     <Compile Include="EndCode.cs" />
     <Compile Include="ExplorerWindowActions.cs" />
     <Compile Include="IBarButton.cs" />

@@ -325,4 +325,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
   <data name="Options_ToolbarColorStyle" xml:space="preserve">
     <value>Whole toolbar;Fades up from the bottom</value>
   </data>
+  <data name="Options_ScaleTabs" xml:space="preserve">
+    <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>
+  </data>
 </root>

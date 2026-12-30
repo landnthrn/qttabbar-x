@@ -572,6 +572,10 @@
                     Margin="0,0,10,0"/>
             </WrapPanel>
         </Grid>
+        <CheckBox
+            Content="{qt:Resx Key=Options_ScaleTabs, Index=0}"
+            IsChecked="{Binding Path=ScaleTabsForHighDpi}"
+            Style="{StaticResource CheckStyle}"/>
         <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=14}"
             Style="{StaticResource SectionHeaderStyle}"/>

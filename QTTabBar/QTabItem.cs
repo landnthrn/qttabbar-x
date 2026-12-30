@@ -23,7 +23,6 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
-using Microsoft.Win32;
 using QTPlugin;
 using QTTabBarLib.Interop;
 
@@ -49,8 +48,7 @@ namespace QTTabBarLib {
                     fontSubText.Dispose();
                 }
                 float sizeInPoints = font.SizeInPoints;
-                float subTextSize = sizeInPoints > 8.25f ? sizeInPoints - 0.75f : sizeInPoints;
-                fontSubText = new Font(value.FontFamily, subTextSize, FontStyle.Regular);
+                fontSubText = new Font(value.FontFamily, (sizeInPoints > 8.25f) ? (sizeInPoints - 0.75f) : sizeInPoints, FontStyle.Regular);
             }
         }
 
@@ -224,8 +222,7 @@ namespace QTTabBarLib {
             }
             if(fontSubText == null) {
                 float sizeInPoints = font.SizeInPoints;
-                float subTextSize = sizeInPoints > 8.25f ? sizeInPoints - 0.75f : sizeInPoints;
-                fontSubText = new Font(parent.Font.FontFamily, subTextSize, FontStyle.Bold);
+                fontSubText = new Font(parent.Font.FontFamily, (sizeInPoints > 8.25f) ? (sizeInPoints - 0.75f) : sizeInPoints, FontStyle.Bold);
             }
             if(sfMeasure == null) {
                 sfMeasure = new StringFormat();
@@ -235,7 +232,7 @@ namespace QTTabBarLib {
                 RefreshRectangle();
             }
             else {
-                TabBounds = new Rectangle(TabBounds.X, TabBounds.Y, parent.ScaleDpi(100), parent.ScaleDpi(0x18));
+                TabBounds = new Rectangle(TabBounds.X, TabBounds.Y, 100, 0x18);
             }
         }
 
@@ -356,18 +353,22 @@ namespace QTTabBarLib {
         /**
          * 获取文本的大小
          */
-        private static SizeF GetTextSize(string str, Graphics g, bool fTitle) {
+        private SizeF GetTextSize(string str, Graphics g, bool fTitle) {
             SizeF sizeF; 
             // fix bug 参数无效    
             if ( !String.IsNullOrEmpty( str )  ) {
                 CharacterRange[] ranges = new CharacterRange[] { new CharacterRange(0, str.Length) };
                 sfMeasure.SetMeasurableCharacterRanges(ranges);
                
-                Region[] regionArray = g.MeasureCharacterRanges(str, fTitle ? font : fontSubText, rctMeasure, sfMeasure);
+                Font textFont = fTitle ? font : fontSubText;
+                float scale = Owner.FontScale;
+                using(Font scaled = scale == 1 ? null : new Font(textFont.FontFamily, textFont.SizeInPoints * scale, textFont.Style)) {
+                Region[] regionArray = g.MeasureCharacterRanges(str, scaled ?? textFont, rctMeasure, sfMeasure);
                 using(regionArray[0]) {
                     sizeF = regionArray[0].GetBounds(g).Size;
                     sizeF.Width += 6f;
                     return sizeF;
+                }
                 }
             }
             return SizeF.Empty;
@@ -425,12 +426,9 @@ namespace QTTabBarLib {
         public void RefreshRectangle() {
             using(Graphics graphics = Owner.CreateGraphics()) {
                 float margin = Owner.TabContentMargin.Horizontal;
-                float scale = Owner.DpiScaleFactor;
-                float num = 6f * scale;
-                num += margin;
+                float num = Owner.ScaleDpi(6) + margin;
                 if(Owner.DrawFolderImage) {
-                    num = 26f * scale;
-                    num += margin;
+                    num = Owner.ScaleDpi(26) + margin;
                 }
                 else if(tabLocked) {
                     num = Owner.LockIconReservedWidth + margin;
@@ -442,13 +440,13 @@ namespace QTTabBarLib {
                 SubTitleTextSize = SizeF.Empty;
                 if(Comment.Length > 0) {
                     SubTitleTextSize = GetTextSize("@ " + Comment, graphics, false);
-                    num += SubTitleTextSize.Width + (3f * scale);
+                    num += SubTitleTextSize.Width + 3f;
                 }
                 else {
-                    num += scale;
+                    num++;
                 }
                 if(!TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle) {
-                    num += TabColors.CircleSpace;
+                    num += Owner.ScaleDpi(TabColors.CircleSpace);
                 }
                 int width = (int)(TitleTextSize.Width + num);
                 if(Owner.OncePainted && (width > Owner.Width)) {
@@ -459,7 +457,7 @@ namespace QTTabBarLib {
                         width = Owner.ScaleDpi(0x20);
                     }
                 }
-                TabBounds = new Rectangle(TabBounds.X, TabBounds.Y, width, (int)Math.Ceiling(TitleTextSize.Height));
+                TabBounds = new Rectangle(TabBounds.X, TabBounds.Y, width, (int)TitleTextSize.Height);
             }
         }
 
@@ -476,7 +474,6 @@ namespace QTTabBarLib {
         public void SetScrollPercentAt(string path, double percent) {
             dicScrollPercent[path] = percent;
         }
-
     }
 
     [Serializable]

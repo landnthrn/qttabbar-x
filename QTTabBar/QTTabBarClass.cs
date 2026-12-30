@@ -326,9 +326,9 @@ namespace QTTabBarLib {
                 InitializeStaticFields();
             }
             // ��ʼ���߶�
-            BandHeight = Config.Skin.TabHeight + (FluentGlassManager.Enabled ? 0 : BandHeightSpace);
             // BandHeight = Config.Skin.TabHeight + 10;
             InitializeComponent();
+            BandHeight = tabControl1.ScaleDpi(Config.Skin.TabHeight) + (FluentGlassManager.Enabled ? 0 : BandHeightSpace);
             lstActivatedTabs.Add(CurrentTab);
 
             // reocrd the last qttabbarclass instance, add by indiff .
@@ -4722,8 +4722,8 @@ namespace QTTabBarLib {
             if(flag) {
                 Controls.Add(toolStrip);
             }
-            MinSize = new Size(150, Config.Skin.TabHeight + (FluentGlassManager.Enabled ? 0 : 2));
-            Height = Config.Skin.TabHeight + (FluentGlassManager.Enabled ? 0 : 2);
+            MinSize = new Size(150, tabControl1.ScaleDpi(Config.Skin.TabHeight) + (FluentGlassManager.Enabled ? 0 : 2));
+            Height = tabControl1.ScaleDpi(Config.Skin.TabHeight) + (FluentGlassManager.Enabled ? 0 : 2);
             ContextMenuStrip = contextMenuSys;
             // ע�����˫���¼�
             MouseDoubleClick += QTTabBarClass_MouseDoubleClick;
@@ -6475,7 +6475,7 @@ namespace QTTabBarLib {
             if(!FluentGlassManager.IsUpToDate(ExplorerHandle) || !FluentGlassManager.Enabled) {
                 ApplyFluentGlass();
             }
-            MinSize = new Size(150, Config.Skin.TabHeight + (FluentGlassManager.Enabled ? 0 : 2));
+            MinSize = new Size(150, tabControl1.ScaleDpi(Config.Skin.TabHeight) + (FluentGlassManager.Enabled ? 0 : 2));
             if(wasGlass != FluentGlassManager.IsAppliedTo(ExplorerHandle)) {
                 PInvoke.InvalidateRect(ExplorerHandle, IntPtr.Zero, true);
                 Invalidate(true);
@@ -7532,7 +7532,7 @@ namespace QTTabBarLib {
                                     }
                                     if((flag && !flag2) && !Config.Tabs.MultipleTabRows) {
                                         Rectangle rectangle3 = tabControl1.GetTabRect(num, false);
-                                        Point p = new Point(rectangle3.X + (rectangle3.Width / 2), rectangle3.Y + (Config.Skin.TabHeight / 2));
+                                        Point p = new Point(rectangle3.X + (rectangle3.Width / 2), rectangle3.Y + (rectangle3.Height / 2));
                                         Cursor.Position = tabControl1.PointToScreen(p);
                                     }
                                     TryCallButtonBar(bbar => bbar.RefreshButtons());
@@ -8729,7 +8729,7 @@ namespace QTTabBarLib {
             // BandHeight = (count * (Config.Skin.TabHeight - 3 )) ;
             // BandHeight = (count * (Config.Skin.TabHeight - 3));
             // BandHeight = (count * (Config.Skin.TabHeight + BandHeightSpace));
-            BandHeight = (count * Config.Skin.TabHeight) + (FluentGlassManager.Enabled ? 0 : BandHeightSpace);
+            BandHeight = (count * tabControl1.ScaleDpi(Config.Skin.TabHeight)) + (FluentGlassManager.Enabled ? 0 : BandHeightSpace);
             // BandHeight = (count * (Config.Skin.TabHeight + 10 )) ;
             // fix bug
             /**

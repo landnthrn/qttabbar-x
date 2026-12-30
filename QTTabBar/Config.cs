@@ -655,6 +655,7 @@ namespace QTTabBarLib {
             public bool RebarImageSeperateBars   { get; set; }
             public Padding RebarSizeMargin       { get; set; }
             public bool OriginalTabLook          { get; set; }
+            public bool ScaleTabsForHighDpi      { get; set; }
             public int RebarColorStyle           { get; set; }  // 0: whole toolbar, 1: fades up from the bottom
             public int TabColorStyle             { get; set; }  // 0: whole tab, 1: fades up from the bottom, 2: circle
             public List<TabColor> TabColors      { get; set; }
@@ -752,6 +753,7 @@ namespace QTTabBarLib {
                 RebarImageFile = "";  // �������Զ���ͼƬ
                 RebarImageSeperateBars = false;
                 RebarSizeMargin = Padding.Empty;
+                ScaleTabsForHighDpi = true;
                 TabColors = QTTabBarLib.TabColors.MakeDefault();
                 UseFluentExplorerGlass = false;
                 CustomAccentColor = AccentColor.Fallback;
@@ -1210,12 +1212,10 @@ namespace QTTabBarLib {
             QTUtility2.log("��ʼ��������Ϣ�ɹ�");
             ReadConfig();
             QTUtility.InNightMode = QTUtility.getNightMode();
-            QTPlugin.DpiScaling.Enabled = Config.Skin.ScaleTabIconsForHighDpi;
             QTUtility2.log("");
         }
 
         public static void UpdateConfig(bool fBroadcast = true) {
-            QTPlugin.DpiScaling.Enabled = Config.Skin.ScaleTabIconsForHighDpi;
             QTUtility.InNightMode = QTUtility.getNightMode();
             ShellColors.Refresh();
             QTUtility.TextResourcesDic = Config.Lang.UseLangFile && File.Exists(Config.Lang.LangFile)

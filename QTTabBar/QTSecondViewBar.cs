@@ -247,7 +247,7 @@ namespace QTTabBarLib
             // this.controlContainer.Location = new Point(20, 100);
             // this.controlContainer.Location = new Point(0, 256);
             // this.controlContainer.Size = new Size(256, CalcBandHeight(1));
-            this.controlContainer.Size = new Size(100, Config.Skin.TabHeight );
+            this.controlContainer.Size = new Size(100, tabControl1.ScaleDpi(Config.Skin.TabHeight));
             this.controlContainer.Margin = Padding.Empty;
             // this.controlContainer.Padding = Padding.Empty;
             this.controlContainer.Padding = new Padding(0, 2, 5, 0);
@@ -2126,7 +2126,7 @@ namespace QTTabBarLib
             // BandHeight = (count * (Config.Skin.TabHeight - 3 )) ;
             // BandHeight = (count * (Config.Skin.TabHeight - 3));
             // BandHeight = (count * (Config.Skin.TabHeight + BandHeightSpace));
-            BandHeight = (count * (Config.Skin.TabHeight) + BandHeightSpace);
+            BandHeight = (count * tabControl1.ScaleDpi(Config.Skin.TabHeight) + BandHeightSpace);
             // BandHeight = (count * (Config.Skin.TabHeight + 10 )) ;
             // fix bug
             /**

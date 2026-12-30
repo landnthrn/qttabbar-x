@@ -1747,7 +1747,5 @@ namespace QTTabBarLib.Interop {
         /// uses WM_SYSTIMER for internal actions like scrolling.
         /// </summary>
         public const Int32 SYSTIMER = 0x118;
-        public const Int32 DPICHANGED = 0x02E0;
-        public const Int32 DPICHANGED_AFTERPARENT = 0x02E3;
     }
 }
