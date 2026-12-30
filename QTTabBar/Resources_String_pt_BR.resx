@@ -307,4 +307,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
   </data>
+  <data name="Options_DocumentPreviews" xml:space="preserve">
+    <value>Show previews of PDF, Word and Excel files;This needs an installed app that comes with previews for these files.;Keep them open until closed</value>
+  </data>
 </root>

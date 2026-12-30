@@ -531,6 +531,7 @@
     <Compile Include="MenuColors.cs" />
     <Compile Include="DefaultButtonBar.cs" />
     <Compile Include="BackgroundPicture.cs" />
+    <Compile Include="DocumentPreview.cs" />
     <Compile Include="ExtraPluginIds.cs" />
     <Compile Include="MovedTabs.cs" />
     <Compile Include="DraggedTab.cs" />

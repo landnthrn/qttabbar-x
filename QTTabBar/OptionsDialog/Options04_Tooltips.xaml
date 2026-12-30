@@ -89,6 +89,21 @@
             IsChecked="{Binding Path=ShowDetailedTooltip}"
             IsEnabled="{Binding Path=IsChecked, ElementName=chkShowPreviewInfo}"
             Style="{StaticResource IndentedCheckStyle}"/>
+        <CheckBox x:Name="chkShowDocumentPreviews"
+            Content="{qt:Resx Key=Options_DocumentPreviews, Index=0}"
+            IsChecked="{Binding Path=ShowDocumentPreviews}"
+            IsEnabled="{Binding Path=IsChecked, ElementName=chkShowTooltipPreviews}"
+            Style="{StaticResource IndentedCheckStyle}"/>
+        <TextBlock
+            Foreground="{DynamicResource OptDim}"
+            Margin="56,1,0,1"
+            Text="{qt:Resx Key=Options_DocumentPreviews, Index=1}"
+            TextWrapping="Wrap"/>
+        <CheckBox x:Name="chkKeepDocumentPreviewsOpen"
+            Content="{qt:Resx Key=Options_DocumentPreviews, Index=2}"
+            IsChecked="{Binding Path=KeepDocumentPreviewsOpen}"
+            IsEnabled="{Binding Path=IsChecked, ElementName=chkShowDocumentPreviews}"
+            Margin="56,1,0,1"/>
         <WrapPanel
             IsEnabled="{Binding Path=IsChecked, ElementName=chkShowTooltipPreviews}"
             Margin="37,1,0,1">

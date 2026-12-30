@@ -504,6 +504,8 @@ namespace QTTabBarLib {
             public int PreviewDelay              { get; set; }
             public int PreviewOpacity            { get; set; }
             public int PreviewCacheCapacity      { get; set; }
+            public bool ShowDocumentPreviews     { get; set; }
+            public bool KeepDocumentPreviewsOpen { get; set; }
             public Font PreviewFont              { get; set; }
             public List<string> TextExt          { get; set; }
             public List<string> ImageExt         { get; set; }
@@ -533,6 +535,7 @@ namespace QTTabBarLib {
                 ShowPreviewsWithShift = true; // ����shift������, �����ļ�Ԥ��
                 
                 // Ԥ���Ŀ���
+                ShowDocumentPreviews = true;
                 PreviewMaxWidth = 600;
                 PreviewMaxHeight = 400;
                 PreviewDelay = 300;
