@@ -632,7 +632,6 @@ namespace QTTabBarLib {
             public int TabHeight                 { get; set; }
             public int TabMinWidth               { get; set; }
             public int TabMaxWidth               { get; set; }
-            public bool ScaleTabIconsForHighDpi   { get; set; }
             public bool FixedWidthTabs           { get; set; }
             public Font TabTextFont              { get; set; }
             public Color ToolBarTextColor        { get; set; }
@@ -724,10 +723,9 @@ namespace QTTabBarLib {
                 TabContentMargin = Padding.Empty; // ���ݱ�Ե
                 OverlapPixels = 0;  // 
                 HitTestTransparent = false;
-                TabHeight = 30;  // 高度
-                TabMinWidth = 100;  // 最小宽度
-                TabMaxWidth = 200;  // 最大宽度
-                ScaleTabIconsForHighDpi = true; // 适配高分辨率
+                TabHeight = 30;  // �߶�
+                TabMinWidth = 100;  // ��С����
+                TabMaxWidth = 200;  // ������
                 FixedWidthTabs = false;
                 TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
                 ToolBarTextColor = Color.Black;  // �������ı���ɫ
@@ -887,8 +885,9 @@ namespace QTTabBarLib {
             public bool LockSearchBarWidth       { get; set; }
             public bool LockDropDownButtons      { get; set; }
             public bool ShowButtonLabels         { get; set; }
-            public bool EnableEverythingSearch   { get; set; }
             public string ImageStripPath         { get; set; }
+            public bool EverythingSearch         { get; set; }
+            public int EverythingResults         { get; set; }
             
             public _BBar() {
                 /* // the old 
@@ -900,9 +899,9 @@ namespace QTTabBarLib {
                 LargeButtons = true;
                 LockSearchBarWidth = false;
                 ShowButtonLabels = false;
-                EnableEverythingSearch = false;
                 ImageStripPath = ""; */
 
+                EverythingResults = 100;
                 ActivePluginIDs = DefaultButtonBar.PluginIds;
                 ButtonIndexes = DefaultButtonBar.GetButtons(ActivePluginIDs.Length > 0);
                 LargeButtons = false;
@@ -1212,7 +1211,7 @@ namespace QTTabBarLib {
             QTUtility2.log("��ʼ��������Ϣ�ɹ�");
             ReadConfig();
             QTUtility.InNightMode = QTUtility.getNightMode();
-            QTUtility2.log("");
+            QTUtility2.log("ע�����ȡ������Ϣ�ɹ�");
         }
 
         public static void UpdateConfig(bool fBroadcast = true) {
@@ -1337,6 +1336,7 @@ namespace QTTabBarLib {
                 if(Config.Tips.PreviewCacheCapacity <= 0) {
                     Config.Tips.PreviewCacheCapacity = new Config._Tips().PreviewCacheCapacity;
                 }
+                Config.BBar.EverythingResults = QTUtility.ValidateMinMax(Config.BBar.EverythingResults, 1, 1000);
                 Config.Tips.PreviewDelay = QTUtility.ValidateMinMax(Config.Tips.PreviewDelay, 50, 5000);
                 Config.Tips.PreviewOpacity = QTUtility.ValidateMinMax(Config.Tips.PreviewOpacity, 20, 100);
                 Config.Tips.PreviewCacheCapacity = QTUtility.ValidateMinMax(Config.Tips.PreviewCacheCapacity, 8, 1024);

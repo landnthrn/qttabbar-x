@@ -328,4 +328,10 @@
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>
   </data>
+  <data name="EverythingSearch" xml:space="preserve">
+    <value>Search with Everything;Type something and press Enter to search the whole PC.;Everything found {0} items;Everything found {0} items, here are the first {1};Everything found nothing</value>
+  </data>
+  <data name="Options_EverythingSearch" xml:space="preserve">
+    <value>Search box;Search the whole PC with Everything;Press Enter in the search box to get a list of files and folders from the whole PC, and click one to open it.;The app "Everything" has to be installed and running. If it isn't, the search box searches the open folder as usual.;Number of results:</value>
+  </data>
 </root>

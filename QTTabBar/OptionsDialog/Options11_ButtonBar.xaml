@@ -82,6 +82,35 @@
                 IsChecked="{Binding Path=LockSearchBarWidth}"
                 Margin="13,4,0,4"/>
             <Label
+                Content="{qt:Resx Key=Options_EverythingSearch, Index=0}"
+                Style="{StaticResource SectionHeaderStyle}"/>
+            <CheckBox x:Name="chkEverythingSearch"
+                Content="{qt:Resx Key=Options_EverythingSearch, Index=1}"
+                HorizontalAlignment="Left"
+                IsChecked="{Binding Path=EverythingSearch}"
+                Margin="13,4,0,4"/>
+            <TextBlock
+                Foreground="{DynamicResource OptDim}"
+                Margin="37,0,0,2"
+                Text="{qt:Resx Key=Options_EverythingSearch, Index=2}"
+                TextWrapping="Wrap"/>
+            <TextBlock
+                Foreground="{DynamicResource OptDim}"
+                Margin="37,0,0,4"
+                Text="{qt:Resx Key=Options_EverythingSearch, Index=3}"
+                TextWrapping="Wrap"/>
+            <StackPanel
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkEverythingSearch}"
+                Margin="32,0,0,4"
+                Orientation="Horizontal">
+                <Label Content="{qt:Resx Key=Options_EverythingSearch, Index=4}"/>
+                <qt:Spinner
+                    Margin="8,0"
+                    Max="1000"
+                    Min="1"
+                    Value="{Binding Path=EverythingResults}"/>
+            </StackPanel>
+            <Label
                 Content="{qt:Resx Key=Options_Page11_ButtonBar, Index=7}"
                 Style="{StaticResource SectionHeaderStyle}" />
             <qt:FileFolderEntryBox

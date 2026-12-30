@@ -98,8 +98,8 @@ namespace QTTabBarLib {
         private List<IntPtr> lstPUITEMIDCHILD = new List<IntPtr>();
         private DropDownMenuBase NavDropDown;
         private ToolStripSearchBox searchBox;
-        private string searchBoxDefaultText;
-        private string searchBoxToolTip;
+        private EverythingSearch everything;
+        private DropDownMenuReorderable ddmrEverything;
         private ShellBrowserEx shellBrowser;
         private string strSearch = string.Empty;
         private Timer timerSearchBox_Rearrange;
@@ -446,17 +446,14 @@ namespace QTTabBarLib {
                         continue;
 
                     case BII_FILTERBAR: // 搜索框
-                        searchBoxDefaultText = ButtonItemsDisplayName[0x12];
-                        searchBoxToolTip = ButtonItemsDisplayName[20];
                         searchBox = new ToolStripSearchBox(
                                 Config.BBar.LargeButtons, 
                                 Config.BBar.LockSearchBarWidth,
-                                searchBoxDefaultText,
+                                Config.BBar.EverythingSearch ? QTUtility.TextResourcesDic["EverythingSearch"][0] : ButtonItemsDisplayName[0x12], 
                                 SearchBoxWidth) {
-                            ToolTipText = searchBoxToolTip,
+                            ToolTipText = Config.BBar.EverythingSearch ? QTUtility.TextResourcesDic["EverythingSearch"][1] : ButtonItemsDisplayName[20], 
                             Tag = index
                         };
-                        UpdateSearchBoxStatus(IsEverythingSearchConnected());
                         searchBox.ErasingText += searchBox_ErasingText;
                         searchBox.ResizeComplete += searchBox_ResizeComplete;
                         searchBox.TextChanged += searchBox_TextChanged;
@@ -680,6 +677,7 @@ namespace QTTabBarLib {
         }
 
         protected override void Dispose(bool disposing) {
+            if(disposing && everything != null) everything.Dispose();
             if(disposing && (components != null)) {
                 components.Dispose();
             }
@@ -1211,7 +1209,6 @@ namespace QTTabBarLib {
         }
 
         private void searchBox_GotFocus(object sender, EventArgs e) {
-            UpdateSearchBoxStatus(IsEverythingSearchConnected());
             OnGotFocus(e);
         }
 
@@ -1219,14 +1216,7 @@ namespace QTTabBarLib {
             if(e.KeyChar == '\r') {
                 string text = searchBox.Text;
                 if(text.Length > 0) {
-                    bool everythingConnected = IsEverythingSearchConnected();
-                    UpdateSearchBoxStatus(everythingConnected);
-                    if(everythingConnected) {
-                        SearchEverything(text);
-                    }
-                    else {
-                        ShellViewIncrementalSearch(text);
-                    }
+                    if(!AskEverything(text)) ShellViewIncrementalSearch(text);
                     e.Handled = true;
                 }
             }
@@ -1241,96 +1231,78 @@ namespace QTTabBarLib {
             }
         }
 
-        private void SearchEverything(string searchText) {
-            List<string> results;
-            string error;
-            if(!EverythingSearch.TryQuery(searchText, out results, out error)) {
-                bool everythingConnected = IsEverythingSearchConnected();
-                UpdateSearchBoxStatus(everythingConnected);
-                if(everythingConnected) {
-                    MessageBox.Show(
-                        "Everything search is unavailable: " + error + Environment.NewLine +
-                        "The current-folder search will be used. / 将改用当前文件夹搜索。",
-                        "QTTabBar / Everything",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
-                }
-                ShellViewIncrementalSearch(searchText);
-                return;
-            }
-
-            if(results.Count == 0) {
-                MessageBox.Show(
-                    "Everything found no matching items. / Everything 没有找到匹配项。",
-                    "QTTabBar / Everything",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-                return;
-            }
-
-            ToolStrip parent = searchBox.GetCurrentParent();
-            if(parent == null || parent.IsDisposed) {
-                return;
-            }
-
-            ContextMenuStrip resultsMenu = new ContextMenuStrip();
-            resultsMenu.Items.Add(new ToolStripMenuItem(
-                "Everything results / 搜索结果 (" + results.Count + ")") { Enabled = false });
-            foreach(string path in results) {
-                string name = Path.GetFileName(path);
-                string displayName = string.IsNullOrEmpty(name) ? path : name + "  |  " + Path.GetDirectoryName(path);
-                resultsMenu.Items.Add(new ToolStripMenuItem(displayName) {
-                    Tag = path,
-                    ToolTipText = path
-                });
-            }
-            resultsMenu.ItemClicked += everythingSearchResults_ItemClicked;
-            resultsMenu.Closed += (sender, args) => resultsMenu.Dispose();
-            Point location = searchBox.Bounds.Location;
-            location.Y += searchBox.Bounds.Height;
-            resultsMenu.Show(parent, location);
-        }
-
-        private void everythingSearchResults_ItemClicked(object sender, ToolStripItemClickedEventArgs e) {
-            string path = e.ClickedItem.Tag as string;
-            if(string.IsNullOrEmpty(path)) {
-                return;
-            }
-
+        private bool AskEverything(string text) {
+            if(!Config.BBar.EverythingSearch) return false;
             try {
-                Process.Start(new ProcessStartInfo {
-                    FileName = path,
-                    UseShellExecute = true
+                if(everything == null) everything = new EverythingSearch(ShowEverythingResults);
+                return everything.Ask(text, Config.BBar.EverythingResults);
+            }
+            catch(Exception e) {
+                QTUtility2.MakeErrorLog(e, "AskEverything");
+                return false;
+            }
+        }
+
+        private void ShowEverythingResults(List<EverythingSearch.Item> found, int total) {
+            if(IsDisposed || searchBox == null) return;
+            if(ddmrEverything == null) {
+                ddmrEverything = new DropDownMenuReorderable(components, true, false) {
+                    ImageList = QTUtility.ImageListGlobal,
+                    ReorderEnabled = false,
+                    MessageParent = Handle,
+                    ShowItemToolTips = true
+                };
+                ddmrEverything.ItemRightClicked += ddmr45_ItemRightClicked;
+                ddmrEverything.ItemClicked += ddmrEverything_ItemClicked;
+            }
+            ddmrEverything.Close();
+            string[] texts = QTUtility.TextResourcesDic["EverythingSearch"];
+            List<ToolStripItem> items = new List<ToolStripItem> {
+                new ToolStripMenuItem(string.Format(texts[found.Count == 0 ? 4 : found.Count < total ? 3 : 2], total, found.Count)) { Enabled = false }
+            };
+            foreach(EverythingSearch.Item result in found) {
+                string name = Path.GetFileName(result.Path);
+                QMenuItem item = new QMenuItem(QTUtility2.MakeNameEllipsis(name.Length == 0 ? result.Path : name).Replace("&", "&&"),
+                        result.IsFolder ? MenuTarget.Folder : MenuTarget.File, MenuGenre.RecentFile);
+                item.Path = item.ToolTipText = result.Path;
+                // the folder is what tells files with the same name apart. its end says the most.
+                string folder = name.Length == 0 ? string.Empty : Path.GetDirectoryName(result.Path) ?? string.Empty;
+                item.ShortcutKeyDisplayString = folder.Length > 50 ? "..." + folder.Substring(folder.Length - 47) : folder;
+                if(result.IsFolder) {
+                    item.ImageKey = "folder";
+                }
+                else {
+                    item.SetImageReservationKey(result.Path, Path.GetExtension(result.Path));
+                }
+                items.Add(item);
+            }
+            ddmrEverything.SuspendLayout();
+            ddmrEverything.ItemsClear();
+            ddmrEverything.AddItemsRange(items.ToArray(), "everything");
+            ddmrEverything.ResumeLayout();
+            ddmrEverything.Show(toolStrip, new Point(searchBox.Bounds.Left, searchBox.Bounds.Bottom));
+        }
+
+        private void ddmrEverything_ItemClicked(object sender, ToolStripItemClickedEventArgs e) {
+            QMenuItem item = e.ClickedItem as QMenuItem;
+            if(item == null) return;
+            ddmrEverything.Close();
+            try {
+                if(item.Target == MenuTarget.Folder) {
+                    using(IDLWrapper wrapper = new IDLWrapper(item.Path)) {
+                        InstanceManager.GetThreadTabBar().OpenNewTabOrWindow(wrapper);
+                    }
+                    return;
+                }
+                Process.Start(new ProcessStartInfo(item.Path) {
+                    WorkingDirectory = Path.GetDirectoryName(item.Path),
+                    ErrorDialog = true,
+                    ErrorDialogParentHandle = ExplorerHandle
                 });
             }
-            catch(Win32Exception ex) {
-                MessageBox.Show("Could not open the search result: " + ex.Message,
-                    "QTTabBar / Everything", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            catch(Win32Exception) {
+                // windows already showed what is wrong, or the user said no.
             }
-            catch(InvalidOperationException ex) {
-                MessageBox.Show("Could not open the search result: " + ex.Message,
-                    "QTTabBar / Everything", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private bool IsEverythingSearchConnected() {
-            return Config.BBar.EnableEverythingSearch && EverythingSearch.IsConnected;
-        }
-
-        private void UpdateSearchBoxStatus(bool everythingConnected) {
-            if(searchBox == null) {
-                return;
-            }
-
-            searchBox.DefaultText = Config.BBar.EnableEverythingSearch
-                ? "Everything搜索"
-                : searchBoxDefaultText;
-            searchBox.ToolTipText = searchBoxToolTip + Environment.NewLine +
-                (everythingConnected
-                    ? "Everything 已连接；按 Enter 使用 Everything 搜索。"
-                    : Config.BBar.EnableEverythingSearch
-                        ? "Everything 未连接；按 Enter 使用当前文件夹搜索。"
-                        : "Everything 搜索未启用；按 Enter 使用当前文件夹搜索。");
         }
 
         private void searchBox_ResizeComplete(object sender, EventArgs e) {
@@ -1345,14 +1317,10 @@ namespace QTTabBarLib {
         }
 
         private void searchBox_TextChanged(object sender, EventArgs e) {
-            bool everythingConnected = IsEverythingSearchConnected();
-            UpdateSearchBoxStatus(everythingConnected);
             timerSerachBox_Search.Stop();
             timerSearchBox_Rearrange.Stop();
-            if(everythingConnected) {
-                fSearchBoxInputStart = false;
-                return;
-            }
+            // the whole PC is only searched after enter.
+            if(Config.BBar.EverythingSearch && EverythingSearch.IsRunning) return;
             string text = searchBox.Text;
             if(!text.StartsWith("/") || ((text.Length >= 3) && text.EndsWith("/"))) {
                 fSearchBoxInputStart = true;

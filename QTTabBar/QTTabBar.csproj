@@ -116,7 +116,6 @@
     <Compile Include="AppsManager.cs" />
     <Compile Include="AutoLoader.cs" />
     <Compile Include="ContextMenuOptions.cs" />
-    <Compile Include="EverythingSearch.cs" />
     <Compile Include="ExplorerSiteAdapter.cs" />
     <Compile Include="AutomationClasses.cs" />
     <Compile Include="BreadcrumbBar.cs" />
@@ -535,6 +534,7 @@
     <Compile Include="DefaultButtonBar.cs" />
     <Compile Include="BackgroundPicture.cs" />
     <Compile Include="DocumentPreview.cs" />
+    <Compile Include="EverythingSearch.cs" />
     <Compile Include="TabColors.cs" />
     <Compile Include="ExtraPluginIds.cs" />
     <Compile Include="MovedTabs.cs" />
