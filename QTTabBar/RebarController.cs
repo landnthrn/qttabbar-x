@@ -107,7 +107,7 @@ namespace QTTabBarLib {
                 }
             }
 
-            if(Config.Skin.UseRebarBGColor && !FluentGlassManager.Enabled) {
+            if(UseSolidColor && !FluentGlassManager.Enabled) {
                 if(DefaultRebarCOLORREF == -1) {
                     DefaultRebarCOLORREF = (int)PInvoke.SendMessage(Handle, RB.GETBKCOLOR, IntPtr.Zero, IntPtr.Zero);
                 }
@@ -118,6 +118,11 @@ namespace QTTabBarLib {
             EnsureMenuBarIsCorrect();
             RefreshFluentRebarLayout();
             BeginFluentGlassAttachRetry();
+        }
+
+        // false when the color fades out towards the top.
+        internal static bool UseSolidColor {
+            get { return Config.Skin.UseRebarBGColor && Config.Skin.RebarColorStyle == 0; }
         }
 
         private void BeginFluentGlassAttachRetry() {
@@ -423,7 +428,7 @@ namespace QTTabBarLib {
                     DefaultRebarCOLORREF = -1;
                 }
             }
-            else if(Config.Skin.UseRebarBGColor) {
+            else if(UseSolidColor) {
                 // Save the default color and set the new one
                 if(DefaultRebarCOLORREF == -1) {
                     DefaultRebarCOLORREF = (int)PInvoke.SendMessage(Handle, RB.GETBKCOLOR, IntPtr.Zero, IntPtr.Zero);
@@ -512,7 +517,12 @@ namespace QTTabBarLib {
                     Rectangle rectRebar = new Rectangle(0, 0, rect.Width, rect.Height);
 
                     // Fill the Rebar background color
-                    if(Config.Skin.UseRebarBGColor) {
+                    if(Config.Skin.UseRebarBGColor && !UseSolidColor) {
+                        rebarController.DefWndProc(ref m);
+                        TabColors.PaintFade(graphics, rectRebar, Config.Skin.RebarColor);
+                        fFilled = true;
+                    }
+                    else if(Config.Skin.UseRebarBGColor) {
                         using(SolidBrush brush = new SolidBrush(Config.Skin.RebarColor)) {
                             graphics.FillRectangle(brush, rectRebar);
                             fFilled = true;

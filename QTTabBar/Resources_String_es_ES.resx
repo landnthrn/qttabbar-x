@@ -322,4 +322,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
   <data name="Options_TabColors" xml:space="preserve">
     <value>Colors of single tabs;Right-click a tab to give it a color. The color is remembered for the folder.;Style:;Whole tab;Fades up from the bottom;Circle next to the folder icon;Colors in the menu:;Add color;Remove;New color</value>
   </data>
+  <data name="Options_ToolbarColorStyle" xml:space="preserve">
+    <value>Whole toolbar;Fades up from the bottom</value>
+  </data>
 </root>

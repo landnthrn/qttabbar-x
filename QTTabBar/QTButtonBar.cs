@@ -270,7 +270,7 @@ namespace QTTabBarLib {
 
         private ToolStripDropDownButton CreateDropDownButton(int index) {
             ToolStripDropDownButton button = new ToolStripDropDownButton();
-            if (Config.Skin.UseRebarBGColor)  // 判断是否填充颜色？
+            if (RebarController.UseSolidColor)  // 判断是否填充颜色？
             {
                 button.BackColor = Config.Skin.RebarColor;
                 // button.ForeColor = Color.White;
@@ -431,7 +431,7 @@ namespace QTTabBarLib {
                             bar.ForeColor = Color.Black;
                         }*/
                         bar.ForeColor = Config.Skin.ToolBarTextColor; // 适配半透明文本颜色
-                        if (Config.Skin.UseRebarBGColor)
+                        if (RebarController.UseSolidColor)
                         {
                             bar.BackColor = Config.Skin.RebarColor; // 适配填充颜色
                         }
@@ -482,7 +482,7 @@ namespace QTTabBarLib {
                         : ToolStripItemDisplayStyle.Image;
                 // 工具栏颜色  by indiff dark mode
                 item.ForeColor = Config.Skin.ToolBarTextColor; // 适配颜色文本颜色
-                if (Config.Skin.UseRebarBGColor)
+                if (RebarController.UseSolidColor)
                 {
                     item.BackColor = Config.Skin.RebarColor; // 适配填充颜色
                 }
@@ -644,7 +644,7 @@ namespace QTTabBarLib {
                     // item.BackColor = Config.Skin.TabShadActiveColor;
                     // itemToAdd.BackColor = Config.Skin.TabShadActiveColor;
 
-                    if (Config.Skin.UseRebarBGColor)
+                    if (RebarController.UseSolidColor)
                     {
                         itemToAdd.BackColor = Config.Skin.RebarColor; // 适配插件填充颜色
                     }

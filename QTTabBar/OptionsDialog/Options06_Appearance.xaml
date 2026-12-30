@@ -824,14 +824,24 @@
                 Grid.Row="1"
                 IsChecked="{Binding Path=UseRebarBGColor}"
                 Margin="0,0,15,0"/>
-            <Button x:Name="btnRebarBGColorChoose"
-                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
-                Click="btnColorChoose_Click"
+            <StackPanel
                 Grid.Column="1"
                 Grid.Row="1"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkUseRebarBGColor}"
-                Tag="{Binding Path=RebarColor, Mode=TwoWay}"
-                Style="{StaticResource ColorButtonStyle}" />
+                Orientation="Horizontal">
+                <Button x:Name="btnRebarBGColorChoose"
+                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                    Click="btnColorChoose_Click"
+                    Tag="{Binding Path=RebarColor, Mode=TwoWay}"
+                    Style="{StaticResource ColorButtonStyle}" />
+                <ComboBox
+                    Margin="8,0,15,0"
+                    SelectedIndex="{Binding Path=RebarColorStyle}"
+                    VerticalAlignment="Center">
+                    <ComboBoxItem Content="{qt:Resx Key=Options_ToolbarColorStyle, Index=0}"/>
+                    <ComboBoxItem Content="{qt:Resx Key=Options_ToolbarColorStyle, Index=1}"/>
+                </ComboBox>
+            </StackPanel>
             <CheckBox
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=27}"
                 Grid.Row="2"
