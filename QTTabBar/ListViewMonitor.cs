@@ -83,28 +83,39 @@ namespace QTTabBarLib {
                     RecaptureHandles(msg.LParam, true);
                 }
             }
-            else if(msg.Msg == WM.WINDOWPOSCHANGED && msg.HWnd == ActiveContainer()) {
+            else if(msg.Msg == WM.WINDOWPOSCHANGED) {
                 WINDOWPOS wp = (WINDOWPOS)Marshal.PtrToStructure(msg.LParam, typeof(WINDOWPOS));
-                if((wp.flags & SWP.NOZORDER) == 0) {
-                    if(containerControllers.Count > 1) {
-                        // Switching native tabs creates and shows nothing - the incoming tab's
-                        // container is just moved to the top of the z-order. This is the only
-                        // signal that a different tab's existing view is now the one on screen.
-                        IntPtr hwndShellView = WindowUtils.FindChildWindow(msg.HWnd,
-                                hwnd => PInvoke.GetClassName(hwnd) == "SHELLDLL_DefView");
-                        if(hwndShellView != IntPtr.Zero) {
-                            RecaptureHandles(hwndShellView);
-                        }
-                    }
-                    else {
-                        // Single native tab: no tab-switch signal ever comes, so if Explorer
-                        // recreated the list view in place - leaving the current view bound to a
-                        // now-dead window - this relayout is our chance to notice and re-bind it.
+                if((wp.flags & SWP.NOZORDER) == 0 && msg.HWnd == ActiveContainer()) {
+                    if(!HasExplorerTabs) {
                         EnsureCurrentViewLive();
+                        return false;
+                    }
+                    IntPtr hwndShellView = WindowUtils.FindChildWindow(msg.HWnd,
+                            hwnd => PInvoke.GetClassName(hwnd) == "SHELLDLL_DefView");
+                    if(hwndShellView != IntPtr.Zero) {
+                        RecaptureHandles(hwndShellView);
                     }
                 }
             }
             return false;
+        }
+
+        // containers of closed tabs stay in the list, so this stays true once there was a second tab.
+        private bool HasExplorerTabs {
+            get { return containerControllers.Count > 1; }
+        }
+
+        // Windows 11 can recreate the list view in place without a WM_DESTROY for the old one, which leaves
+        // CurrentListView on a dead window: double-click stops working until another tab is opened.
+        internal void EnsureCurrentViewLive() {
+            // a view without a handle is a folder without a list view, like Home. that one isn't dead.
+            if(fDisposed || CurrentListView == null || CurrentListView.Handle == IntPtr.Zero ||
+                    PInvoke.IsWindow(CurrentListView.Handle)) return;
+            IntPtr hwndShellView = WindowUtils.FindChildWindow(ActiveContainer(),
+                    hwnd => PInvoke.GetClassName(hwnd) == "SHELLDLL_DefView");
+            if(hwndShellView != IntPtr.Zero) {
+                RecaptureHandles(hwndShellView, true);
+            }
         }
 
         public void Initialize() {
@@ -153,31 +164,6 @@ namespace QTTabBarLib {
             }
         }
 
-        // The active tab's list view can be recreated in place (certain in-tab navigations
-        // on Windows 11) without our subclass ever receiving WM_DESTROY, leaving CurrentListView
-        // bound to a dead window. It then gets no mouse messages, so double-click silently stops
-        // working while Explorer-native back/forward (which never touch this subclass) keep going.
-        // With a single native tab there is no tab-switch or DefView-create signal to recapture on,
-        // so nothing re-binds it until the user opens another tab - exactly the "make a new tab and
-        // it starts working again" workaround. Callers with a reliable per-navigation or relayout
-        // signal call this to heal the current view immediately. Cheap no-op while it is still alive.
-        public void EnsureCurrentViewLive() {
-            if(fDisposed || CurrentListView == null) return;
-            // Handle == Zero is a legitimate virtual-folder placeholder (Home etc.), not a dead view.
-            if(CurrentListView.Handle == IntPtr.Zero || PInvoke.IsWindow(CurrentListView.Handle)) return;
-            IntPtr hwndShellView = WindowUtils.FindChildWindow(ActiveContainer(),
-                    hwnd => PInvoke.GetClassName(hwnd) == "SHELLDLL_DefView");
-            if(hwndShellView != IntPtr.Zero) {
-                RecaptureHandles(hwndShellView, forceNew: true);
-            }
-        }
-
-        // forceNew is set by callers that just watched a brand-new list view get
-        // created (SHELLDLL_DefView CREATE). Such an HWND can never legitimately be an
-        // existing live tab, so we must not short-circuit on a handle match or reuse a
-        // cached view for it - a match there is a recycled-handle impostor, not a tab
-        // the user switched back to (that path is the WINDOWPOSCHANGED trigger, which
-        // passes forceNew=false and keeps the reuse fast-path).
         private void RecaptureHandles(IntPtr hwndShellView, bool forceNew = false) {
             bool fIsSysListView = false;
             IntPtr hwndListView = WindowUtils.FindChildWindow(hwndShellView, hwnd => {
@@ -206,16 +192,18 @@ namespace QTTabBarLib {
                 }
                 else if(IsReusableView(oldCurrent)) {
                     PreviousListView = oldCurrent;
-                    // Nothing else tells the outgoing view's tooltips it is no longer on screen: a
-                    // native tab switch (e.g. Ctrl+Tab with the mouse still over a file) produces no
-                    // mouse-leave or hot-item change, so a preview would stay up over the new tab.
-                    PreviousListView.HideThumbnailTooltip(0);
-                    PreviousListView.HideSubDirTip();
+                    if(HasExplorerTabs) {
+                        // switching Explorer's own tabs gives the old view no sign that it is off screen.
+                        oldCurrent.HideThumbnailTooltip(0);
+                        oldCurrent.HideSubDirTip();
+                    }
                 }
                 else {
                     DetachAndDisposeView(oldCurrent);
                 }
             }
+
+            if(HasExplorerTabs) ShellBrowser.RebindFolderView(hwndExplorer, hwndShellView);
 
             AbstractListView live = hwndListView == IntPtr.Zero ? null
                     : liveViews.Find(view => view.Handle == hwndListView);
@@ -226,7 +214,6 @@ namespace QTTabBarLib {
             if(live != null) {
                 CurrentListView = live;
                 UpdateBackgroundWindow(hwndListView, fIsSysListView);
-                ShellBrowser.RebindFolderView(hwndExplorer, hwndShellView);
                 ListViewChanged(this, null);
                 return;
             }
@@ -246,7 +233,6 @@ namespace QTTabBarLib {
             UpdateBackgroundWindow(hwndListView, fIsSysListView);
             CurrentListView.ListViewDestroyed += ListView_Destroyed;
             liveViews.Add(CurrentListView);
-            ShellBrowser.RebindFolderView(hwndExplorer, hwndShellView);
             ListViewChanged(this, null);
         }
 

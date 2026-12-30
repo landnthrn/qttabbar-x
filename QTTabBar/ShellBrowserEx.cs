@@ -35,52 +35,45 @@ namespace QTTabBarLib {
             OnNavigateComplete();
         }
 
-        // With Windows 11 native tabs the IShellBrowser we were created with belongs to the tab
-        // QTTabBar attached to, so on any other tab folderView would still point at that tab's view
-        // and every item lookup (previews, subfolder tips) resolves to the wrong folder. Ask the
-        // active tab's own DefView for its browser instead.
-        public void RebindFolderView(IntPtr hwndExplorer, IntPtr hwndShellView) {
+        // each of Explorer's own tabs has its own browser, and shellBrowser is the one of the tab QTTabBar
+        // attached to. this takes the view of the tab that hwndShellView is in. it runs later and retries,
+        // because the window of a new view exists before its browser switches to it.
+        internal void RebindFolderView(IntPtr hwndExplorer, IntPtr hwndShellView) {
             if(hwndShellView == IntPtr.Zero) return;
-            // Deferred (and retried): this is called from inside a window-message handler, and the
-            // new view's window exists before its browser has switched to it as the active view.
             ActionDelayer.Add(() => TryBindFolderView(hwndExplorer, hwndShellView), 30, 50, 20);
         }
 
-        // Every native tab is its own entry in ShellWindows (same frame HWND), and each one's
-        // browser knows its own active view. Find the one whose active view is hwndShellView.
-        // Returns true when done (bound, or nothing left to bind), false to retry.
+        // true: done, or nothing left to do. false: try again.
         private bool TryBindFolderView(IntPtr hwndExplorer, IntPtr hwndShellView) {
+            if(shellBrowser == null || !PInvoke.IsWindow(hwndShellView)) return true;
             SHDocVw.ShellWindows windows = null;
             try {
-                if(!PInvoke.IsWindow(hwndShellView)) return true;
                 windows = new SHDocVw.ShellWindows();
                 foreach(object window in windows) {
                     try {
-                        SHDocVw.IWebBrowser2 wb = window as SHDocVw.IWebBrowser2;
-                        if(wb == null || (IntPtr)wb.HWND != hwndExplorer) continue;
-                        object oBrowser;
-                        ((_IServiceProvider)wb).QueryService(ExplorerGUIDs.IID_IShellBrowser, ExplorerGUIDs.IID_IUnknown, out oBrowser);
-                        IShellBrowser browser = oBrowser as IShellBrowser;
+                        SHDocVw.IWebBrowser2 browser = window as SHDocVw.IWebBrowser2;
+                        if(browser == null || (IntPtr)browser.HWND != hwndExplorer) continue;
+                        object obj;
+                        ((BandObjectLib._IServiceProvider)browser).QueryService(
+                                ExplorerGUIDs.IID_IShellBrowser, ExplorerGUIDs.IID_IUnknown, out obj);
+                        IShellBrowser tabBrowser = obj as IShellBrowser;
                         IShellView shellView;
-                        if(browser == null || browser.QueryActiveShellView(out shellView) != 0 || shellView == null) continue;
+                        if(tabBrowser == null || tabBrowser.QueryActiveShellView(out shellView) != 0 || shellView == null) continue;
                         IntPtr hwndActive;
                         shellView.GetWindow(out hwndActive);
-                        if(hwndActive != hwndShellView) continue;
                         IFolderView view = shellView as IFolderView;
-                        if(view == null) continue;
+                        if(hwndActive != hwndShellView || view == null) continue;
                         folderView = view;
-                        QTUtility2.log("RebindFolderView bound view hwnd=" + hwndShellView);
                         return true;
                     }
                     catch(COMException) {
-                        // that tab went away mid-enumeration
+                        // that tab was closed in the meantime
                     }
                 }
-                QTUtility2.log("RebindFolderView no tab owns view hwnd=" + hwndShellView + ", retrying");
                 return false;
             }
-            catch(Exception e) {
-                QTUtility2.MakeErrorLog(e, "RebindFolderView");
+            catch(Exception ex) {
+                QTUtility2.MakeErrorLog(ex, "TryBindFolderView");
                 return true;
             }
             finally {
