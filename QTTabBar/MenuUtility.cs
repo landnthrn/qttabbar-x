@@ -259,58 +259,42 @@ namespace QTTabBarLib {
         }
 
         public static void GroupMenu_ItemRightClicked(object sender, ItemRightClickedEventArgs e) {
-            try {
-                DropDownMenuReorderable reorderable = sender as DropDownMenuReorderable;
-                if(reorderable == null || e == null || e.ClickedItem == null) {
-                    if(e != null) e.HRESULT = 0xfffd;
-                    return;
-                }
-
-                bool removeGroup;
+            DropDownMenuReorderable reorderable = (DropDownMenuReorderable)sender;
+            bool remove;
+            string path = TrackGroupContextMenu(e.ClickedItem.Text, e.IsKey ? e.Point : Control.MousePosition, reorderable.Handle, out remove);
+            if(remove) {
                 string groupName = e.ClickedItem.Text;
-                string path = TrackGroupContextMenu(
-                    groupName,
-                    e.IsKey ? e.Point : Control.MousePosition,
-                    reorderable.Handle,
-                    out removeGroup);
-                if(removeGroup) {
-                    if(GroupsManager.RemoveGroup(groupName)) {
-                        ToolStripItem groupItem = reorderable.Items
-                            .Cast<ToolStripItem>()
-                            .FirstOrDefault(item => string.Equals(item.Text, groupName, StringComparison.Ordinal));
-                        if(groupItem != null) {
-                            groupItem.Dispose();
-                        }
-                        e.HRESULT = 0;
+                e.HRESULT = 0;
+                // the question comes after the menus are closed, they would be in front of it.
+                reorderable.BeginInvoke(new Action(() => AskRemoveGroup(groupName)));
+            }
+            else if(!string.IsNullOrEmpty(path)) {
+                Action<QTTabBarClass> open = tabBar => {
+                    using(IDLWrapper idlw = new IDLWrapper(path)) {
+                        tabBar.OpenNewTabOrWindow(idlw);
                     }
-                    else {
-                        e.HRESULT = 0xfffd;
-                    }
-                    return;
-                }
-
-                if(!string.IsNullOrEmpty(path)) {
-                    Action<QTTabBarClass> open = tabBar => {
-                        using(IDLWrapper idlw = new IDLWrapper(path)) {
-                            tabBar.OpenNewTabOrWindow(idlw);
-                        }
-                    };
-                    QTTabBarClass threadBar = InstanceManager.GetThreadTabBar();
-                    if(threadBar != null) {
-                        open(threadBar);
-                    }
-                    else {
-                        InstanceManager.InvokeMain(open);
-                    }
+                };
+                QTTabBarClass threadBar = InstanceManager.GetThreadTabBar();
+                if(threadBar != null) {
+                    open(threadBar);
                 }
                 else {
-                    e.HRESULT = 0xfffd;
+                    InstanceManager.InvokeMain(open);
                 }
             }
-            catch(Exception exception) {
-                QTUtility2.MakeErrorLog(exception, "GroupMenu_ItemRightClicked");
-                if(e != null) e.HRESULT = 0xfffd;
+            else {
+                e.HRESULT = 0xfffd;
             }
+        }
+
+        private static void AskRemoveGroup(string groupName) {
+            string[] texts = QTUtility.TextResourcesDic["RemoveGroup"];
+            NativeWindow owner = new NativeWindow();
+            owner.AssignHandle(PInvoke.GetForegroundWindow());
+            DialogResult answer = MessageBox.Show(owner, texts[1], groupName, MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            owner.ReleaseHandle();
+            if(answer == DialogResult.Yes) GroupsManager.RemoveGroup(groupName);
         }
 
         private static void qmi_File_MouseMove(object sender, MouseEventArgs e) {
@@ -375,19 +359,16 @@ namespace QTTabBarLib {
 
         // TODO: what does this do?!
         // TODO: whatever it does, it should be returning an idl, not a path.
-        public static string TrackGroupContextMenu(string groupName, Point pnt, IntPtr pDropDownHandle, out bool removeGroup) {
+        public static string TrackGroupContextMenu(string groupName, Point pnt, IntPtr pDropDownHandle, out bool remove) {
             string name = string.Empty;
-            removeGroup = false;
+            remove = false;
             Group g = GroupsManager.GetGroup(groupName);
             if(g == null) return name;
             ContextMenu menu = new ContextMenu();
             if(!QTUtility.IsXP) {
                 foreach(string str2 in g.Paths) {
                     string text;
-                    if(string.IsNullOrEmpty(str2)) {
-                        text = string.Empty;
-                    }
-                    else if(str2.StartsWith(@"\\")) {
+                    if(str2.StartsWith(@"\\")) {
                         text = str2;
                     }
                     else {
@@ -402,10 +383,7 @@ namespace QTTabBarLib {
                 // Ìí¼Ó·Ö×éµÄµÄÂ·¾¶ÁÐ±í
                 foreach(string path in g.Paths) {
                     string displayName;
-                    if(string.IsNullOrEmpty(path)) {
-                        displayName = string.Empty;
-                    }
-                    else if(path.StartsWith(@"\\")) {
+                    if(path.StartsWith(@"\\")) {
                         displayName = path;
                     }
                     else {
@@ -417,19 +395,13 @@ namespace QTTabBarLib {
                     menu.MenuItems.Add(ex);
                 }
             }
-            MenuItem separator = new MenuItem("-");
-            MenuItem removeItem = new MenuItem(QTUtility.IsChinese ? "åˆ é™¤æ ‡ç­¾ç»„" : "Remove group");
-            menu.MenuItems.Add(separator);
-            menu.MenuItems.Add(removeItem);
+            if(g.Paths.Count > 0) menu.MenuItems.Add("-");
+            MenuItem removeItem = menu.MenuItems.Add(QTUtility.TextResourcesDic["RemoveGroup"][0]);
             List<IntPtr> list = new List<IntPtr>();
             if(!QTUtility.IsXP) {
                 for(int k = 0; k < g.Paths.Count; k++) {
                     string imageKey = QTUtility.GetImageKey(g.Paths[k], null);
-                    Bitmap image = QTUtility.ImageListGlobal == null
-                        ? null
-                        : QTUtility.ImageListGlobal.Images[imageKey] as Bitmap;
-                    if(image == null) continue;
-                    IntPtr hbitmap = image.GetHbitmap(Color.Black);
+                    IntPtr hbitmap = ((Bitmap)QTUtility.ImageListGlobal.Images[imageKey]).GetHbitmap(Color.Black);
                     if(hbitmap != IntPtr.Zero) {
                         list.Add(hbitmap);
                         PInvoke.SetMenuItemBitmaps(menu.Handle, k, 0x400, hbitmap, IntPtr.Zero);
@@ -439,16 +411,11 @@ namespace QTTabBarLib {
             uint maxValue = uint.MaxValue;
             if(menu.MenuItems.Count > 0) {
                 maxValue = PInvoke.TrackPopupMenu(menu.Handle, 0x180, pnt.X, pnt.Y, 0, pDropDownHandle, IntPtr.Zero);
-                if(maxValue != 0) {
-                    uint removeId = PInvoke.GetMenuItemID(menu.Handle, removeItem.Index);
-                    if(maxValue == removeId) {
-                        removeGroup = true;
-                    }
+                remove = maxValue != 0 && maxValue == PInvoke.GetMenuItemID(menu.Handle, removeItem.Index);
+                if(maxValue != 0 && !remove) {
                     for(int m = 0; m < menu.MenuItems.Count; m++) {
                         if(maxValue == PInvoke.GetMenuItemID(menu.Handle, m)) {
-                            if(!removeGroup) {
-                                name = menu.MenuItems[m].Name;
-                            }
+                            name = menu.MenuItems[m].Name;
                             break;
                         }
                     }

@@ -301,4 +301,7 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
   <data name="Options_BackgroundPicture" xml:space="preserve">
     <value>Background picture;Show a picture behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Use a random picture from:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
+  <data name="RemoveGroup" xml:space="preserve">
+    <value>Remove group;Are you sure?</value>
+  </data>
 </root>
