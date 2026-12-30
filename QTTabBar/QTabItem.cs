@@ -67,7 +67,6 @@ namespace QTTabBarLib {
         private string imageKey = string.Empty;
         private Stack<LogData> stckHistoryBackward;
         private Stack<LogData> stckHistoryForward;
-        private Color tabColor;
         private bool tabLocked;
         private string shellToolTip;
         private string titleText;
@@ -82,21 +81,10 @@ namespace QTTabBarLib {
         public int Row { get; set; }
         public SizeF SubTitleTextSize { get; private set; }
         public Rectangle TabBounds { get; set; }
+        public Color TabColor { get; private set; }
         public SizeF TitleTextSize { get; private set; }
         public string ToolTipText { get; set; }
         public bool Underline { get; set; }
-
-        public Color TabColor {
-            get {
-                return tabColor;
-            }
-            set {
-                tabColor = value;
-                if(Owner != null) {
-                    Owner.Invalidate(TabBounds);
-                }
-            }
-        }
 
         // Props
         public string ImageKey {
@@ -156,7 +144,18 @@ namespace QTTabBarLib {
                     currentPath = value;
                     ImageKey = value;
                 }
+                RefreshColor();
             }
+        }
+
+        internal void RefreshColor() {
+            Color color = TabColors.Get(currentPath);
+            if(color == TabColor) return;
+            TabColor = color;
+            // there is no title yet while the tab is being made.
+            if(Owner == null || titleText == null) return;
+            RefreshRectangle();
+            Owner.Refresh();
         }
 
         public int HistoryCount_Back {
@@ -218,7 +217,6 @@ namespace QTTabBarLib {
             dicScrollPercent = new Dictionary<string, double>();
             Branches = new List<LogData>();
             CurrentPath = path;
-            tabColor = LoadTabColor(path);
             ToolTipText = string.Empty;
             titleText = title;
             if(font == null) {
@@ -298,7 +296,6 @@ namespace QTTabBarLib {
                 TabBounds = TabBounds,
                 Comment = Comment,
                 CurrentIDL = CurrentIDL,
-                TabColor = TabColor,
                 ToolTipText = ToolTipText,
                 shellToolTip = shellToolTip,
                 tabLocked = fAll && tabLocked,
@@ -450,6 +447,9 @@ namespace QTTabBarLib {
                 else {
                     num += scale;
                 }
+                if(!TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle) {
+                    num += TabColors.CircleSpace;
+                }
                 int width = (int)(TitleTextSize.Width + num);
                 if(Owner.OncePainted && (width > Owner.Width)) {
                     if(Owner.Width > Owner.ScaleDpi(40)) {
@@ -477,47 +477,6 @@ namespace QTTabBarLib {
             dicScrollPercent[path] = percent;
         }
 
-        public void SetTabColor(Color color) {
-            TabColor = color;
-            SaveTabColor(CurrentPath, color);
-        }
-
-        private static Color LoadTabColor(string path) {
-            if(string.IsNullOrEmpty(path)) {
-                return Color.Empty;
-            }
-            try {
-                using(RegistryKey key = Registry.CurrentUser.OpenSubKey(RegConst.Root + @"\TabColors", false)) {
-                    object value = key == null ? null : key.GetValue(path);
-                    if(value is int) {
-                        return Color.FromArgb((int)value);
-                    }
-                }
-            }
-            catch(Exception exception) {
-                QTUtility2.MakeErrorLog(exception, "LoadTabColor");
-            }
-            return Color.Empty;
-        }
-
-        private static void SaveTabColor(string path, Color color) {
-            if(string.IsNullOrEmpty(path)) {
-                return;
-            }
-            try {
-                using(RegistryKey key = Registry.CurrentUser.CreateSubKey(RegConst.Root + @"\TabColors")) {
-                    if(color.IsEmpty) {
-                        key.DeleteValue(path, false);
-                    }
-                    else {
-                        key.SetValue(path, color.ToArgb(), RegistryValueKind.DWord);
-                    }
-                }
-            }
-            catch(Exception exception) {
-                QTUtility2.MakeErrorLog(exception, "SaveTabColor");
-            }
-        }
     }
 
     [Serializable]

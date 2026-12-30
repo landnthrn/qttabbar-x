@@ -313,4 +313,13 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
   <data name="Options_SubDirTipsArchives" xml:space="preserve">
     <value>Show what is in zip files</value>
   </data>
+  <data name="TabBar_TabColor" xml:space="preserve">
+    <value>Tab color;Remove color;Custom...;Move tab;Move to first;Move to last</value>
+  </data>
+  <data name="ColorPicker" xml:space="preserve">
+    <value>Choose a color;Hex:;Red:;Green:;Blue:</value>
+  </data>
+  <data name="Options_TabColors" xml:space="preserve">
+    <value>Colors of single tabs;Right-click a tab to give it a color. The color is remembered for the folder.;Style:;Whole tab;Fades up from the bottom;Circle next to the folder icon;Colors in the menu:;Add color;Remove;New color</value>
+  </data>
 </root>

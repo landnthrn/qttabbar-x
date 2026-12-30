@@ -1503,6 +1503,7 @@ namespace QTTabBarLib {
                         menuTextBoxTabAlias.BackColor = MenuColors.Current.Field;
                         menuTextBoxTabAlias.Enabled = !tabControl1.AutoSubText;
                     }
+                    CreateTabColorMenu();
                     if(tsmiTabOrder.DropDownItems.Count == 0) {
                         ((ToolStripDropDownMenu)tsmiTabOrder.DropDown).ShowImageMargin = false;
                         ToolStripMenuItem item2 = new ToolStripMenuItem(QTUtility.ResMain[0x1d]);
@@ -4959,6 +4960,9 @@ namespace QTTabBarLib {
                     tsmiProp = new ToolStripMenuItem(QTUtility.ResMain[10]);
                     tsmiHistory = new ToolStripMenuItem(QTUtility.ResMain[11]);
                     tsmiTabOrder = new ToolStripMenuItem(QTUtility.ResMain[0x1c]);
+                    string[] tabColorTexts = QTUtility.TextResourcesDic["TabBar_TabColor"];
+                    tsmiTabColor = new ToolStripMenuItem(tabColorTexts[0]) { DropDown = new ContextMenuStripEx(components, false) };
+                    tsmiTabColor.DropDownItemClicked += menuitemTabColor_DropDownItemClicked;
 
                     /** add by qwop 2012-07-13.*/
                     tsmiOpenPowerShell = new ToolStripMenuItem();
@@ -4971,10 +4975,6 @@ namespace QTTabBarLib {
                     tssep_Tab1 = new ToolStripSeparator();
                     tssep_Tab2 = new ToolStripSeparator();
                     tssep_Tab3 = new ToolStripSeparator();
-                    tsmiTabColor = new ToolStripMenuItem(customMenu[2]);
-                    tsmiTabColor.DropDown = new ContextMenuStripEx(components, false);
-                    tsmiTabColor.DropDownItemClicked += menuitemTabColor_DropDownItemClicked;
-                    AddTabColorMenuItems(customMenu);
                     tsmiTabMove = new ToolStripMenuItem(customMenu[9]);
                     tsmiTabMove.DropDown = new ContextMenuStripEx(components, false);
                     tsmiTabMove.DropDownItemClicked += menuitemTabMove_DropDownItemClicked;
@@ -5036,13 +5036,8 @@ namespace QTTabBarLib {
                     tsmiProp.Text = QTUtility.ResMain[10];
                     tsmiHistory.Text = QTUtility.ResMain[11];
                     tsmiTabOrder.Text = QTUtility.ResMain[0x1c];
-                    tsmiTabColor.Text = customMenu[2];
-                    tsmiTabColor.DropDownItems[0].Text = customMenu[3];
-                    tsmiTabColor.DropDownItems[1].Text = customMenu[4];
-                    tsmiTabColor.DropDownItems[2].Text = customMenu[5];
-                    tsmiTabColor.DropDownItems[3].Text = customMenu[6];
-                    tsmiTabColor.DropDownItems[4].Text = customMenu[7];
-                    tsmiTabColor.DropDownItems[6].Text = customMenu[8];
+                    string[] tabColorTexts = QTUtility.TextResourcesDic["TabBar_TabColor"];
+                    tsmiTabColor.Text = tabColorTexts[0];
                     tsmiTabMove.Text = customMenu[9];
                     tsmiTabMove.DropDownItems[0].Text = customMenu[10];
                     tsmiTabMove.DropDownItems[1].Text = customMenu[11];
@@ -5069,53 +5064,6 @@ namespace QTTabBarLib {
                 "Use color 5", "Remove color", "Move tab", "Move to first",
                 "Move to last"
             };
-        }
-
-        private void AddTabColorMenuItems(string[] customMenu)
-        {
-            Color[] colors = {
-                Color.FromArgb(255, 193, 7),
-                Color.FromArgb(139, 195, 74),
-                Color.FromArgb(3, 169, 244),
-                Color.FromArgb(244, 67, 54),
-                Color.FromArgb(156, 39, 176)
-            };
-            for(int i = 0; i < colors.Length; i++) {
-                ToolStripMenuItem item = new ToolStripMenuItem(customMenu[i + 3]) {
-                    Tag = colors[i],
-                    BackColor = colors[i],
-                    ForeColor = Color.Black,
-                    Image = CreateColorSwatch(colors[i])
-                };
-                tsmiTabColor.DropDownItems.Add(item);
-            }
-            tsmiTabColor.DropDownItems.Add(new ToolStripSeparator());
-            tsmiTabColor.DropDownItems.Add(new ToolStripMenuItem(customMenu[8]) {
-                Tag = Color.Empty
-            });
-        }
-
-        private static Bitmap CreateColorSwatch(Color color)
-        {
-            Bitmap bitmap = new Bitmap(16, 16);
-            using(Graphics graphics = Graphics.FromImage(bitmap))
-            using(Pen border = new Pen(Color.FromArgb(150, Color.Black))) {
-                graphics.Clear(Color.Transparent);
-                using(SolidBrush fill = new SolidBrush(color)) {
-                    graphics.FillRectangle(fill, 1, 1, 14, 14);
-                }
-                graphics.DrawRectangle(border, 0, 0, 15, 15);
-            }
-            return bitmap;
-        }
-
-        private void menuitemTabColor_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
-        {
-            if(ContextMenuedTab == null || !(e.ClickedItem.Tag is Color)) {
-                return;
-            }
-            ContextMenuedTab.SetTabColor((Color)e.ClickedItem.Tag);
-            tabControl1.Invalidate(ContextMenuedTab.TabBounds);
         }
 
         private void menuitemTabMove_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
@@ -5539,6 +5487,68 @@ namespace QTTabBarLib {
                         NavigateToHistory(menuItemArguments.Path, menuItemArguments.IsBack, menuItemArguments.Index);
                         return;
                 }
+            }
+        }
+
+        private void CreateTabColorMenu() {
+            string[] texts = QTUtility.TextResourcesDic["TabBar_TabColor"];
+            Color current = ContextMenuedTab.TabColor;
+            ToolStripItemCollection items = tsmiTabColor.DropDownItems;
+            while(items.Count > 0) {
+                ToolStripItem old = items[0];
+                if(old.Image != null) old.Image.Dispose();
+                old.Dispose();
+            }
+            items.Add(new ToolStripMenuItem(texts[1]) { Enabled = !current.IsEmpty, Tag = Color.Empty });
+            items.Add(new ToolStripSeparator { Enabled = false });
+            bool known = false;
+            foreach(TabColor choice in Config.Skin.TabColors) {
+                bool ticked = !current.IsEmpty && choice.Color.ToArgb() == current.ToArgb();
+                known |= ticked;
+                items.Add(new ToolStripMenuItem(choice.Name.Replace("&", "&&"), MakeTabColorIcon(choice.Color, ticked)) {
+                    // the one that the tab has removes it.
+                    Tag = ticked ? Color.Empty : choice.Color
+                });
+            }
+            bool custom = !current.IsEmpty && !known;
+            items.Add(new ToolStripMenuItem(texts[2], custom ? MakeTabColorIcon(current, true) : null));
+        }
+
+        private static Bitmap MakeTabColorIcon(Color color, bool ticked) {
+            Bitmap icon = TabColors.MakeSwatch(color, ticked);
+            MenuColors.KeepColors(icon);
+            return icon;
+        }
+
+        private void menuitemTabColor_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e) {
+            QTabItem tab = ContextMenuedTab;
+            if(tab == null || e.ClickedItem is ToolStripSeparator) return;
+            if(e.ClickedItem.Tag is Color) {
+                SetTabColor(tab, (Color)e.ClickedItem.Tag);
+                return;
+            }
+            contextMenuTab.Close(ToolStripDropDownCloseReason.ItemClicked);
+            // the window comes after the menu is gone.
+            BeginInvoke(new Action(() => {
+                try {
+                    Color color = ColorPickerWindow.Pick(tab.TabColor, ExplorerHandle);
+                    if(!color.IsEmpty) SetTabColor(tab, color);
+                }
+                catch(Exception ex) {
+                    QTUtility2.MakeErrorLog(ex, "tab color");
+                }
+            }));
+        }
+
+        private static void SetTabColor(QTabItem tab, Color color) {
+            TabColors.Set(tab.CurrentPath, color);
+            // other tabs and windows can have the same folder.
+            InstanceManager.TabBarBroadcast(tabBar => tabBar.RefreshTabColors(), true);
+        }
+
+        internal void RefreshTabColors() {
+            foreach(QTabItem tab in tabControl1.TabPages) {
+                tab.RefreshColor();
             }
         }
 

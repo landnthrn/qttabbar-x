@@ -286,6 +286,70 @@
             Foreground="{DynamicResource OptDim}"
             Margin="13,4,0,0"/>
         <Label
+            Content="{qt:Resx Key=Options_TabColors, Index=0}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <Grid Margin="13,1,0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Label
+                Content="{qt:Resx Key=Options_TabColors, Index=2}"
+                Margin="0,0,16,0"/>
+            <ComboBox
+                Grid.Column="1"
+                HorizontalAlignment="Left"
+                MinWidth="220"
+                SelectedIndex="{Binding Path=TabColorStyle}">
+                <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=3}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=4}"/>
+                <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=5}"/>
+            </ComboBox>
+            <Label
+                Content="{qt:Resx Key=Options_TabColors, Index=6}"
+                Grid.Row="1"
+                Margin="0,6,16,0"
+                VerticalAlignment="Top"/>
+            <StackPanel Grid.Column="1" Grid.Row="1" HorizontalAlignment="Left" Margin="0,4,0,0">
+                <ItemsControl x:Name="itcTabColors" ItemsSource="{Binding Path=TabColors}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button
+                                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                                    Click="btnTabColor_Click"
+                                    Style="{StaticResource ColorButtonStyle}"
+                                    Tag="{Binding Path=Color, Mode=TwoWay}"/>
+                                <TextBox
+                                    Margin="8,3"
+                                    MaxLength="40"
+                                    Text="{Binding Path=Name, UpdateSourceTrigger=PropertyChanged}"
+                                    Width="172"/>
+                                <Button
+                                    Click="btnRemoveTabColor_Click"
+                                    Content="{qt:Resx Key=Options_TabColors, Index=8}"
+                                    Margin="0,3"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button
+                    Click="btnAddTabColor_Click"
+                    Content="{qt:Resx Key=Options_TabColors, Index=7}"
+                    HorizontalAlignment="Left"
+                    Margin="0,3"
+                    MinWidth="100"/>
+            </StackPanel>
+        </Grid>
+        <Label
+            Content="{qt:Resx Key=Options_TabColors, Index=1}"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,4,0,0"/>
+        <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=1}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <Grid Margin="13,1,0,1">

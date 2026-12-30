@@ -129,6 +129,26 @@ namespace QTTabBarLib {
         }
 		
 
+        private void btnTabColor_Click(object sender, RoutedEventArgs e) {
+            Button button = (Button)sender;
+            System.Drawing.Color color = ColorPickerWindow.Pick((System.Drawing.Color)button.Tag,
+                    new System.Windows.Interop.WindowInteropHelper(Window.GetWindow(this)).Handle);
+            if(!color.IsEmpty) button.Tag = color;
+        }
+
+        private void btnAddTabColor_Click(object sender, RoutedEventArgs e) {
+            WorkingConfig.skin.TabColors.Add(new TabColor {
+                Name = QTUtility.TextResourcesDic["Options_TabColors"][9],
+                Color = System.Drawing.Color.Gray
+            });
+            itcTabColors.Items.Refresh();
+        }
+
+        private void btnRemoveTabColor_Click(object sender, RoutedEventArgs e) {
+            WorkingConfig.skin.TabColors.Remove((TabColor)((Button)sender).DataContext);
+            itcTabColors.Items.Refresh();
+        }
+
         private void btnImportSkin_Click(object sender, RoutedEventArgs e)
         {
             // 导入皮肤.

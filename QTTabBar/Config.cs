@@ -655,6 +655,8 @@ namespace QTTabBarLib {
             public bool RebarImageSeperateBars   { get; set; }
             public Padding RebarSizeMargin       { get; set; }
             public bool OriginalTabLook          { get; set; }
+            public int TabColorStyle             { get; set; }  // 0: whole tab, 1: fades up from the bottom, 2: circle
+            public List<TabColor> TabColors      { get; set; }
             public int ColorMode                 { get; set; }  // 0: same as windows, 1: light, 2: dark
             public int ButtonLook                { get; set; }  // 0: rounded, 1: boxy
             public bool UseCustomAccentColor     { get; set; }
@@ -749,6 +751,7 @@ namespace QTTabBarLib {
                 RebarImageFile = "";  // �������Զ���ͼƬ
                 RebarImageSeperateBars = false;
                 RebarSizeMargin = Padding.Empty;
+                TabColors = QTTabBarLib.TabColors.MakeDefault();
                 UseFluentExplorerGlass = false;
                 CustomAccentColor = AccentColor.Fallback;
                 FluentGlassAddressMode = 1;
@@ -1346,6 +1349,8 @@ namespace QTTabBarLib {
                 Config.Skin.OverlapPixels = QTUtility.ValidateMinMax(Config.Skin.OverlapPixels, 0, 20);
                 Config.Skin.TabTextFont = Config.Skin.TabTextFont ?? Control.DefaultFont;
                 Config.Skin.ColorMode = QTUtility.ValidateMinMax(Config.Skin.ColorMode, 0, 2);
+                Config.Skin.TabColorStyle = QTUtility.ValidateMinMax(Config.Skin.TabColorStyle, 0, 2);
+                Config.Skin.TabColors = Config.Skin.TabColors ?? TabColors.MakeDefault();
                 Config.Skin.ButtonLook = QTUtility.ValidateMinMax(Config.Skin.ButtonLook, 0, 1);
                 Config.Skin.FluentGlassAddressMode = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressMode, 0, 2);
                 Config.Skin.FluentGlassAddressExtraPixels = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressExtraPixels, 0, 400);

@@ -61,6 +61,15 @@ namespace QTTabBarLib {
             }
         }
 
+        // for a picture that shows a color, which can be black or white too.
+        internal static void KeepColors(Image image) {
+            foreach(MenuColors colors in new[] { Light, Dark }) {
+                lock(colors.knownIcons) {
+                    colors.knownIcons.Add(image, false);
+                }
+            }
+        }
+
         internal ColorMatrix RecolorMatrix() {
             return new ColorMatrix(new[] {
                 new float[] { 0, 0, 0, 0, 0 },

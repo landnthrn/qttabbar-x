@@ -94,6 +94,7 @@ namespace QTTabBarLib {
         private StringFormat sfTypoGraphic;
         private TabSizeMode sizeMode;
         private Padding contentMargin;
+        private int tabColorStyle;
         private int overlapPixels;
         private bool hitTestTransparent;
         private Padding sizingMargin;
@@ -739,6 +740,31 @@ namespace QTTabBarLib {
             }
         }
 
+        private void DrawColoredBackground(Graphics g, Color color, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
+            if(color.IsEmpty || Config.Skin.TabColorStyle == TabColors.StyleCircle || rctItem.Width <= 2 || rctItem.Height <= 2) {
+                DrawBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index);
+            }
+            else if(!fVisualStyle && tabImages != null) {
+                using(Bitmap tab = new Bitmap(rctItem.Width, rctItem.Height)) {
+                    using(Graphics tabGraphics = Graphics.FromImage(tab)) {
+                        DrawBackground(tabGraphics, bSelected, fHot, new Rectangle(Point.Empty, rctItem.Size), edges, fVisualStyle, index);
+                    }
+                    TabColors.Tint(tab, color, bSelected);
+                    g.DrawImage(tab, rctItem);
+                }
+            }
+            else if(!Config.Skin.UseTabSkin && !Config.Skin.OriginalTabLook) {
+                // the outline stays on top.
+                TabColors.Paint(g, rctItem, color, bSelected);
+                DrawBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index);
+            }
+            else {
+                // inside of the edges.
+                DrawBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index);
+                TabColors.Paint(g, Rectangle.Inflate(rctItem, -1, -1), color, bSelected);
+            }
+        }
+
         private void DrawBackground(Graphics g, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
             if(!Config.Skin.UseTabSkin) {
                 if(!Config.Skin.OriginalTabLook) {
@@ -1047,13 +1073,7 @@ namespace QTTabBarLib {
                     rctItem.Y += ScaleDpi(2) - 2;
                     rctItem.Height -= ScaleDpi(2) - 2;
                 }
-                DrawBackground(g, bSelected, fHot, rctItem, baseTabItem.Edge, fVisualStyle, index);
-                if(!baseTabItem.TabColor.IsEmpty) {
-                    using(SolidBrush tabColorBrush = new SolidBrush(
-                        Color.FromArgb(bSelected ? 190 : 165, baseTabItem.TabColor))) {
-                        g.FillRectangle(tabColorBrush, rctItem);
-                    }
-                }
+                DrawColoredBackground(g, baseTabItem.TabColor, bSelected, fHot, rctItem, baseTabItem.Edge, fVisualStyle, index);
                 float iconScale = DpiScaleFactor;
                 int iconSize = Math.Max(1, (int)Math.Round(0x10 * iconScale));
                 int tabPosYHalfTabHeight = (rctItem.Height - 0x10) / 2; // ��ǩY����� 10 ���ص�һ��
@@ -1139,6 +1159,11 @@ namespace QTTabBarLib {
                     }
                     g.DrawImage(bmpLocked, lockRect);
                 }
+                if(!baseTabItem.TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle) {
+                    TabColors.PaintCircle(g, new Rectangle(textRect.X - 2, contentRect.Y, TabColors.CircleSpace, contentRect.Height), baseTabItem.TabColor);
+                    textRect.X += TabColors.CircleSpace;
+                    textRect.Width -= TabColors.CircleSpace;
+                }
                 bool isComment = baseTabItem.Comment.Length > 0;
                 if((HasCloseButton(baseTabItem) && !fCloseBtnOnHover) && !fNowShowCloseBtnAlt) {
                     textRect.Width -= CloseButtonReservedWidth - 2;
@@ -1181,7 +1206,7 @@ namespace QTTabBarLib {
                 Font titleFont = (bSelected && fActiveTxtBold)
                         ? (baseTabItem.Underline ? fntBold_Underline : fntBold)
                         : (baseTabItem.Underline ? fnt_Underline : Font);
-                Color titleColor = GetTabTextColor(bSelected, fHot);
+                Color titleColor = TabColors.TextOn(baseTabItem.TabColor, GetTabTextColor(bSelected, fHot), bSelected);
                 if(ShouldDrawTextShadow(bSelected, fHot)) {
                     DrawTextWithShadow(g,
                         baseTabItem.Text,
@@ -1222,7 +1247,7 @@ namespace QTTabBarLib {
                         ), 
                         textRect.Height);  // �ı�����
                     string commentText = (fAutoSubText ? "@" : ":") + baseTabItem.Comment;
-                    Color commentColor = GetTabTextColor(bSelected, fHot);
+                    Color commentColor = titleColor;
                     if(ShouldDrawTextShadow(bSelected, fHot)) {
                         DrawTextWithShadow(g,
                             commentText,
@@ -2298,7 +2323,8 @@ namespace QTTabBarLib {
             overlapPixels = hasCustomSkin ? Config.Skin.OverlapPixels : 0;
             hitTestTransparent = hasCustomSkin && Config.Skin.HitTestTransparent;
             RefreshTabButtonImages();
-            if(!contentMargin.Equals(previousContentMargin)) {
+            if(!contentMargin.Equals(previousContentMargin) || tabColorStyle != Config.Skin.TabColorStyle) {
+                tabColorStyle = Config.Skin.TabColorStyle;
                 foreach(QTabItem tab in tabPages) {
                     tab.RefreshRectangle();
                 }
