@@ -62,6 +62,11 @@
             IsChecked="{Binding Path=SubDirTipsFiles}"
             IsEnabled="{Binding Path=IsChecked, ElementName=chkShowSubDirTips}"
             Style="{StaticResource IndentedCheckStyle}"/>
+        <CheckBox x:Name="chkSubDirTipsArchives"
+            Content="{qt:Resx Key=Options_SubDirTipsArchives, Index=0}"
+            IsChecked="{Binding Path=SubDirTipsArchives}"
+            IsEnabled="{Binding Path=IsChecked, ElementName=chkShowSubDirTips}"
+            Style="{StaticResource IndentedCheckStyle}"/>
         <CheckBox x:Name="chkSubDirTipsPreview"
             Content="{qt:Resx Key=Options_Page04_Tooltips, Index=5}"
             IsChecked="{Binding Path=SubDirTipsPreview}"

@@ -493,6 +493,8 @@ namespace QTTabBarLib.Interop {
         public static extern bool ScreenToClient(IntPtr hwnd, ref Point lpPoint);
         [DllImport("shell32.dll")]
         public static extern int SHBindToParent(IntPtr pidl, [MarshalAs(UnmanagedType.LPStruct)] Guid riid, out IShellFolder ppv, out IntPtr ppidlLast);
+        [DllImport("user32.dll")]
+        public static extern int GetMenuDefaultItem(IntPtr hMenu, bool fByPos, uint gmdiFlags);
         [DllImport("shell32.dll")]
         public static extern IntPtr SHBrowseForFolder(ref BROWSEINFO lpbi);
         [DllImport("shell32.dll")]

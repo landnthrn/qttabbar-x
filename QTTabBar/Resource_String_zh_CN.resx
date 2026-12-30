@@ -300,4 +300,7 @@
   <data name="Options_DocumentPreviews" xml:space="preserve">
     <value>Show previews of PDF, Word and Excel files;This needs an installed app that comes with previews for these files.;Keep them open until closed</value>
   </data>
+  <data name="Options_SubDirTipsArchives" xml:space="preserve">
+    <value>Show what is in zip files</value>
+  </data>
 </root>

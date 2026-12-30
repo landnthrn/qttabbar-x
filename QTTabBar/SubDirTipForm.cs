@@ -16,14 +16,12 @@
 //    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Media;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using QTTabBarLib.Interop;
@@ -199,123 +197,18 @@ namespace QTTabBarLib {
             return item;
         }
 
-        private static object GetShellProperty(object target, string propertyName) {
-            return target.GetType().InvokeMember(propertyName,
-                BindingFlags.GetProperty, null, target, null);
-        }
-
-        private static object InvokeShellMethod(object target, string methodName, params object[] arguments) {
-            return target.GetType().InvokeMember(methodName,
-                BindingFlags.InvokeMethod, null, target, arguments);
-        }
-
-        private List<QMenuItem> CreateArchiveMenu(string archivePath) {
-            List<QMenuItem> folders = new List<QMenuItem>();
-            List<QMenuItem> files = new List<QMenuItem>();
-            object shell = null;
-            object shellFolder = null;
-            object shellItems = null;
-            try {
-                Type shellType = Type.GetTypeFromProgID("Shell.Application");
-                if(shellType == null) {
-                    return folders;
-                }
-
-                shell = Activator.CreateInstance(shellType);
-                shellFolder = InvokeShellMethod(shell, "Namespace", archivePath);
-                if(shellFolder == null) {
-                    QTUtility2.log("Archive subdir unavailable: Shell namespace is null, path=" + archivePath);
-                    return folders;
-                }
-
-                shellItems = InvokeShellMethod(shellFolder, "Items");
-                IEnumerable enumerable = shellItems as IEnumerable;
-                if(enumerable == null) {
-                    return folders;
-                }
-
-                foreach(object shellItem in enumerable) {
-                    try {
-                        string name = Convert.ToString(GetShellProperty(shellItem, "Name"));
-                        string path = Convert.ToString(GetShellProperty(shellItem, "Path"));
-                        bool isFolder = Convert.ToBoolean(GetShellProperty(shellItem, "IsFolder"));
-                        if(string.IsNullOrEmpty(name) || string.IsNullOrEmpty(path)) {
-                            continue;
-                        }
-
-                        bool truncated;
-                        string title = QTUtility2.MakeNameEllipsis(name, out truncated);
-                        if(isFolder) {
-                            QMenuItem item = new QMenuItem(title, MenuTarget.Folder, MenuGenre.SubDirTip);
-                            item.Exists = true;
-                            item.ImageKey = "folder";
-                            item.Path = path;
-                            item.TargetPath = path;
-                            if(truncated) {
-                                item.OriginalTitle = name;
-                            }
-                            item.QueryVirtualMenu += directoryItem_QueryVirtualMenu;
-                            folders.Add(item);
-                        }
-                        else if(Config.Tips.SubDirTipsFiles) {
-                            ToolStripMenuItemEx item = new ToolStripMenuItemEx(title);
-                            string extension = Path.GetExtension(name).ToLowerInvariant();
-                            item.Exists = true;
-                            item.Path = path;
-                            item.Name = name;
-                            item.Extension = extension;
-                            item.ThumbnailPath = path;
-                            item.SetImageReservationKey(path, extension);
-                            if(truncated) {
-                                item.OriginalTitle = name;
-                            }
-                            item.MouseMove += tsmi_Files_MouseMove;
-                            item.MouseDown += tsmi_MouseDown;
-                            item.MouseUp += tsmi_MouseUp;
-                            files.Add(item);
-                        }
-                    }
-                    catch(Exception exception) {
-                        QTUtility2.MakeErrorLog(exception, "creating archive subfile menu");
-                    }
-                    finally {
-                        if(shellItem != null && Marshal.IsComObject(shellItem)) {
-                            Marshal.ReleaseComObject(shellItem);
-                        }
-                    }
-                }
-                if(tsmiComparer == null) {
-                    tsmiComparer = new ToolStripMeuItemComparer();
-                }
-                folders.Sort(tsmiComparer);
-                files.Sort(extComparer);
-                folders.AddRange(files);
-                QTUtility2.log("Archive subdir menu created path=" + archivePath +
-                    " folders=" + (folders.Count - files.Count) + " files=" + files.Count);
-                return folders;
+        private List<QMenuItem> CreateMenuFromPath(string path, string pathChild) {
+            if(Directory.Exists(path)) return CreateMenu(new DirectoryInfo(path), pathChild);
+            // an archive or a folder in one.
+            List<QMenuItem> items;
+            using(IDLWrapper wrapper = new IDLWrapper(path)) {
+                items = CreateMenuFromIDL(wrapper, null);
             }
-            catch(Exception exception) {
-                QTUtility2.MakeErrorLog(exception, "creating archive subdir menu");
-                return folders;
+            List<QMenuItem> folders = items.Where(item => item.Target == MenuTarget.Folder).ToList();
+            foreach(QMenuItem folder in folders) {
+                folder.ImageKey = "folder";
             }
-            finally {
-                if(shellItems != null && Marshal.IsComObject(shellItems)) {
-                    Marshal.ReleaseComObject(shellItems);
-                }
-                if(shellFolder != null && Marshal.IsComObject(shellFolder)) {
-                    Marshal.ReleaseComObject(shellFolder);
-                }
-                if(shell != null && Marshal.IsComObject(shell)) {
-                    Marshal.ReleaseComObject(shell);
-                }
-            }
-        }
-
-        private List<QMenuItem> CreateMenuForPath(string path) {
-            if(ShellMethods.IsArchivePath(path)) {
-                return CreateArchiveMenu(path);
-            }
-            return CreateMenu(new DirectoryInfo(path), null);
+            return Config.Tips.SubDirTipsFiles ? folders.Concat(items.Except(folders)).ToList() : folders;
         }
 
         private List<QMenuItem> CreateMenu(DirectoryInfo di, string pathChild) {
@@ -434,6 +327,21 @@ namespace QTTabBarLib {
                             }
                             else {
                                 fileNameWithoutExtension = info2.Name;
+                            }
+                            if(ShellMethods.IsArchive(lnkPath)) {
+                                QMenuItem archive = new QMenuItem(QTUtility2.MakeNameEllipsis(info2.Name, out fTruncated), MenuTarget.File, MenuGenre.SubDirTip);
+                                archive.Exists = true;
+                                archive.HasIcon = true;
+                                archive.Path = archive.TargetPath = lnkPath;
+                                archive.Name = info2.Name;
+                                archive.Extension = ext;
+                                if(fTruncated) {
+                                    archive.OriginalTitle = info2.Name;
+                                }
+                                archive.SetImageReservationKey(lnkPath, ext);
+                                archive.QueryVirtualMenu += directoryItem_QueryVirtualMenu;
+                                collection.Add(archive);
+                                continue;
                             }
                             ToolStripMenuItemEx ex2 = new ToolStripMenuItemEx(QTUtility2.MakeNameEllipsis(fileNameWithoutExtension, out fTruncated));
                             ex2.ThumbnailIndex = num2++;
@@ -639,6 +547,11 @@ namespace QTTabBarLib {
                 }
                 else {
                     contextMenuSubDir.Close(ToolStripDropDownCloseReason.ItemClicked);
+                    QMenuItem item = e.ClickedItem as QMenuItem;
+                    if(item != null && item.Target == MenuTarget.File && item.IDLData != null && !item.Path.StartsWith("::")) {
+                        ShellContextMenu.OpenFromArchive(item.IDLData, hwndDialogParent);
+                        return;
+                    }
                     MenuItemClicked(this, e);
                 }
             }
@@ -796,18 +709,13 @@ namespace QTTabBarLib {
             item.MouseMove += tsmi_Folder_MouseMove;
             item.MouseDown += tsmi_MouseDown;
             item.MouseUp += tsmi_MouseUp;
+            bool fSearchHidden;
+            bool fSearchSystem;
+            QTUtility.GetHiddenFileSettings(out fSearchHidden, out fSearchSystem);
+            bool flag3 = Config.Tips.SubDirTipsFiles;
             bool flag4;
-            if(ShellMethods.IsArchivePath(item.TargetPath)) {
-                flag4 = true;
-            }
-            else {
-                bool fSearchHidden;
-                bool fSearchSystem;
-                QTUtility.GetHiddenFileSettings(out fSearchHidden, out fSearchSystem);
-                bool flag3 = Config.Tips.SubDirTipsFiles;
-                using(FindFile file = new FindFile(item.TargetPath, fSearchHidden, fSearchSystem)) {
-                    flag4 = file.SubDirectoryExists() || (flag3 && file.SubFileExists());
-                }
+            using(FindFile file = new FindFile(item.TargetPath, fSearchHidden, fSearchSystem)) {
+                flag4 = item.Target == MenuTarget.File || file.SubDirectoryExists() || (flag3 && file.SubFileExists());
             }
             if(flag4) {
                 DropDownMenuDropTarget target = new DropDownMenuDropTarget(null, true, !fDesktop, false, hwndDialogParent);
@@ -990,7 +898,7 @@ namespace QTTabBarLib {
                     }
                 }
                 else {
-                    lstItems = CreateMenuForPath(currentDir);
+                    lstItems = CreateMenuFromPath(currentDir, null);
                 }
             }
             catch {
@@ -1076,7 +984,7 @@ namespace QTTabBarLib {
                     }
                 }
                 else {
-                    lstItems = CreateMenuForPath(currentDir);
+                    lstItems = CreateMenuFromPath(currentDir, null);
                 }
             }
             catch {
@@ -1197,9 +1105,7 @@ namespace QTTabBarLib {
                     }
                 }
                 else {
-                    lstItems = ShellMethods.IsArchivePath(item.TargetPath)
-                        ? CreateArchiveMenu(item.TargetPath)
-                        : CreateMenu(new DirectoryInfo(item.TargetPath), item.PathChild);
+                    lstItems = CreateMenuFromPath(item.TargetPath, item.PathChild);
                 }
             }
             catch {

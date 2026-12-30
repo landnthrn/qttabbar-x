@@ -29,6 +29,43 @@ using QTTabBarLib.Interop;
 namespace QTTabBarLib {
     class ShellContextMenu : IDisposable {
         private IContextMenu2 pIContextMenu2;
+        // windows deletes the temporary copy of a file from an archive as soon as its menu is released.
+        private static readonly List<object> archiveMenus = new List<object>();
+
+        // a file in an archive has no path that a program could open, only the shell can.
+        public static void OpenFromArchive(byte[] idl, IntPtr hwnd) {
+            const uint CMF_DEFAULTONLY = 1;
+            IShellFolder parent = null;
+            try {
+                using(IDLWrapper wrapper = new IDLWrapper(idl))
+                using(ContextMenu contextMenu = new ContextMenu()) {
+                    IntPtr child;
+                    uint reserved = 0;
+                    object menu;
+                    if(PInvoke.SHBindToParent(wrapper.PIDL, ExplorerGUIDs.IID_IShellFolder, out parent, out child) != 0
+                            || parent.GetUIObjectOf(IntPtr.Zero, 1, new IntPtr[] { child }, ExplorerGUIDs.IID_IContextMenu, ref reserved, out menu) != 0) {
+                        return;
+                    }
+                    archiveMenus.Add(menu);
+                    ((IContextMenu)menu).QueryContextMenu(contextMenu.Handle, 0, 1, 0xffff, CMF_DEFAULTONLY);
+                    int id = PInvoke.GetMenuDefaultItem(contextMenu.Handle, false, 0);
+                    if(id <= 0) return;
+                    CMINVOKECOMMANDINFO info = new CMINVOKECOMMANDINFO {
+                        cbSize = Marshal.SizeOf(typeof(CMINVOKECOMMANDINFO)),
+                        hwnd = hwnd,
+                        lpVerb = (IntPtr)(id - 1),
+                        nShow = 1
+                    };
+                    ((IContextMenu)menu).InvokeCommand(ref info);
+                }
+            }
+            catch(Exception exception) {
+                QTUtility2.MakeErrorLog(exception, "OpenFromArchive");
+            }
+            finally {
+                if(parent != null) Marshal.ReleaseComObject(parent);
+            }
+        }
 
         /// <summary>
         /// Displays shell shortcut menu.
@@ -131,6 +168,10 @@ namespace QTTabBarLib {
                                         // returns S_OK if successful, or an error value otherwise. 
                                         // E_ABORT when user clicked "Open folder link target exists" of link file...( E_ABORT  _HRESULT_TYPEDEF_(0x80004004L) )
                                         nResult = pIContextMenu2.InvokeCommand(ref cmInfo);
+                                        if(!idlw.IsFileSystem && !idlw.Path.StartsWith("::")) {
+                                            archiveMenus.Add(pIContextMenu2);
+                                            pIContextMenu2 = null;
+                                        }
                                     }
                                 }
                                 else {

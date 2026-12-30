@@ -494,6 +494,7 @@ namespace QTTabBarLib {
             public bool ShowSubDirTips           { get; set; }
             public bool SubDirTipsPreview        { get; set; }
             public bool SubDirTipsFiles          { get; set; }
+            public bool SubDirTipsArchives       { get; set; }
             public bool SubDirTipsWithShift      { get; set; }
             public bool ShowTooltipPreviews      { get; set; }
             public bool ShowPreviewsWithShift    { get; set; }
@@ -535,6 +536,7 @@ namespace QTTabBarLib {
                 ShowPreviewsWithShift = true; // ����shift������, �����ļ�Ԥ��
                 
                 // Ԥ���Ŀ���
+                SubDirTipsArchives = true;
                 ShowDocumentPreviews = true;
                 PreviewMaxWidth = 600;
                 PreviewMaxHeight = 400;
