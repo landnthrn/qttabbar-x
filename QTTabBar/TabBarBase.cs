@@ -43,6 +43,7 @@ namespace QTTabBarLib
         protected ToolStripMenuItem tsmiProp;
         protected ToolStripMenuItem tsmiTabOrder;
         protected ToolStripMenuItem tsmiTabColor;
+        protected ToolStripMenuItem tsmiMoveTab;
         protected ToolStripMenuItem tsmiUndoClose;
 
         /*add by qwop 2012.07.13*/

@@ -111,8 +111,6 @@ namespace QTTabBarLib {
         
         private static FileHashComputerForm md5Form;
         private ToolStripTextBox menuTextBoxTabAlias;
-        private ToolStripMenuItem tsmiTabColor;
-        private ToolStripMenuItem tsmiTabMove;
 
 
         
@@ -1504,6 +1502,9 @@ namespace QTTabBarLib {
                         menuTextBoxTabAlias.Enabled = !tabControl1.AutoSubText;
                     }
                     CreateTabColorMenu();
+                    tsmiMoveTab.Enabled = tabControl1.TabCount > 1;
+                    tsmiMoveTab.DropDownItems[0].Enabled = index > 0;
+                    tsmiMoveTab.DropDownItems[1].Enabled = index < tabControl1.TabCount - 1;
                     if(tsmiTabOrder.DropDownItems.Count == 0) {
                         ((ToolStripDropDownMenu)tsmiTabOrder.DropDown).ShowImageMargin = false;
                         ToolStripMenuItem item2 = new ToolStripMenuItem(QTUtility.ResMain[0x1d]);
@@ -4942,7 +4943,6 @@ namespace QTTabBarLib {
             {
                // MessageBox.Show( "InitializeTabMenu");
                 bool flag = false;
-                string[] customMenu = GetTabCustomMenuText();
                 if (tsmiClose == null)
                 {
                     flag = true;
@@ -4963,6 +4963,11 @@ namespace QTTabBarLib {
                     string[] tabColorTexts = QTUtility.TextResourcesDic["TabBar_TabColor"];
                     tsmiTabColor = new ToolStripMenuItem(tabColorTexts[0]) { DropDown = new ContextMenuStripEx(components, false) };
                     tsmiTabColor.DropDownItemClicked += menuitemTabColor_DropDownItemClicked;
+                    tsmiMoveTab = new ToolStripMenuItem(tabColorTexts[3]) { DropDown = new ContextMenuStripEx(components, false) };
+                    ((ToolStripDropDownMenu)tsmiMoveTab.DropDown).ShowImageMargin = false;
+                    tsmiMoveTab.DropDownItems.Add(tabColorTexts[4]);
+                    tsmiMoveTab.DropDownItems.Add(tabColorTexts[5]);
+                    tsmiMoveTab.DropDownItemClicked += menuitemMoveTab_DropDownItemClicked;
 
                     /** add by qwop 2012-07-13.*/
                     tsmiOpenPowerShell = new ToolStripMenuItem();
@@ -4975,21 +4980,12 @@ namespace QTTabBarLib {
                     tssep_Tab1 = new ToolStripSeparator();
                     tssep_Tab2 = new ToolStripSeparator();
                     tssep_Tab3 = new ToolStripSeparator();
-                    tsmiTabMove = new ToolStripMenuItem(customMenu[9]);
-                    tsmiTabMove.DropDown = new ContextMenuStripEx(components, false);
-                    tsmiTabMove.DropDownItemClicked += menuitemTabMove_DropDownItemClicked;
-                    tsmiTabMove.DropDownItems.Add(new ToolStripMenuItem(customMenu[10]) {
-                        Tag = true
-                    });
-                    tsmiTabMove.DropDownItems.Add(new ToolStripMenuItem(customMenu[11]) {
-                        Tag = false
-                    });
                     contextMenuTab.SuspendLayout();
                     contextMenuTab.Items[0].Dispose();
                     contextMenuTab.Items.AddRange(new ToolStripItem[] { 
                         tsmiClose, tsmiCloseRight, tsmiCloseLeft, tsmiCloseAllButThis, 
                         tssep_Tab1, tsmiLockThis, tsmiCloneThis, tsmiCreateWindow,
-                        tssep_Tab2, tsmiAddToGroup, tsmiCreateGroup, tsmiTabColor, tsmiTabMove, tsmiTabOrder, tsmiHistory,
+                        tssep_Tab2, tsmiAddToGroup, tsmiCreateGroup, tsmiTabColor, tsmiTabOrder, tsmiHistory, tsmiMoveTab,
                         tssep_Tab3, tsmiProp, tsmiCopy, tsmiCopyName, tsmiOpenPowerShell, tsmiOpenCmd,
                         // enableApiHook
                     });
@@ -5038,46 +5034,14 @@ namespace QTTabBarLib {
                     tsmiTabOrder.Text = QTUtility.ResMain[0x1c];
                     string[] tabColorTexts = QTUtility.TextResourcesDic["TabBar_TabColor"];
                     tsmiTabColor.Text = tabColorTexts[0];
-                    tsmiTabMove.Text = customMenu[9];
-                    tsmiTabMove.DropDownItems[0].Text = customMenu[10];
-                    tsmiTabMove.DropDownItems[1].Text = customMenu[11];
+                    tsmiMoveTab.Text = tabColorTexts[3];
+                    tsmiMoveTab.DropDownItems[0].Text = tabColorTexts[4];
+                    tsmiMoveTab.DropDownItems[1].Text = tabColorTexts[5];
                     menuTextBoxTabAlias.Text = menuTextBoxTabAlias.ToolTipText = QTUtility.ResMain[0x1b];
                 }
             }
             catch (Exception e) {
                 QTUtility2.MakeErrorLog(e);
-            }
-
-        }
-
-        private static string[] GetTabCustomMenuText()
-        {
-            string[] texts;
-            if(QTUtility.TextResourcesDic != null &&
-                    QTUtility.TextResourcesDic.TryGetValue("TabBar_CustomMenu", out texts) &&
-                    texts != null && texts.Length >= 12) {
-                return texts;
-            }
-            return new[] {
-                "Open PowerShell", "Batch rename", "Use tab color",
-                "Use color 1", "Use color 2", "Use color 3", "Use color 4",
-                "Use color 5", "Remove color", "Move tab", "Move to first",
-                "Move to last"
-            };
-        }
-
-        private void menuitemTabMove_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
-        {
-            if(ContextMenuedTab == null || !(e.ClickedItem.Tag is bool)) {
-                return;
-            }
-            int sourceIndex = tabControl1.TabPages.IndexOf(ContextMenuedTab);
-            if(sourceIndex < 0) {
-                return;
-            }
-            int destinationIndex = (bool)e.ClickedItem.Tag ? 0 : tabControl1.TabCount - 1;
-            if(sourceIndex != destinationIndex) {
-                tabControl1.TabPages.Relocate(sourceIndex, destinationIndex);
             }
         }
 
@@ -5550,6 +5514,12 @@ namespace QTTabBarLib {
             foreach(QTabItem tab in tabControl1.TabPages) {
                 tab.RefreshColor();
             }
+        }
+
+        private void menuitemMoveTab_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e) {
+            int from = tabControl1.TabPages.IndexOf(ContextMenuedTab);
+            int to = e.ClickedItem == tsmiMoveTab.DropDownItems[0] ? 0 : tabControl1.TabCount - 1;
+            if(from >= 0 && from != to) tabControl1.TabPages.Relocate(from, to);
         }
 
         private void menuitemTabOrder_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e) {
@@ -8815,7 +8785,7 @@ System.NullReferenceException: δ�������������õ��
         }
 
         /**
-         * Save the selected item
+         * ����ѡ����
          */
         protected void SaveSelectedItems(QTabItem tab)
         {
