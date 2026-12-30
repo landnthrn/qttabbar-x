@@ -111,6 +111,8 @@ namespace QTTabBarLib {
         
         private static FileHashComputerForm md5Form;
         private ToolStripTextBox menuTextBoxTabAlias;
+        private ToolStripMenuItem tsmiTabColor;
+        private ToolStripMenuItem tsmiTabMove;
 
 
         
@@ -309,7 +311,7 @@ namespace QTTabBarLib {
                             fIsFirstLoad = installDate.CompareTo(lastActivation) > 0;
                             // ʱ���ʽ������ ���ܻᵼ�³�ʼ��ʧ��
                             if (fIsFirstLoad)
-                                key.SetValue("ActivationDate", installDateString);
+                                key2.SetValue("ActivationDate", installDateString);
                         }
                     } 
                     /*else if (QTUtility.IsShortDateStr(installDateString))
@@ -788,9 +790,19 @@ namespace QTTabBarLib {
 
                         case WM.XBUTTONDOWN:
                         case WM.XBUTTONUP:
-                            MOUSEHOOKSTRUCTEX mouseData = (MOUSEHOOKSTRUCTEX)Marshal.PtrToStructure(
-                                    lParam, typeof(MOUSEHOOKSTRUCTEX));
-                            int xButton = PInvoke.HiWord(mouseData.mouseData);
+                            // On Win11 QTTabBar doesn't own navigation - its private travel
+                            // log is a stale copy of whichever native tab it bound to first
+                            // (same reason WM_BROWSEOBJECT bails, and DoBindAction no-ops
+                            // GoBack/GoForward there). Let Explorer handle the X buttons
+                            // natively so back/forward act on the tab the user is actually in.
+                            if(QTUtility.IsWin11) break;
+                            // Don't use the live MouseButtons state here: by the time
+                            // WM.XBUTTONUP arrives the button has already been released,
+                            // so MouseButtons would always report None. Decode which
+                            // XButton fired from the MOUSEHOOKSTRUCTEX in lParam instead
+                            // (same struct HandleMOUSEWHEEL uses for the wheel delta).
+                            MOUSEHOOKSTRUCTEX mhsx = (MOUSEHOOKSTRUCTEX)Marshal.PtrToStructure(lParam, typeof(MOUSEHOOKSTRUCTEX));
+                            int xButton = mhsx.mouseData >> 0x10;
                             Keys modifierKeys = ModifierKeys;
                             MouseChord chord = xButton == 1
                                     ? MouseChord.X1
@@ -935,6 +947,12 @@ namespace QTTabBarLib {
         }
 
         private void ClearTravelLogs() {
+            // Win11 native tabs each keep their own travel log and QTTabBar delegates
+            // back/forward straight to Explorer there (its simulated tabs don't render).
+            // Stripping that log to its first entry - which is what this method does, to
+            // keep the old QTTabBar per-tab history from doubling up - leaves Explorer's
+            // Back button nowhere to go but Home. Leave the native log intact on Win11.
+            if(QTUtility.IsWin11) return;
             IEnumTravelLogEntry ppenum = null;
             try {
                 if((TravelLog.EnumEntries(0x30, out ppenum) != 0) || (ppenum == null)) {
@@ -1751,6 +1769,14 @@ namespace QTTabBarLib {
         }
 
         private bool DoBindAction(BindAction action, bool fRepeat = false, QTabItem tab = null, IDLWrapper item = null) {
+            // Windows 11 has no rebar for the tab bar to dock into (see ContextMenuOptions/
+            // ExplorerSiteAdapter), so tabs and everything tab-related never render there.
+            // Only allow the two features that work without a visible tab bar: double-click
+            // to go up a level, and SubDirTip preview.
+            if(QTUtility.IsWin11 && action != BindAction.UpOneLevel && action != BindAction.ShowSDTSelected) {
+                return false;
+            }
+
             if(fRepeat && !(
                     action == BindAction.GoBack ||
                     action == BindAction.GoForward ||
@@ -2552,8 +2578,15 @@ namespace QTTabBarLib {
 
                 // 1. set capture new window
                 // 2. ctrl key not pressed.
-                // 3. instsance count > 0 
-                if (Config.Window.CaptureNewWindows &&
+                // 3. instsance count > 0
+                // Not on Windows 11: this folds the new window into a tab elsewhere and
+                // closes it via Explorer.Quit() below, but tabs never render there (see
+                // the DoBindAction gate above) - the window would just vanish with nowhere
+                // visible for its content to go, and worse, the fall-through after
+                // Explorer.Quit() (no return - see the commented-out one two lines down)
+                // re-initializes the closing window, which loops.
+                if (!QTUtility.IsWin11 &&
+                    Config.Window.CaptureNewWindows &&
                     ModifierKeys != Keys.Control &&
                     InstanceManager.GetTotalInstanceCount() > 0) {
                     // ���Ӹ����̵��ж�, �����õĸ������� winlogon svchost �����ȡ�����̻�ȡ����΢�Ż���qq
@@ -3041,7 +3074,12 @@ namespace QTTabBarLib {
             // ��������ʱ��ˢ���ļ�����ͼ
             QTUtility2.log("QTTabBarClass ShellBrowser.OnNavigateComplete reset field FolderView");
             ShellBrowser.OnNavigateComplete();
-            
+
+            // In-tab navigation can recreate the list view under us without a WM_DESTROY,
+            // stranding the double-click subclass on a dead window. Navigation just completed,
+            // so the new view exists now - re-bind it if the current one went dead.
+            if(listViewManager != null) listViewManager.EnsureCurrentViewLive();
+
             // if(fFinalRelease && !IsShown) {
             if(!IsShown && !fNowQuitting) {
                 QTUtility2.log("QTTabBarClass Explorer_NavigateComplete2  !IsShown");
@@ -3216,6 +3254,9 @@ namespace QTTabBarLib {
                             QTUtility2.log("QTTabBarClass Explorer_NavigateComplete2 ShellBrowser.TrySetSelection " + str3);
                             ShellBrowser.TrySetSelection(selectedItemsAt, str3, true);
                         }
+                        // Last, so the remembered viewport wins: restoring the selection scrolls its
+                        // first item into view, which is rarely where the user was actually looking.
+                        RestoreScrollPercent(listView, CurrentTab.GetScrollPercentAt(CurrentAddress));
                     }
                     if(QTUtility.RestoreFolderTree_Hide) {
                         QTUtility2.log("QTTabBarClass Explorer_NavigateComplete2 QTUtility.RestoreFolderTree_Hide");
@@ -3327,6 +3368,16 @@ namespace QTTabBarLib {
 
             if(msg.Msg == WM_BROWSEOBJECT) {
                 SBSP flags = (SBSP)Marshal.ReadInt32(msg.WParam);
+                // Windows 11's native Explorer tabs (22H2+) each keep their own travel
+                // log, and QTTabBar's simulated tabs never render there (see the
+                // DoBindAction gate) - its private history is a stale copy of whichever
+                // native tab it bound to first, so replaying it here navigates the wrong
+                // tab. Leave msg.Result at 0 so the hook (DetourBrowseObject) falls
+                // through to Explorer's own BrowseObject, which runs on the exact tab
+                // the user clicked back/forward in.
+                if(QTUtility.IsWin11 && (flags & (SBSP.NAVIGATEBACK | SBSP.NAVIGATEFORWARD)) != 0) {
+                    return true;
+                }
                 if((flags & SBSP.NAVIGATEBACK) != 0) {
                     msg.Result = (IntPtr)1;
                     QTUtility2.log("explorerController_MessageCaptured WM_BROWSEOBJECT: NAVIGATEBACK");
@@ -3549,9 +3600,15 @@ namespace QTTabBarLib {
                     switch(command) {
                         case APPCOMMAND_BROWSER_BACKWARD:
                         case APPCOMMAND_BROWSER_FORWARD:
-                            QTUtility2.log(command == APPCOMMAND_BROWSER_BACKWARD
-                                    ? "APPCOMMAND_BROWSER_BACKWARD"
-                                    : "APPCOMMAND_BROWSER_FORWARD");
+                            QTUtility2.log("APPCOMMAND_BROWSER_" +
+                                    (command == APPCOMMAND_BROWSER_BACKWARD ? "BACKWARD" : "FORWARD"));
+                            // A mouse-generated APPCOMMAND is Explorer's to handle - returning
+                            // true here would consume it and nothing would navigate at all.
+                            // Win10: CallbackMouseProc already ate the XBUTTON, so this only
+                            // arrives when the hook missed it. Win11: CallbackMouseProc lets the
+                            // XBUTTON through on purpose so Explorer navigates the native tab the
+                            // user is actually in. Only driver/keyboard-generated commands - which
+                            // the mouse hook never sees - map to a configured bind action.
                             if(!fProcess) return false;
                             MouseChord chord = QTUtility.MakeMouseChord(
                                     command == APPCOMMAND_BROWSER_BACKWARD ? MouseChord.X1 : MouseChord.X2,
@@ -4907,6 +4964,7 @@ namespace QTTabBarLib {
             {
                // MessageBox.Show( "InitializeTabMenu");
                 bool flag = false;
+                string[] customMenu = GetTabCustomMenuText();
                 if (tsmiClose == null)
                 {
                     flag = true;
@@ -4936,12 +4994,25 @@ namespace QTTabBarLib {
                     tssep_Tab1 = new ToolStripSeparator();
                     tssep_Tab2 = new ToolStripSeparator();
                     tssep_Tab3 = new ToolStripSeparator();
+                    tsmiTabColor = new ToolStripMenuItem(customMenu[2]);
+                    tsmiTabColor.DropDown = new ContextMenuStripEx(components, false);
+                    tsmiTabColor.DropDownItemClicked += menuitemTabColor_DropDownItemClicked;
+                    AddTabColorMenuItems(customMenu);
+                    tsmiTabMove = new ToolStripMenuItem(customMenu[9]);
+                    tsmiTabMove.DropDown = new ContextMenuStripEx(components, false);
+                    tsmiTabMove.DropDownItemClicked += menuitemTabMove_DropDownItemClicked;
+                    tsmiTabMove.DropDownItems.Add(new ToolStripMenuItem(customMenu[10]) {
+                        Tag = true
+                    });
+                    tsmiTabMove.DropDownItems.Add(new ToolStripMenuItem(customMenu[11]) {
+                        Tag = false
+                    });
                     contextMenuTab.SuspendLayout();
                     contextMenuTab.Items[0].Dispose();
                     contextMenuTab.Items.AddRange(new ToolStripItem[] { 
                         tsmiClose, tsmiCloseRight, tsmiCloseLeft, tsmiCloseAllButThis, 
                         tssep_Tab1, tsmiLockThis, tsmiCloneThis, tsmiCreateWindow,
-                        tssep_Tab2, tsmiAddToGroup, tsmiCreateGroup, tsmiTabOrder, tsmiHistory,
+                        tssep_Tab2, tsmiAddToGroup, tsmiCreateGroup, tsmiTabColor, tsmiTabMove, tsmiTabOrder, tsmiHistory,
                         tssep_Tab3, tsmiProp, tsmiCopy, tsmiCopyName, tsmiOpenPowerShell, tsmiOpenCmd,
                         // enableApiHook
                     });
@@ -4988,11 +5059,100 @@ namespace QTTabBarLib {
                     tsmiProp.Text = QTUtility.ResMain[10];
                     tsmiHistory.Text = QTUtility.ResMain[11];
                     tsmiTabOrder.Text = QTUtility.ResMain[0x1c];
+                    tsmiTabColor.Text = customMenu[2];
+                    tsmiTabColor.DropDownItems[0].Text = customMenu[3];
+                    tsmiTabColor.DropDownItems[1].Text = customMenu[4];
+                    tsmiTabColor.DropDownItems[2].Text = customMenu[5];
+                    tsmiTabColor.DropDownItems[3].Text = customMenu[6];
+                    tsmiTabColor.DropDownItems[4].Text = customMenu[7];
+                    tsmiTabColor.DropDownItems[6].Text = customMenu[8];
+                    tsmiTabMove.Text = customMenu[9];
+                    tsmiTabMove.DropDownItems[0].Text = customMenu[10];
+                    tsmiTabMove.DropDownItems[1].Text = customMenu[11];
                     menuTextBoxTabAlias.Text = menuTextBoxTabAlias.ToolTipText = QTUtility.ResMain[0x1b];
                 }
             }
             catch (Exception e) {
                 QTUtility2.MakeErrorLog(e);
+            }
+
+        }
+
+        private static string[] GetTabCustomMenuText()
+        {
+            string[] texts;
+            if(QTUtility.TextResourcesDic != null &&
+                    QTUtility.TextResourcesDic.TryGetValue("TabBar_CustomMenu", out texts) &&
+                    texts != null && texts.Length >= 12) {
+                return texts;
+            }
+            return new[] {
+                "Open PowerShell", "Batch rename", "Use tab color",
+                "Use color 1", "Use color 2", "Use color 3", "Use color 4",
+                "Use color 5", "Remove color", "Move tab", "Move to first",
+                "Move to last"
+            };
+        }
+
+        private void AddTabColorMenuItems(string[] customMenu)
+        {
+            Color[] colors = {
+                Color.FromArgb(255, 193, 7),
+                Color.FromArgb(139, 195, 74),
+                Color.FromArgb(3, 169, 244),
+                Color.FromArgb(244, 67, 54),
+                Color.FromArgb(156, 39, 176)
+            };
+            for(int i = 0; i < colors.Length; i++) {
+                ToolStripMenuItem item = new ToolStripMenuItem(customMenu[i + 3]) {
+                    Tag = colors[i],
+                    BackColor = colors[i],
+                    ForeColor = Color.Black,
+                    Image = CreateColorSwatch(colors[i])
+                };
+                tsmiTabColor.DropDownItems.Add(item);
+            }
+            tsmiTabColor.DropDownItems.Add(new ToolStripSeparator());
+            tsmiTabColor.DropDownItems.Add(new ToolStripMenuItem(customMenu[8]) {
+                Tag = Color.Empty
+            });
+        }
+
+        private static Bitmap CreateColorSwatch(Color color)
+        {
+            Bitmap bitmap = new Bitmap(16, 16);
+            using(Graphics graphics = Graphics.FromImage(bitmap))
+            using(Pen border = new Pen(Color.FromArgb(150, Color.Black))) {
+                graphics.Clear(Color.Transparent);
+                using(SolidBrush fill = new SolidBrush(color)) {
+                    graphics.FillRectangle(fill, 1, 1, 14, 14);
+                }
+                graphics.DrawRectangle(border, 0, 0, 15, 15);
+            }
+            return bitmap;
+        }
+
+        private void menuitemTabColor_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        {
+            if(ContextMenuedTab == null || !(e.ClickedItem.Tag is Color)) {
+                return;
+            }
+            ContextMenuedTab.SetTabColor((Color)e.ClickedItem.Tag);
+            tabControl1.Invalidate(ContextMenuedTab.TabBounds);
+        }
+
+        private void menuitemTabMove_DropDownItemClicked(object sender, ToolStripItemClickedEventArgs e)
+        {
+            if(ContextMenuedTab == null || !(e.ClickedItem.Tag is bool)) {
+                return;
+            }
+            int sourceIndex = tabControl1.TabPages.IndexOf(ContextMenuedTab);
+            if(sourceIndex < 0) {
+                return;
+            }
+            int destinationIndex = (bool)e.ClickedItem.Tag ? 0 : tabControl1.TabCount - 1;
+            if(sourceIndex != destinationIndex) {
+                tabControl1.TabPages.Relocate(sourceIndex, destinationIndex);
             }
         }
 
@@ -5270,6 +5430,9 @@ namespace QTTabBarLib {
                 ExtendedListViewCommon elvc = listView as ExtendedListViewCommon;
                 if (elvc != null)
                 {
+                    // ListViewMonitor re-surfaces the same instance when the user
+                    // switches back to a still-open Windows 11 native tab - detach
+                    // first so handlers never stack up and fire twice.
                     elvc.ItemCountChanged -= ListView_ItemCountChanged;
                     elvc.ItemCountChanged += ListView_ItemCountChanged;
                     elvc.SelectionActivated -= ListView_SelectionActivated;
@@ -6349,7 +6512,7 @@ namespace QTTabBarLib {
                 iType = Config.Tabs.ActiveTabOnBottomRow ? 1 : 2;
             }
             SetBarRows(tabControl1.SetTabRowType(iType));
-            rebarController.RefreshBG();
+            if(rebarController != null) rebarController.RefreshBG();
             // Reapplying an already active DWM frame during every options commit
             // briefly exposes Explorer's black/solid fallback background. Only
             // attach a missing frame or disable one that the user switched off.
@@ -8642,15 +8805,44 @@ System.NullReferenceException: δ�������������õ��
         }
 
         /**
-         * ����ѡ����
+         * Put the view back where the tab left it.
+         *
+         * Explorer creates the destination list view before it has finished filling it, so at
+         * navigate-complete time the view is not scrollable yet and any scroll request is simply
+         * dropped (it reports -1, ScrollPattern's "no scroll"). Retry briefly until the items are
+         * actually in, then stop - whether we scrolled or the folder turned out to be short enough
+         * not to need it.
+         */
+        private void RestoreScrollPercent(AbstractListView view, double percent)
+        {
+            if (view == null || percent <= 0) return;
+            ActionDelayer.Add(() =>
+            {
+                // Another navigation overtook us - that view owns the scroll position now.
+                if (view != listView) return true;
+                double current = view.GetVerticalScrollPercent();
+                if (current < 0) return false;  // not populated yet, come back
+                if (current > 0) return true;   // already moved; don't fight the user
+                view.SetVerticalScrollPercent(percent);
+                return true;
+            }, 100, 100, 30);
+        }
+
+        /**
+         * Save the selected item
          */
         protected void SaveSelectedItems(QTabItem tab)
         {
             Address[] addressArray;
             string str;
-            if (
-                ((tab != null) && !string.IsNullOrEmpty(CurrentAddress)) &&
-                ShellBrowser.TryGetSelection(out addressArray, out str, false, ShellBrowser))
+            if ((tab == null) || string.IsNullOrEmpty(CurrentAddress)) return;
+
+            // Saved independently of the selection: a folder the user scrolled through but never
+            // clicked in has no selection to restore, and that is exactly the case where coming
+            // back to the top of the list reads as the view having been refreshed.
+            tab.SetScrollPercentAt(CurrentAddress, listView.GetVerticalScrollPercent());
+
+            if (ShellBrowser.TryGetSelection(out addressArray, out str, false, ShellBrowser))
             {
                 if (addressArray != null && addressArray.Length > 0)
                 {

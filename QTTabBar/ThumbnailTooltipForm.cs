@@ -28,8 +28,10 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
+using System.Windows.Forms.Integration;
 using System.Windows.Forms.VisualStyles;
 using BandObjectLib;
+using Microsoft.Win32;
 using MultiLanguage;
 using QTTabBarLib.Interop;
 
@@ -37,7 +39,7 @@ namespace QTTabBarLib {
     /**
      * Ԥ������
      */
-    internal sealed class ThumbnailTooltipForm : Form {
+    internal sealed class ThumbnailTooltipForm : QTPlugin.DpiAwareForm {
         private const string EMPTYFILE = "  *empty file";
         private bool fFontAsigned;
         private bool fIsShownByKey;
@@ -58,6 +60,14 @@ namespace QTTabBarLib {
         private int maxHeight = Config.Tips.PreviewMaxHeight;
         private int maxWidth = Config.Tips.PreviewMaxWidth;
         private PictureBox pictureBox1;
+        // Video preview player: a WPF MediaElement hosted in this borderless tooltip via ElementHost
+        private ElementHost videoHost;
+        private System.Windows.Controls.MediaElement videoPlayer;
+        private Panel documentPreviewHost;
+        private IPreviewHandler documentPreviewHandler;
+        private object documentPreviewComObject;
+        // Document previews use the thumbnail handler registered with Windows.
+        private static string supportedDocuments = ".pdf;.doc;.docx;.xls;.xlsx";
         public event QEventHandler ThumbnailVisibleChanged;
        //  static readonly string BomMarkUtf8String = Encoding.UTF8.GetString(BomMarkUtf8);
 
@@ -164,7 +174,13 @@ namespace QTTabBarLib {
         private bool CreateThumbnail(string path, ref Size formSize) {
             ApplyRuntimeSettings();
             string ext = Path.GetExtension(path).ToLower();
-            if(ExtIsImage(ext)) {
+            StopDocumentPreview();
+            if (ExtIsDocument(ext) && TryShowDocumentPreview(path, ref formSize))
+            {
+                return true;
+            }
+
+            if(ExtIsImage(ext) || ExtIsVideo(ext)) {
                 FileInfo info = new FileInfo(path);
                 if(!info.Exists || (info.Length <= 0L)) {
                     return false;
@@ -369,19 +385,190 @@ namespace QTTabBarLib {
             return GetGDIPSupportedImages().Contains(ext.ToLower());
         }
 
+        private static List<string> GetConfiguredImageExts() {
+            return Config.Tips.ImageExt ?? MakeDefaultImgExts();
+        }
+
+        private static List<string> GetConfiguredVideoExts() {
+            return Config.Tips.VideoExt ?? MakeDefaultVideoExts();
+        }
+
+        private static List<string> GetConfiguredTextExts() {
+            return Config.Tips.TextExt ?? new Config._Tips().TextExt;
+        }
+
         private static bool ExtIsImage(string ext) {
-            return (ext.Length != 0 && Config.Tips.ImageExt.Contains(ext.ToLower()) && ext != ".ico");
+            return (ext.Length != 0 && GetConfiguredImageExts().Contains(ext.ToLower()) && ext != ".ico");
+        }
+
+        private static bool ExtIsVideo(string ext) {
+            return (ext.Length != 0 && GetConfiguredVideoExts().Contains(ext.ToLower()));
         }
 
         public static bool ExtIsSupported(string ext) {
-            if(!ExtIsImage(ext)) {
+            if (ExtIsDocument(ext))
+            {
+                return true;
+            }
+            if(!ExtIsImage(ext) && !ExtIsVideo(ext)) {
                 return ExtIsText(ext);
             }
             return true;
         }
 
         private static bool ExtIsText(string ext) {
-            return (ext.Length != 0 && Config.Tips.TextExt.Contains(ext.ToLower()));
+            return (ext.Length != 0 && GetConfiguredTextExts().Contains(ext.ToLower()));
+        }
+
+        private void StopDocumentPreview()
+        {
+            if (documentPreviewHandler != null)
+            {
+                try
+                {
+                    documentPreviewHandler.Unload();
+                }
+                catch (Exception ex)
+                {
+                    QTUtility2.log("Document preview unload failed: " + ex.Message);
+                }
+            }
+
+            if (documentPreviewHost != null)
+            {
+                documentPreviewHost.Visible = false;
+            }
+            documentPreviewHandler = null;
+            if (documentPreviewComObject != null && Marshal.IsComObject(documentPreviewComObject))
+            {
+                Marshal.ReleaseComObject(documentPreviewComObject);
+            }
+            documentPreviewComObject = null;
+        }
+
+        private bool TryShowDocumentPreview(string path, ref Size formSize)
+        {
+            try
+            {
+                string clsid = GetPreviewHandlerClsid(Path.GetExtension(path));
+                if (string.IsNullOrEmpty(clsid))
+                {
+                    QTUtility2.log("Document preview handler is not registered path=" + path);
+                    return false;
+                }
+
+                Type handlerType = Type.GetTypeFromCLSID(new Guid(clsid), true);
+                documentPreviewComObject = Activator.CreateInstance(handlerType);
+                IInitializeWithFile initializeWithFile = documentPreviewComObject as IInitializeWithFile;
+                documentPreviewHandler = documentPreviewComObject as IPreviewHandler;
+                if (initializeWithFile == null || documentPreviewHandler == null)
+                {
+                    QTUtility2.log("Document preview handler has unsupported interfaces clsid=" + clsid +
+                                   " path=" + path);
+                    StopDocumentPreview();
+                    return false;
+                }
+
+                initializeWithFile.Initialize(path, 0);
+                documentPreviewHost.Size = new Size(maxWidth, maxHeight);
+                QTTabBarLib.Interop.RECT previewRect = new QTTabBarLib.Interop.RECT
+                {
+                    left = 0,
+                    top = 0,
+                    right = maxWidth,
+                    bottom = maxHeight
+                };
+                documentPreviewHandler.SetWindow(documentPreviewHost.Handle, ref previewRect);
+                documentPreviewHandler.SetRect(ref previewRect);
+                documentPreviewHandler.DoPreview();
+
+                documentPreviewHost.Dock = DockStyle.Fill;
+                documentPreviewHost.Visible = true;
+                documentPreviewHost.BringToFront();
+                if (Config.Tips.ShowPreviewInfo)
+                {
+                    FileInfo info = new FileInfo(path);
+                    lblInfo.Text = Path.GetFileName(path) + "\r\n" + FormatSize(info.Length);
+                    lblInfo.Dock = DockStyle.Bottom;
+                    lblInfo.Visible = true;
+                    lblInfo.BringToFront();
+                    formSize = new Size(maxWidth + ScaleDpi(8),
+                        maxHeight + lblInfo.Height + ScaleDpi(8));
+                }
+                else
+                {
+                    formSize = new Size(maxWidth + ScaleDpi(8),
+                        maxHeight + ScaleDpi(8));
+                }
+
+                QTUtility2.log("Document preview handler started clsid=" + clsid + " path=" + path);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                QTUtility2.log("Document preview handler failed path=" + path +
+                               " error=" + ex.GetType().FullName + ": " + ex.Message);
+                StopDocumentPreview();
+                return false;
+            }
+        }
+
+        private static string GetPreviewHandlerClsid(string extension)
+        {
+            const string previewHandlerKey = @"ShellEx\{8895b1c6-b41f-4c1c-a562-0d564250836f}";
+            using (RegistryKey extensionKey = Registry.ClassesRoot.OpenSubKey(extension))
+            {
+                string clsid = GetDefaultRegistryValue(extensionKey, previewHandlerKey);
+                if (!string.IsNullOrEmpty(clsid))
+                {
+                    return clsid;
+                }
+
+                string progId = extensionKey == null ? null : extensionKey.GetValue(null) as string;
+                if (!string.IsNullOrEmpty(progId))
+                {
+                    using (RegistryKey progIdKey = Registry.ClassesRoot.OpenSubKey(progId))
+                    {
+                        clsid = GetDefaultRegistryValue(progIdKey, previewHandlerKey);
+                    }
+                }
+                return clsid;
+            }
+        }
+
+        private static string GetDefaultRegistryValue(RegistryKey parentKey, string subKeyName)
+        {
+            if (parentKey == null)
+            {
+                return null;
+            }
+            using (RegistryKey handlerKey = parentKey.OpenSubKey(subKeyName))
+            {
+                return handlerKey == null ? null : handlerKey.GetValue(null) as string;
+            }
+        }
+
+        [ComImport, Guid("B7D14566-0509-4cce-A71F-0A554233BD9B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IInitializeWithFile
+        {
+            void Initialize([MarshalAs(UnmanagedType.LPWStr)] string filePath, uint mode);
+        }
+
+        [ComImport, Guid("8895B1C6-B41F-4C1C-A562-0D564250836F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IPreviewHandler
+        {
+            void SetWindow(IntPtr hwnd, ref QTTabBarLib.Interop.RECT rect);
+            void SetRect(ref QTTabBarLib.Interop.RECT rect);
+            void DoPreview();
+            void Unload();
+            void SetFocus();
+            void QueryFocus(out IntPtr hwnd);
+            void TranslateAccelerator(IntPtr message);
+        }
+
+        private static bool ExtIsDocument(string ext) {
+            return !string.IsNullOrEmpty(ext) &&
+                   (";" + supportedDocuments + ";").IndexOf(";" + ext.ToLowerInvariant() + ";", StringComparison.Ordinal) >= 0;
         }
 
         private static string FormatSize(long size) {
@@ -464,6 +651,7 @@ namespace QTTabBarLib {
         }
 
         public bool HideToolTip() {
+            StopDocumentPreview();
             if(fIsShownByKey) {
                 fIsShownByKey = false;
                 return false;
@@ -479,11 +667,28 @@ namespace QTTabBarLib {
 
         private void InitializeComponent() {
             pictureBox1 = new PictureBox();
+            // Video preview: WPF MediaElement hosted via ElementHost, borderless and fills the preview area
+            videoPlayer = new System.Windows.Controls.MediaElement();
+            videoPlayer.LoadedBehavior = System.Windows.Controls.MediaState.Manual;
+            videoPlayer.UnloadedBehavior = System.Windows.Controls.MediaState.Manual;
+            videoPlayer.ScrubbingEnabled = true;
+            videoHost = new ElementHost();
+            videoHost.Dock = DockStyle.None;
+            videoHost.BackColor = Color.Black;
+            videoHost.Child = videoPlayer;
+            videoHost.Visible = false;
+            documentPreviewHost = new Panel();
+            documentPreviewHost.BackColor = Color.White;
+            documentPreviewHost.Dock = DockStyle.None;
+            documentPreviewHost.Visible = false;
+            documentPreviewHost.SizeChanged += DocumentPreviewHost_SizeChanged;
             lblText = new Label();
             lblInfo = new Label();
             ((ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
-            lblInfo.ForeColor = SystemColors.InfoText;
+            Color foreColor = QTUtility.InNightMode ? Color.White : SystemColors.InfoText;
+            Color backColor = QTUtility.InNightMode ? Color.FromArgb(32, 32, 32) : SystemColors.Info;
+            lblInfo.ForeColor = foreColor;
             lblInfo.BackColor = Color.Transparent;
             lblInfo.Dock = DockStyle.Bottom;
             lblInfo.Padding = new Padding(6, 4, 6, 6);
@@ -497,7 +702,7 @@ namespace QTTabBarLib {
             pictureBox1.SizeMode = PictureBoxSizeMode.CenterImage;
             pictureBox1.TabStop = false;
             lblText.AutoEllipsis = true;
-            lblText.ForeColor = SystemColors.InfoText;
+            lblText.ForeColor = foreColor;
             lblText.BackColor = Color.Transparent;
             lblText.Dock = DockStyle.Fill;
             lblText.Location = new Point(0, 0);
@@ -506,16 +711,48 @@ namespace QTTabBarLib {
             lblText.UseMnemonic = false;
             AutoScaleDimensions = new SizeF(6f, 13f);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(245, 250, 252);
+            BackColor = backColor;
             ClientSize = new Size(0x100, 0x80);
             Controls.Add(lblText);
             Controls.Add(pictureBox1);
             Controls.Add(lblInfo);
+            Controls.Add(videoHost);
+            // Keep videoHost between pictureBox1 and lblInfo in the collection: WinForms
+            // docks controls in reverse collection order, so the bottom info bar must be
+            // added after the player to claim its strip before the player fills the rest.
+            Controls.SetChildIndex(videoHost, Controls.IndexOf(lblInfo));
+            Controls.Add(documentPreviewHost);
+            Controls.SetChildIndex(documentPreviewHost, Controls.IndexOf(lblInfo));
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
             ((ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
+        }
+
+        private void DocumentPreviewHost_SizeChanged(object sender, EventArgs e)
+        {
+            if (documentPreviewHandler == null || !documentPreviewHost.Visible)
+            {
+                return;
+            }
+
+            Rectangle bounds = documentPreviewHost.ClientRectangle;
+            QTTabBarLib.Interop.RECT previewRect = new QTTabBarLib.Interop.RECT
+            {
+                left = bounds.Left,
+                top = bounds.Top,
+                right = bounds.Right,
+                bottom = bounds.Bottom
+            };
+            try
+            {
+                documentPreviewHandler.SetRect(ref previewRect);
+            }
+            catch (Exception ex)
+            {
+                QTUtility2.log("Document preview resize failed: " + ex.Message);
+            }
         }
 
         private static ImageData LoadImageFile(string path, DateTime dtLastWriteTime, out Size sizeRaw, out Size sizeActual) {
@@ -1598,29 +1835,41 @@ namespace QTTabBarLib {
         }
 
         internal static List<string> MakeDefaultImgExts() {
-            StringBuilder builder = new StringBuilder();
-            builder.Append(GetGDIPSupportedImages());
-            builder.Append(supportedMovies);
-            var strs = builder.ToString();
-            if (QTUtility.IsEmptyStr(strs))
-            {
+            string strs = GetGDIPSupportedImages();
+            if(QTUtility.IsEmptyStr(strs)) {
                 return new List<string>();
             }
             return new List<string>(strs.Split(QTUtility.SEPARATOR_CHAR));
+        }
+
+        internal static List<string> MakeDefaultVideoExts() {
+            if(QTUtility.IsEmptyStr(supportedMovies)) {
+                return new List<string>();
+            }
+            return new List<string>(supportedMovies.Split(QTUtility.SEPARATOR_CHAR));
         }
 
         protected override void OnPaintBackground(PaintEventArgs e) {
             Rectangle bounds = new Rectangle(0, 0, Width, Height);
             if(bounds.Width <= 0 || bounds.Height <= 0) return;
 
-            using(LinearGradientBrush brush = new LinearGradientBrush(bounds,
-                    Color.FromArgb(250, 255, 255),
-                    Color.FromArgb(224, 245, 247),
-                    LinearGradientMode.Vertical)) {
-                e.Graphics.FillRectangle(brush, bounds);
+            // The themed tooltip visual style is always light, so paint manually in dark mode.
+            if(!QTUtility.InNightMode) {
+                using(LinearGradientBrush brush = new LinearGradientBrush(bounds,
+                        Color.FromArgb(250, 255, 255),
+                        Color.FromArgb(224, 245, 247),
+                        LinearGradientMode.Vertical)) {
+                    e.Graphics.FillRectangle(brush, bounds);
+                }
+                using(Pen borderPen = new Pen(Color.FromArgb(128, 137, 182, 190))) {
+                    e.Graphics.DrawRectangle(borderPen, new Rectangle(0, 0, Width - 1, Height - 1));
+                }
             }
-            using(Pen borderPen = new Pen(Color.FromArgb(128, 137, 182, 190))) {
+            else {
+                base.OnPaintBackground(e);
+                Pen borderPen = QTUtility.InNightMode ? new Pen(Color.FromArgb(83, 83, 83)) : SystemPens.InfoText;
                 e.Graphics.DrawRectangle(borderPen, new Rectangle(0, 0, Width - 1, Height - 1));
+                if(QTUtility.InNightMode) borderPen.Dispose();
             }
         }
 

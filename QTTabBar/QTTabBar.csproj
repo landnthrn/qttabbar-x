@@ -106,6 +106,7 @@
     <Reference Include="System.Xml" />
     <Reference Include="System.Xaml" />
     <Reference Include="System.Xml.Linq" />
+    <Reference Include="WindowsFormsIntegration" />
     <Reference Include="WindowsBase">
       <RequiredTargetFramework>3.0</RequiredTargetFramework>
     </Reference>
@@ -114,6 +115,9 @@
     <Compile Include="ActionDelayer.cs" />
     <Compile Include="AppsManager.cs" />
     <Compile Include="AutoLoader.cs" />
+    <Compile Include="ContextMenuOptions.cs" />
+    <Compile Include="EverythingSearch.cs" />
+    <Compile Include="ExplorerSiteAdapter.cs" />
     <Compile Include="AutomationClasses.cs" />
     <Compile Include="BreadcrumbBar.cs" />
     <Compile Include="TaskbarTabPreviewManager.cs" />
@@ -442,7 +446,9 @@
     <Compile Include="Interop\HDITEM.cs" />
     <Compile Include="Interop\HookProc.cs" />
     <Compile Include="Interop\ICONINFO.cs" />
+    <Compile Include="Interop\IContextMenu.cs" />
     <Compile Include="Interop\IContextMenu2.cs" />
+    <Compile Include="Interop\IShellExtInit.cs" />
     <Compile Include="Interop\IDeskBand2.cs" />
     <Compile Include="Interop\IEnumIDList.cs" />
     <Compile Include="Interop\IEnumTravelLogEntry.cs" />

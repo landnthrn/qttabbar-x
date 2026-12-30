@@ -23,6 +23,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
+using Microsoft.Win32;
 using QTPlugin;
 using QTTabBarLib.Interop;
 
@@ -48,7 +49,8 @@ namespace QTTabBarLib {
                     fontSubText.Dispose();
                 }
                 float sizeInPoints = font.SizeInPoints;
-                fontSubText = new Font(value.FontFamily, (sizeInPoints > 8.25f) ? (sizeInPoints - 0.75f) : sizeInPoints, FontStyle.Regular);
+                float subTextSize = sizeInPoints > 8.25f ? sizeInPoints - 0.75f : sizeInPoints;
+                fontSubText = new Font(value.FontFamily, subTextSize, FontStyle.Regular);
             }
         }
 
@@ -60,10 +62,12 @@ namespace QTTabBarLib {
         private string currentPath;
         private Dictionary<string, string> dicFocusedItemName;
         private Dictionary<string, Address[]> dicSelectedItems;
+        private Dictionary<string, double> dicScrollPercent;
         private bool fNowSlowTip;
         private string imageKey = string.Empty;
         private Stack<LogData> stckHistoryBackward;
         private Stack<LogData> stckHistoryForward;
+        private Color tabColor;
         private bool tabLocked;
         private string shellToolTip;
         private string titleText;
@@ -81,6 +85,18 @@ namespace QTTabBarLib {
         public SizeF TitleTextSize { get; private set; }
         public string ToolTipText { get; set; }
         public bool Underline { get; set; }
+
+        public Color TabColor {
+            get {
+                return tabColor;
+            }
+            set {
+                tabColor = value;
+                if(Owner != null) {
+                    Owner.Invalidate(TabBounds);
+                }
+            }
+        }
 
         // Props
         public string ImageKey {
@@ -199,8 +215,10 @@ namespace QTTabBarLib {
             stckHistoryBackward = new Stack<LogData>();
             dicSelectedItems = new Dictionary<string, Address[]>();
             dicFocusedItemName = new Dictionary<string, string>();
+            dicScrollPercent = new Dictionary<string, double>();
             Branches = new List<LogData>();
             CurrentPath = path;
+            tabColor = LoadTabColor(path);
             ToolTipText = string.Empty;
             titleText = title;
             if(font == null) {
@@ -208,7 +226,8 @@ namespace QTTabBarLib {
             }
             if(fontSubText == null) {
                 float sizeInPoints = font.SizeInPoints;
-                fontSubText = new Font(parent.Font.FontFamily, (sizeInPoints > 8.25f) ? (sizeInPoints - 0.75f) : sizeInPoints, FontStyle.Bold);
+                float subTextSize = sizeInPoints > 8.25f ? sizeInPoints - 0.75f : sizeInPoints;
+                fontSubText = new Font(parent.Font.FontFamily, subTextSize, FontStyle.Bold);
             }
             if(sfMeasure == null) {
                 sfMeasure = new StringFormat();
@@ -218,7 +237,7 @@ namespace QTTabBarLib {
                 RefreshRectangle();
             }
             else {
-                TabBounds = new Rectangle(TabBounds.X, TabBounds.Y, 100, 0x18);
+                TabBounds = new Rectangle(TabBounds.X, TabBounds.Y, parent.ScaleDpi(100), parent.ScaleDpi(0x18));
             }
         }
 
@@ -279,6 +298,7 @@ namespace QTTabBarLib {
                 TabBounds = TabBounds,
                 Comment = Comment,
                 CurrentIDL = CurrentIDL,
+                TabColor = TabColor,
                 ToolTipText = ToolTipText,
                 shellToolTip = shellToolTip,
                 tabLocked = fAll && tabLocked,
@@ -287,7 +307,8 @@ namespace QTTabBarLib {
                 dicFocusedItemName = new Dictionary<string, string>(dicFocusedItemName),
                 Branches = new List<LogData>(Branches.ToArray()),
                 dicSelectedItems = dicSelectedItems.Keys
-                        .ToDictionary(str => str, str => dicSelectedItems[str])
+                        .ToDictionary(str => str, str => dicSelectedItems[str]),
+                dicScrollPercent = new Dictionary<string, double>(dicScrollPercent)
             };
             return item;
         }
@@ -328,6 +349,13 @@ namespace QTTabBarLib {
             dicFocusedItemName.TryGetValue(path, out focused);
             return addressArray;
         }
+
+        // -1 when this tab has no remembered scroll position for that folder.
+        public double GetScrollPercentAt(string path) {
+            double percent;
+            return dicScrollPercent.TryGetValue(path, out percent) ? percent : -1;
+        }
+
         /**
          * 获取文本的大小
          */
@@ -400,9 +428,12 @@ namespace QTTabBarLib {
         public void RefreshRectangle() {
             using(Graphics graphics = Owner.CreateGraphics()) {
                 float margin = Owner.TabContentMargin.Horizontal;
-                float num = 6f + margin;
+                float scale = Owner.DpiScaleFactor;
+                float num = 6f * scale;
+                num += margin;
                 if(Owner.DrawFolderImage) {
-                    num = 26f + margin;
+                    num = 26f * scale;
+                    num += margin;
                 }
                 else if(tabLocked) {
                     num = Owner.LockIconReservedWidth + margin;
@@ -414,21 +445,21 @@ namespace QTTabBarLib {
                 SubTitleTextSize = SizeF.Empty;
                 if(Comment.Length > 0) {
                     SubTitleTextSize = GetTextSize("@ " + Comment, graphics, false);
-                    num += SubTitleTextSize.Width + 3f;
+                    num += SubTitleTextSize.Width + (3f * scale);
                 }
                 else {
-                    num++;
+                    num += scale;
                 }
                 int width = (int)(TitleTextSize.Width + num);
                 if(Owner.OncePainted && (width > Owner.Width)) {
-                    if(Owner.Width > 40) {
-                        width = Owner.Width - 40;
+                    if(Owner.Width > Owner.ScaleDpi(40)) {
+                        width = Owner.Width - Owner.ScaleDpi(40);
                     }
                     else {
-                        width = 0x20;
+                        width = Owner.ScaleDpi(0x20);
                     }
                 }
-                TabBounds = new Rectangle(TabBounds.X, TabBounds.Y, width, (int)TitleTextSize.Height);
+                TabBounds = new Rectangle(TabBounds.X, TabBounds.Y, width, (int)Math.Ceiling(TitleTextSize.Height));
             }
         }
 
@@ -440,6 +471,52 @@ namespace QTTabBarLib {
         public void SetSelectedItemsAt(string path, Address[] names, string focused) {
             dicSelectedItems[path] = names;
             dicFocusedItemName[path] = focused;
+        }
+
+        public void SetScrollPercentAt(string path, double percent) {
+            dicScrollPercent[path] = percent;
+        }
+
+        public void SetTabColor(Color color) {
+            TabColor = color;
+            SaveTabColor(CurrentPath, color);
+        }
+
+        private static Color LoadTabColor(string path) {
+            if(string.IsNullOrEmpty(path)) {
+                return Color.Empty;
+            }
+            try {
+                using(RegistryKey key = Registry.CurrentUser.OpenSubKey(RegConst.Root + @"\TabColors", false)) {
+                    object value = key == null ? null : key.GetValue(path);
+                    if(value is int) {
+                        return Color.FromArgb((int)value);
+                    }
+                }
+            }
+            catch(Exception exception) {
+                QTUtility2.MakeErrorLog(exception, "LoadTabColor");
+            }
+            return Color.Empty;
+        }
+
+        private static void SaveTabColor(string path, Color color) {
+            if(string.IsNullOrEmpty(path)) {
+                return;
+            }
+            try {
+                using(RegistryKey key = Registry.CurrentUser.CreateSubKey(RegConst.Root + @"\TabColors")) {
+                    if(color.IsEmpty) {
+                        key.DeleteValue(path, false);
+                    }
+                    else {
+                        key.SetValue(path, color.ToArgb(), RegistryValueKind.DWord);
+                    }
+                }
+            }
+            catch(Exception exception) {
+                QTUtility2.MakeErrorLog(exception, "SaveTabColor");
+            }
         }
     }
 

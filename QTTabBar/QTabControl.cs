@@ -85,6 +85,7 @@ namespace QTTabBarLib {
         private int iSelectedIndex;
         private int iTabIndexOfSubDirShown = -1;
         private int iTabMouseOnButtonsIndex = -1;
+        private float _dpiScale = 1f;
         private Size itemSize = new Size(100, 0x18);
         private int iToolTipIndex = -1;
         private int maxAllowedTabWidth = 10;
@@ -108,6 +109,42 @@ namespace QTTabBarLib {
         private int tabAnimationStartTick;
         private const int TAB_ANIMATION_DURATION = 170;
         private const int UPDOWN_WIDTH = 0x24;
+
+        internal float DpiScaleFactor {
+            get {
+                return Config.Skin.ScaleTabIconsForHighDpi
+                    ? Math.Max(1f, _dpiScale)
+                    : 1f;
+            }
+        }
+
+        internal void UpdateDpiScale()
+        {
+            if (!IsHandleCreated)
+                return;
+
+            float newScale = QTPlugin.DpiScaling.GetScale(Handle);
+            if (Math.Abs(newScale - _dpiScale) < 0.01f)
+                return;
+
+            _dpiScale = newScale;
+            if (Config.Skin.ScaleTabIconsForHighDpi)
+                RefreshOptions(true);
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            UpdateDpiScale();
+        }
+
+        internal int ScaleDpi(int value) {
+            return (int)Math.Round(value * DpiScaleFactor);
+        }
+
+        internal float ScaleDpi(float value) {
+            return value * DpiScaleFactor;
+        }
 
         [ThreadStatic()]
         private static VisualStyleRenderer vsr_LHot;
@@ -359,7 +396,7 @@ namespace QTTabBarLib {
                 tabPages[0].Edge = Edges.Left;
                 tabPages[tabPages.Count - 1].Edge = Edges.Right;
             }
-            return (right > (Width - 0x24));
+            return (right > (Width - ScaleDpi(UPDOWN_WIDTH)));
         }
 
         private int GetTabAdvance(int tabWidth) {
@@ -372,7 +409,7 @@ namespace QTTabBarLib {
             int width = Width;
             int num4 = itemSize.Width;
             int height = itemSize.Height;
-            int num6 = height - 3;
+            int num6 = height - ScaleDpi(3);
             int num7 = 0;
             int num8 = 0;
             if(sizeMode == TabSizeMode.Fixed) {  // �̶�����
@@ -526,7 +563,7 @@ namespace QTTabBarLib {
                     iScrollWidth = -tabToSelect.TabBounds.X;
                     iScrollClickedCount = index;
                 }
-                else if((tabToSelect.TabBounds.X + iScrollWidth) > (Width - 0x24)) {
+                else if((tabToSelect.TabBounds.X + iScrollWidth) > (Width - ScaleDpi(UPDOWN_WIDTH))) {
                     while((tabToSelect.TabBounds.Right + iScrollWidth) > Width) {
                         OnUpDownClicked(true, true);
                     }
@@ -728,8 +765,11 @@ namespace QTTabBarLib {
         private void DrawOriginalBackground(Graphics g, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index, bool fill) {
             // add by indiff for dark mode
             Brush rectBrush = null;
+            // A tab skin bitmap supplies the whole look and may have transparent areas (e.g.
+            // rounded corners). A solid fill underneath would show through them, so skip it.
+            bool fSkinned = !fVisualStyle && tabImages != null;
             if(fill) {
-            if (QTUtility.InNightMode)
+            if (QTUtility.InNightMode && !fSkinned)
             {
                 // QTUtility2.log("QTabControl DrawBackground InNightMode ");
                 rectBrush = new SolidBrush(Config.Skin.TabShadActiveColor);
@@ -751,7 +791,7 @@ namespace QTTabBarLib {
                     rctItem,
                     true);
             }
-            else
+            else if (!fSkinned)
             {
                 QTUtility2.log("QTabControl DrawBackground NormanMode ");
                 rectBrush = SystemBrushes.Control;
@@ -765,33 +805,35 @@ namespace QTTabBarLib {
                   g.FillRectangle(rectBrush, rctItem);
                   g.DrawRectangle(Pens.Black, new Rectangle(0, 0, rctItem.Width - 1, rctItem.Height - 1));
                   */
-                int num = bSelected ? 0 : 1;
+                int num = bSelected ? 0 : ScaleDpi(1);
+                int border = ScaleDpi(2);
+                int edge = ScaleDpi(1);
                 if(tabImages == null) { // ���ͼƬΪ��
                     // g.FillRectangle(rectBrush, rctItem);
                     g.DrawLine(SystemPens.ControlLightLight, 
-                        new Point(rctItem.X + 2, rctItem.Y), 
-                        new Point(((rctItem.X + rctItem.Width) - 2) - num, rctItem.Y));
+                        new Point(rctItem.X + border, rctItem.Y),
+                        new Point(((rctItem.X + rctItem.Width) - border) - num, rctItem.Y));
                     g.DrawLine(SystemPens.ControlLightLight, 
-                        new Point(rctItem.X + 2, rctItem.Y), 
-                        new Point(rctItem.X, rctItem.Y + 2));
+                        new Point(rctItem.X + border, rctItem.Y),
+                        new Point(rctItem.X, rctItem.Y + border));
                     g.DrawLine(SystemPens.ControlLightLight, 
-                        new Point(rctItem.X, rctItem.Y + 2), 
-                        new Point(rctItem.X, (rctItem.Y + rctItem.Height) - 1));
+                        new Point(rctItem.X, rctItem.Y + border),
+                        new Point(rctItem.X, (rctItem.Y + rctItem.Height) - edge));
                     g.DrawLine(SystemPens.ControlDarkDark, 
-                        new Point((rctItem.X + rctItem.Width) - num, rctItem.Y + 2), 
-                        new Point((rctItem.X + rctItem.Width) - num, (rctItem.Y + rctItem.Height) - 1));
+                        new Point((rctItem.X + rctItem.Width) - num, rctItem.Y + border),
+                        new Point((rctItem.X + rctItem.Width) - num, (rctItem.Y + rctItem.Height) - edge));
                     g.DrawLine(SystemPens.ControlDark, 
-                        new Point(((rctItem.X + rctItem.Width) - num) - 1, rctItem.Y + 1), 
-                        new Point(((rctItem.X + rctItem.Width) - num) - 1, (rctItem.Y + rctItem.Height) - 1));
+                        new Point(((rctItem.X + rctItem.Width) - num) - edge, rctItem.Y + edge),
+                        new Point(((rctItem.X + rctItem.Width) - num) - edge, (rctItem.Y + rctItem.Height) - edge));
                     g.DrawLine(SystemPens.ControlDarkDark, 
-                        new Point(((rctItem.X + rctItem.Width) - num) - 1, rctItem.Y + 1), 
-                        new Point((rctItem.X + rctItem.Width) - num, rctItem.Y + 2));
+                        new Point(((rctItem.X + rctItem.Width) - num) - edge, rctItem.Y + edge),
+                        new Point((rctItem.X + rctItem.Width) - num, rctItem.Y + border));
                     if(bSelected) {
                         // QTUtility2.log("DrawBackground g.DrawLine bSelected");
-                        Pen pen = new Pen(colorSet[2], 2f);
+                        Pen pen = new Pen(colorSet[2], ScaleDpi(2f));
                         g.DrawLine(pen, 
-                            new Point(rctItem.X, (rctItem.Y + rctItem.Height) - 1), 
-                            new Point((rctItem.X + rctItem.Width) + 1,  (rctItem.Y + rctItem.Height) - 1));
+                            new Point(rctItem.X, (rctItem.Y + rctItem.Height) - edge),
+                            new Point((rctItem.X + rctItem.Width) + edge,  (rctItem.Y + rctItem.Height) - edge));
                         pen.Dispose();
                     }
                 }  else {  // ���ͼƬ��Ϊ��
@@ -907,7 +949,12 @@ namespace QTTabBarLib {
         }
 
         private static void DrawDriveLetter(Graphics g, string str, Font fnt, Rectangle rctFldImg, bool fSelected) {
-            Rectangle layoutRectangle = new Rectangle(rctFldImg.X + 7, rctFldImg.Y + 6, 0x10, 0x10);
+            float scale = rctFldImg.Width / 16f;
+            Rectangle layoutRectangle = new Rectangle(
+                rctFldImg.X + (int)Math.Round(7 * scale),
+                rctFldImg.Y + (int)Math.Round(6 * scale),
+                rctFldImg.Width,
+                rctFldImg.Height);
             using(SolidBrush brush = 
                         new SolidBrush( 
                                 /*QTUtility2.MakeModColor(fSelected ? 
@@ -918,21 +965,21 @@ namespace QTTabBarLib {
                         )
                    ) {
                 Rectangle rectangle2 = layoutRectangle;
-                rectangle2.Offset(1, 0);
+                rectangle2.Offset((int)Math.Round(scale), 0);
                 g.DrawString(str, fnt, brush, rectangle2);
-                rectangle2.Offset(-2, 0);
+                rectangle2.Offset((int)Math.Round(-2 * scale), 0);
                 g.DrawString(str, fnt, brush, rectangle2);
-                rectangle2.Offset(1, -1);
+                rectangle2.Offset((int)Math.Round(scale), (int)Math.Round(-scale));
                 g.DrawString(str, fnt, brush, rectangle2);
-                rectangle2.Offset(0, 2);
+                rectangle2.Offset(0, (int)Math.Round(2 * scale));
                 g.DrawString(str, fnt, brush, rectangle2);
-                rectangle2.Offset(1, 0);
+                rectangle2.Offset((int)Math.Round(scale), 0);
                 g.DrawString(str, fnt, brush, rectangle2);
-                rectangle2.Offset(0, -2);
+                rectangle2.Offset(0, (int)Math.Round(-2 * scale));
                 g.DrawString(str, fnt, brush, rectangle2);
-                rectangle2.Offset(-2, 0);
+                rectangle2.Offset((int)Math.Round(-2 * scale), 0);
                 g.DrawString(str, fnt, brush, rectangle2);
-                rectangle2.Offset(0, 2);
+                rectangle2.Offset(0, (int)Math.Round(2 * scale));
                 g.DrawString(str, fnt, brush, rectangle2);
                 // dark mode brshActive.Color
                 // brush.Color = fSelected ? Config.Skin.TabTextActiveColor : Config.Skin.TabTextInactiveColor;
@@ -992,7 +1039,24 @@ namespace QTTabBarLib {
                 }
                 Rectangle contentRect = ApplyContentMargins(rctItem);
                 textRect = ApplyContentMargins(textRect);
+                textRect.X += ScaleDpi(2) - 2;
+                if(bSelected) {
+                    rctItem.Width += ScaleDpi(4) - 4;
+                }
+                else {
+                    rctItem.X += ScaleDpi(2) - 2;
+                    rctItem.Y += ScaleDpi(2) - 2;
+                    rctItem.Height -= ScaleDpi(2) - 2;
+                }
                 DrawBackground(g, bSelected, fHot, rctItem, baseTabItem.Edge, fVisualStyle, index);
+                if(!baseTabItem.TabColor.IsEmpty) {
+                    using(SolidBrush tabColorBrush = new SolidBrush(
+                        Color.FromArgb(bSelected ? 190 : 165, baseTabItem.TabColor))) {
+                        g.FillRectangle(tabColorBrush, rctItem);
+                    }
+                }
+                float iconScale = DpiScaleFactor;
+                int iconSize = Math.Max(1, (int)Math.Round(0x10 * iconScale));
                 int tabPosYHalfTabHeight = (rctItem.Height - 0x10) / 2; // ��ǩY����� 10 ���ص�һ��
                 tabPosYHalfTabHeight = (contentRect.Height - 0x10) / 2;
                 // QTUtility2.log("draw folder image " + fDrawFolderImg +  " baseTabItem.ImageKey " + baseTabItem.ImageKey );
@@ -1004,6 +1068,16 @@ namespace QTTabBarLib {
                         contentRect.Y + tabPosYHalfTabHeight,
                         0x10, 
                         0x10); // 16 �߶�  * 16 ����
+                    if(iconScale > 1f) {
+                        imgRect = new Rectangle(
+                            rctItem.X + (int)Math.Round((bSelected ? 7 : 5) * iconScale),
+                            rctItem.Y + (rctItem.Height - iconSize) / 2,
+                            iconSize,
+                            iconSize);
+                        int extraTextSpacing = (int)Math.Round(0x18 * iconScale) - 0x18;
+                        textRect.X += extraTextSpacing;
+                        textRect.Width -= extraTextSpacing;
+                    }
                     textRect.X += 0x18;
                     textRect.Width -= 0x18; // 24
                     if((fNowMouseIsOnIcon && (iTabMouseOnButtonsIndex == index)) || (iTabIndexOfSubDirShown == index)) {
@@ -1014,7 +1088,8 @@ namespace QTTabBarLib {
                         if(bmpFolIconBG == null) {
                             bmpFolIconBG = Resources_Image.imgFolIconBG;
                         }
-                        g.DrawImage(bmpFolIconBG, new Rectangle(imgRect.X - 2, imgRect.Y - 2, imgRect.Width + 4, imgRect.Height + 4));
+                        int backgroundMargin = ScaleDpi(2);
+                        g.DrawImage(bmpFolIconBG, new Rectangle(imgRect.X - backgroundMargin, imgRect.Y - backgroundMargin, imgRect.Width + (backgroundMargin * 2), imgRect.Height + (backgroundMargin * 2)));
                     }
 					// ���Ʊ���ͼƬ
                     g.DrawImage(QTUtility.ImageListGlobal.Images[baseTabItem.ImageKey], imgRect);
@@ -1027,8 +1102,8 @@ namespace QTTabBarLib {
                     }
                 }
                 else {
-                    textRect.X += 4;
-                    textRect.Width -= 4;
+                    textRect.X += ScaleDpi(4);
+                    textRect.Width -= ScaleDpi(4);
                 }
                 if(baseTabItem.TabLocked && customLockIcon != null) {
                     DrawCustomLockIcon(g, ref textRect, rctItem, contentRect, tabPosYHalfTabHeight, bSelected);
@@ -1049,6 +1124,17 @@ namespace QTTabBarLib {
                         textRect.X += 10;//  Y ƫ�� 10 ����
                         textRect.Width -= 10;  // ���ȼ�10����
                     }
+                    if(iconScale > 1f) {
+                        lockRect = new Rectangle(
+                            rctItem.X + ScaleDpi(bSelected ? 6 : 4) + (fDrawFolderImg ? ScaleDpi(9) : 0),
+                            rctItem.Y + ((rctItem.Height - iconSize) / 2) + (fDrawFolderImg ? ScaleDpi(5) : ScaleDpi(2)),
+                            ScaleDpi(9),
+                            ScaleDpi(11));
+                        if(!fDrawFolderImg) {
+                            textRect.X += ScaleDpi(10) - 10;
+                            textRect.Width -= ScaleDpi(10) - 10;
+                        }
+                    }
                     if(bmpLocked == null) {
                         bmpLocked = Resources_Image.imgLocked;
                     }
@@ -1059,8 +1145,8 @@ namespace QTTabBarLib {
                     textRect.Width -= CloseButtonReservedWidth - 2;
                 }
                 float textWidth = isComment ? 
-                    ((baseTabItem.TitleTextSize.Width + baseTabItem.SubTitleTextSize.Width) + 4f) : 
-                    (baseTabItem.TitleTextSize.Width + 2f);
+                    ((baseTabItem.TitleTextSize.Width + baseTabItem.SubTitleTextSize.Width) + ScaleDpi(4f)) :
+                    (baseTabItem.TitleTextSize.Width + ScaleDpi(2f));
 
                 // ��ǩY��ƫ��Ϊ �ı�����߶�- �ı��߶�  һ��
                 // [log] C:QTabControl M:DrawTab P:12464 T:1 cost:0.993���� 2022/10/1 16:57:52  Config.Skin.TabHeight 35
@@ -1091,7 +1177,7 @@ namespace QTTabBarLib {
                 RectangleF textRct = new RectangleF(
                                             textRect.X + textPosX, 
                                             textRect.Y + textPosY,
-                                            Math.Min((baseTabItem.TitleTextSize.Width + 2f), (textRect.Width - textPosX)), 
+                                            Math.Min((baseTabItem.TitleTextSize.Width + ScaleDpi(2f)), (textRect.Width - textPosX)),
                                             textRect.Height);
                 Font titleFont = (bSelected && fActiveTxtBold)
                         ? (baseTabItem.Underline ? fntBold_Underline : fntBold)
@@ -1113,9 +1199,9 @@ namespace QTTabBarLib {
                 }
                 if(iFocusedTabIndex == index) {
                     Rectangle rectangle = rctItem;
-                    rectangle.Inflate(-2, -1);
-                    rectangle.Y++;
-                    rectangle.Width--;
+                    rectangle.Inflate(-ScaleDpi(2), -ScaleDpi(1));
+                    rectangle.Y += ScaleDpi(1);
+                    rectangle.Width -= ScaleDpi(1);
                     ControlPaint.DrawFocusRectangle(g, rectangle);
                 }
 				// �Ƿ����ñ�ע����
@@ -1132,8 +1218,8 @@ namespace QTTabBarLib {
                         textRct.Right, 
                         posY, 
                         Math.Min(
-                            (baseTabItem.SubTitleTextSize.Width + 2f),
-                            (textRect.Width - ((baseTabItem.TitleTextSize.Width + textPosX) + 4f))
+                            (baseTabItem.SubTitleTextSize.Width + ScaleDpi(2f)),
+                            (textRect.Width - ((baseTabItem.TitleTextSize.Width + textPosX) + ScaleDpi(4f)))
                         ), 
                         textRect.Height);  // �ı�����
                     string commentText = (fAutoSubText ? "@" : ":") + baseTabItem.Comment;
@@ -1192,13 +1278,13 @@ namespace QTTabBarLib {
             }
         }
 
-        private static void DrawTextWithShadow(Graphics g, string txt, Color clrTxt, Color clrShdw, Font fnt, RectangleF rct, StringFormat sf) {
+        private void DrawTextWithShadow(Graphics g, string txt, Color clrTxt, Color clrShdw, Font fnt, RectangleF rct, StringFormat sf) {
             RectangleF layoutRectangle = rct;
             RectangleF ef2 = rct;
             RectangleF ef3 = rct;
-            layoutRectangle.Offset(1f, 1f);
-            ef2.Offset(2f, 0f);
-            ef3.Offset(1f, 2f);
+            layoutRectangle.Offset(ScaleDpi(1f), ScaleDpi(1f));
+            ef2.Offset(ScaleDpi(2f), 0f);
+            ef3.Offset(ScaleDpi(1f), ScaleDpi(2f));
             Color color = Color.FromArgb(0xc0, clrShdw);
             Color color2 = Color.FromArgb(0x80, clrShdw);
             using(SolidBrush brush = new SolidBrush(Color.FromArgb(0x40, clrShdw))) {
@@ -1320,7 +1406,7 @@ namespace QTTabBarLib {
             int availableHeight = Math.Max(0x10, rctTab.Height - contentMargin.Vertical);
             int num = contentMargin.Top + (availableHeight - 0x10) / 2;
             if(!fSelected) {
-                num += 2;
+                num += ScaleDpi(2);
             }
             if((iMultipleType == 0) && fNeedToDrawUpDown) {
                 rctTab.X += iScrollWidth;
@@ -1353,7 +1439,7 @@ namespace QTTabBarLib {
         private Rectangle GetItemRectWithInflation(int index) {
             Rectangle tabBounds = tabPages[index].TabBounds;
             if(index == iSelectedIndex) {
-                tabBounds.Inflate(4, 0);
+                tabBounds.Inflate(ScaleDpi(4), 0);
             }
             if(fNeedToDrawUpDown) {
                 tabBounds.X += iScrollWidth;
@@ -1858,7 +1944,7 @@ namespace QTTabBarLib {
                             fNeedToDrawUpDown &&
                             selectedRectangleAvailable &&
                             selectedRectangle.X != 0) {
-                        e.Graphics.FillRectangle(SystemBrushes.Control, new Rectangle(0, 0, 2, e.ClipRectangle.Height));
+                        e.Graphics.FillRectangle(SystemBrushes.Control, new Rectangle(0, 0, ScaleDpi(2), e.ClipRectangle.Height));
                     }
 
                     Rectangle lastRectangle;
@@ -2118,7 +2204,7 @@ namespace QTTabBarLib {
         }
 
         private void OnUpDownClicked(bool dir, bool lockPaint) {
-            int num = Width - 0x24;
+            int num = Width - ScaleDpi(UPDOWN_WIDTH);
             if((!dir || ((tabPages[tabPages.Count - 1].TabBounds.Right + iScrollWidth) >= num)) && (dir || ((tabPages[0].TabBounds.Left + iScrollWidth) != 0))) {
                 iScrollClickedCount += dir ? 1 : -1;
                 if(iScrollClickedCount > (tabPages.Count - 1)) {
@@ -2340,7 +2426,8 @@ namespace QTTabBarLib {
             fntSubText = Font;
             try
             {
-                fntSubText = new Font(Font.FontFamily, (sizeInPoints > 8.25f) ? (sizeInPoints - 0.75f) : sizeInPoints);
+                float scale = DpiScaleFactor;
+                fntSubText = new Font(Font.FontFamily, (sizeInPoints > (8.25f * scale)) ? (sizeInPoints - (0.75f * scale)) : sizeInPoints);
             }
             catch (Exception e)
             {
@@ -2353,7 +2440,8 @@ namespace QTTabBarLib {
             fntDriveLetter = Font;
             try
             {
-                fntDriveLetter = new Font(Font.FontFamily, 8.25f);
+                float iconScale = DpiScaleFactor;
+                fntDriveLetter = new Font(Font.FontFamily, 8.25f * iconScale);
             }
             catch (Exception e)
             {
@@ -2442,7 +2530,8 @@ namespace QTTabBarLib {
                     upDown.ValueChanged += upDown_ValueChanged;
                     Controls.Add(upDown);
                 }
-                upDown.Location = new Point(Width - 0x24, 0);
+                upDown.SetDpiScale(DpiScaleFactor);
+                upDown.Location = new Point(Width - ScaleDpi(UPDOWN_WIDTH), 0);
                 upDown.Visible = true;
                 upDown.BringToFront();
             }
@@ -2538,6 +2627,8 @@ namespace QTTabBarLib {
                     return;
             }
             base.WndProc(ref m);
+            if(msg == WM.DPICHANGED || msg == WM.DPICHANGED_AFTERPARENT)
+                UpdateDpiScale();
         }
 
         public bool AutoSubText {

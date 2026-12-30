@@ -236,6 +236,10 @@
 				Content="Auto Hook(You can close it, No bg image,Must restart Explorer)" 
 				IsChecked="{Binding Path=AutoHookWindow}"
 				Style="{StaticResource CheckStyle}"/>
+			<CheckBox x:Name="ctxAutoEnableExperimental"
+				Content="Enable QTTabBar (experimental) - attaches to every new Explorer window automatically"
+				IsChecked="{Binding Path=AutoEnableExperimental}"
+				Style="{StaticResource CheckStyle}"/>
         <CheckBox x:Name="ctxShowFailNavMsg"
 				Content="Show Fail Nav Message Box" 
 				IsChecked="{Binding Path=ShowFailNavMsg}"

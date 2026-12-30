@@ -387,6 +387,9 @@ namespace QTTabBarLib.Interop {
         public static extern int RegCloseKey(IntPtr hKey);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         public static extern uint RegisterClipboardFormat(string lpszFormat);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        public static extern bool InsertMenu(IntPtr hMenu, uint uPosition, uint uFlags, IntPtr uIDNewItem, string lpNewItem);
         [DllImport("ole32.dll", CharSet = CharSet.Unicode)]
         public static extern int RegisterDragDrop(IntPtr hwnd, _IDropTarget pDropTarget);
         // [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]

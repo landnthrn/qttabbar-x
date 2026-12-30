@@ -237,7 +237,7 @@ Language="1033"
                         <!-- COM Objects  计算机\HKEY_CLASSES_ROOT\CLSID\{D2BF470E-ED1C-487F-A777-2BD8835EB6CE}
                         计算机\HKEY_CURRENT_USER\Software\QTTabBar
                         -->
-                        <?foreach compName in QTTabBarClass;QTButtonBar;QCommandBarVertical;QTCoTaskBarClass;AutoLoader ?>
+                        <?foreach compName in QTTabBarClass;QTButtonBar;QCommandBarVertical;QTCoTaskBarClass;AutoLoader;ContextMenuOptions ?>
                             <?if $(var.compName) = QTTabBarClass?>
                                 <?define compGUID = {D2BF470E-ED1C-487F-A333-2BD8835EB6CE}?>
                                 <?define compDesc = QTTabBar-X?>
@@ -253,6 +253,9 @@ Language="1033"
                             <?elseif $(var.compName) = AutoLoader?>
                                 <?define compGUID = {D2BF470E-ED1C-487F-A777-2BD8835EB6CE}?>
                                 <?define compDesc = !(loc.QTTABBAR_ATUOLOADER)?>
+                            <?elseif $(var.compName) = ContextMenuOptions?>
+                                <?define compGUID = {B3FFB6A3-3BC5-4D2F-8C49-6432D7174A3E}?>
+                                <?define compDesc = QTTabBar Options?>
                             <?endif?>
                             <Component Id="$(var.compName)_$(var.arch)" Win64="$(var.win64)" DisableRegistryReflection="$(var.win64)">
                                 <?if $(var.compName) = QTCoTaskBarClass?>
@@ -403,6 +406,7 @@ Language="1033"
                 <ComponentRef Id="QTButtonBar_$(var.arch)" />
                 <ComponentRef Id="QCommandBarVertical_$(var.arch)" />
                 <ComponentRef Id="AutoLoader_$(var.arch)" />
+                <ComponentRef Id="ContextMenuOptions_$(var.arch)" />
             <?endforeach?>
         </Feature>
 
@@ -423,7 +427,6 @@ Language="1033"
         <!-- AppSearch must be done before RemoveExistingProducts and before FindRelatedProducts -->
         <AppSearch Sequence="1"></AppSearch>
         <RemoveExistingProducts After="InstallValidate">UPGRADEFOUND</RemoveExistingProducts>
-        <ScheduleReboot After="RegisterProduct" />
       </InstallExecuteSequence>
         
         <InstallUISequence>

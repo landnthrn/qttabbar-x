@@ -298,6 +298,7 @@ namespace QTTabBarLib {
             public bool TrayOnClose              { get; set; }
             public bool TrayOnMinimize           { get; set; }
             public bool AutoHookWindow           { get; set; }
+            public bool AutoEnableExperimental { get; set; }
             public bool ShowFailNavMsg           { get; set; } // SHOW_FAIL_NAV_MSG
            
             public byte[] DefaultLocation        { get; set; }
@@ -331,6 +332,7 @@ namespace QTTabBarLib {
                 TrayOnMinimize = false;
                 // Ĭ�Ϲر��Զ�����hook
                 AutoHookWindow = false;
+                AutoEnableExperimental = false;
   //              string idl = Environment.OSVersion.Version >= new Version(6, 1)
   //                       ? "::{031E4825-7B94-4DC3-B131-E946B44C8DD5}"  // Libraries
   //                     : "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}"; // Computer
@@ -505,6 +507,7 @@ namespace QTTabBarLib {
             public Font PreviewFont              { get; set; }
             public List<string> TextExt          { get; set; }
             public List<string> ImageExt         { get; set; }
+            public List<string> VideoExt         { get; set; }
             
             public _Tips() {
                 /*ShowSubDirTips = true;
@@ -568,6 +571,7 @@ namespace QTTabBarLib {
                 };
                 // ����Ĭ�ϵ�ͼ����չ��
                 ImageExt = ThumbnailTooltipForm.MakeDefaultImgExts();
+                VideoExt = ThumbnailTooltipForm.MakeDefaultVideoExts();
             }
         }
 
@@ -623,6 +627,7 @@ namespace QTTabBarLib {
             public int TabHeight                 { get; set; }
             public int TabMinWidth               { get; set; }
             public int TabMaxWidth               { get; set; }
+            public bool ScaleTabIconsForHighDpi   { get; set; }
             public bool FixedWidthTabs           { get; set; }
             public Font TabTextFont              { get; set; }
             public Color ToolBarTextColor        { get; set; }
@@ -710,9 +715,10 @@ namespace QTTabBarLib {
                 TabContentMargin = Padding.Empty; // ���ݱ�Ե
                 OverlapPixels = 0;  // 
                 HitTestTransparent = false;
-                TabHeight = 30;  // �߶�
-                TabMinWidth = 100;  // ��С����
-                TabMaxWidth = 200;  // ������
+                TabHeight = 30;  // 高度
+                TabMinWidth = 100;  // 最小宽度
+                TabMaxWidth = 200;  // 最大宽度
+                ScaleTabIconsForHighDpi = true; // 适配高分辨率
                 FixedWidthTabs = false;
                 TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
                 ToolBarTextColor = Color.Black;  // �������ı���ɫ
@@ -870,6 +876,7 @@ namespace QTTabBarLib {
             public bool LockSearchBarWidth       { get; set; }
             public bool LockDropDownButtons      { get; set; }
             public bool ShowButtonLabels         { get; set; }
+            public bool EnableEverythingSearch   { get; set; }
             public string ImageStripPath         { get; set; }
             
             public _BBar() {
@@ -882,6 +889,7 @@ namespace QTTabBarLib {
                 LargeButtons = true;
                 LockSearchBarWidth = false;
                 ShowButtonLabels = false;
+                EnableEverythingSearch = false;
                 ImageStripPath = ""; */
 
                 ActivePluginIDs = DefaultButtonBar.PluginIds;
@@ -1193,10 +1201,12 @@ namespace QTTabBarLib {
             QTUtility2.log("��ʼ��������Ϣ�ɹ�");
             ReadConfig();
             QTUtility.InNightMode = QTUtility.getNightMode();
-            QTUtility2.log("ע�����ȡ������Ϣ�ɹ�");
+            QTPlugin.DpiScaling.Enabled = Config.Skin.ScaleTabIconsForHighDpi;
+            QTUtility2.log("");
         }
 
         public static void UpdateConfig(bool fBroadcast = true) {
+            QTPlugin.DpiScaling.Enabled = Config.Skin.ScaleTabIconsForHighDpi;
             QTUtility.InNightMode = QTUtility.getNightMode();
             ShellColors.Refresh();
             QTUtility.TextResourcesDic = Config.Lang.UseLangFile && File.Exists(Config.Lang.LangFile)
