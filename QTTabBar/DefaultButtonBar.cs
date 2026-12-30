@@ -32,9 +32,10 @@ namespace QTTabBarLib {
             get { return Environment.GetEnvironmentVariable("ProgramData") + @"\QTTabBar\QTFileTools.dll"; }
         }
 
-        // the plugins some of the buttons come from. none if their file isn't there.
+        // the plugins some of the buttons come from. none if their file isn't there, or on Windows 11, which has no
+        // place for the button bar.
         internal static string[] PluginIds {
-            get { return File.Exists(FileToolsPath) ? GetPluginIds(PluginAssembly.MakeName("FileTools", "1.0.0.0", FileToolsPath)) : new string[0]; }
+            get { return !QTUtility.IsWin11 && File.Exists(FileToolsPath) ? GetPluginIds(PluginAssembly.MakeName("FileTools", "1.0.0.0", FileToolsPath)) : new string[0]; }
         }
 
         internal static string[] GetPluginIds(string assemblyName) {

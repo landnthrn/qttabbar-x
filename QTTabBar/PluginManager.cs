@@ -188,8 +188,9 @@ namespace QTTabBarLib {
         // runs once: switches tab manager on, or carries the choice over that the user made while it still
         // was multiple tabs.
         private static void EnableExtraPlugins() {
+            // Windows 11 has no tab bar for it.
             // a 32-bit process would save IDs that explorer doesn't recognize.
-            if(Config.Plugin.TabManagerAdded || IntPtr.Size != 8 || !File.Exists(ExtraPluginsPath)) return;
+            if(QTUtility.IsWin11 || Config.Plugin.TabManagerAdded || IntPtr.Size != 8 || !File.Exists(ExtraPluginsPath)) return;
             string assemblyName = PluginAssembly.MakeName("TabManager", "1.0.0.0", ExtraPluginsPath);
             Config.Plugin.Enabled = ExtraPluginIds.Enable(Config.Plugin.Enabled, assemblyName, Config.Plugin.ExtraPluginsAdded);
             Config.Plugin.TabManagerAdded = true;
