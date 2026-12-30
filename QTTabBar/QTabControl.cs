@@ -758,18 +758,17 @@ namespace QTTabBarLib {
                     return;
                 }
             }
+            // a picture can have see-through parts, like round corners, so nothing goes behind it.
+            bool hasPicture = !fVisualStyle && tabImages != null;
             DrawOriginalBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index,
-                    !FluentGlassManager.SuppressManagedBackground);
+                    !hasPicture && !FluentGlassManager.SuppressManagedBackground);
         }
 
         private void DrawOriginalBackground(Graphics g, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index, bool fill) {
             // add by indiff for dark mode
             Brush rectBrush = null;
-            // A tab skin bitmap supplies the whole look and may have transparent areas (e.g.
-            // rounded corners). A solid fill underneath would show through them, so skip it.
-            bool fSkinned = !fVisualStyle && tabImages != null;
             if(fill) {
-            if (QTUtility.InNightMode && !fSkinned)
+            if (QTUtility.InNightMode)
             {
                 // QTUtility2.log("QTabControl DrawBackground InNightMode ");
                 rectBrush = new SolidBrush(Config.Skin.TabShadActiveColor);
@@ -791,7 +790,7 @@ namespace QTTabBarLib {
                     rctItem,
                     true);
             }
-            else if (!fSkinned)
+            else
             {
                 QTUtility2.log("QTabControl DrawBackground NormanMode ");
                 rectBrush = SystemBrushes.Control;
