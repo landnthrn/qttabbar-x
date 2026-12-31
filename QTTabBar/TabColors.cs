@@ -40,7 +40,12 @@ namespace QTTabBarLib {
         public const int StyleFadeDown = 3;
         public const int StyleFadeRight = 4;    // strongest at the right
         public const int StyleFadeLeft = 5;     // strongest at the left
-        public const int CircleSpace = 14;
+        public const int StyleOutline = 6;
+        public const int StyleUnderline = 7;
+        public const int CircleLeftOfText = 0;
+        public const int CircleLeftOfIcon = 1;
+        public const int CircleRightOfText = 2;
+        public const int CircleSpace = 15;      // with the gap next to it
         private const int CircleSize = 10;
         private const string KeyPath = RegConst.Root + "TabColors";
 
@@ -56,6 +61,11 @@ namespace QTTabBarLib {
 
         public static bool IsFade(int style) {
             return style == StyleFadeUp || style >= StyleFadeDown && style <= StyleFadeLeft;
+        }
+
+        // the other styles leave the background of the tab as it is.
+        public static bool FillsTab(int style) {
+            return style != StyleCircle && style != StyleOutline && style != StyleUnderline;
         }
 
         // what a color looked like before colors had an opacity.
@@ -102,6 +112,12 @@ namespace QTTabBarLib {
 
         public static Color ForHovered(Color color) {
             return Strengthen(color, 35);
+        }
+
+        // a color of the tab menu on the active or hovered tab.
+        internal static Color ForState(Color color, bool selected, bool hot) {
+            int percent = Config.Skin.TabColorBrightness;
+            return selected ? Strengthen(color, percent) : hot ? Strengthen(color, percent / 2) : color;
         }
 
         // the color on the active tab. it gets less see-through, and brighter if there is not much left of that.
@@ -157,11 +173,11 @@ namespace QTTabBarLib {
             bitmap.UnlockBits(data);
         }
 
-        public static void PaintCircle(Graphics g, Rectangle space, Color color) {
+        internal static void PaintCircle(Graphics g, int x, Rectangle tab, Color color, Func<int, int> scale) {
             SmoothingMode smoothing = g.SmoothingMode;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            int size = CircleSize * space.Width / CircleSpace;
-            RectangleF circle = new RectangleF(space.X + (space.Width - size) / 2f, space.Y + (space.Height - size) / 2f, size, size);
+            int size = scale(CircleSize);
+            Rectangle circle = new Rectangle(x, tab.Y + (tab.Height - size) / 2, size, size);
             using(SolidBrush brush = new SolidBrush(color))
             using(Pen border = new Pen(Color.FromArgb(70, QTUtility.InNightMode ? Color.White : Color.Black))) {
                 g.FillEllipse(brush, circle);

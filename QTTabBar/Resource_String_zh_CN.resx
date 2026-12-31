@@ -256,7 +256,7 @@
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>标签外观;方框;圆角顶部;胶囊;跟随浅色和深色模式;顶部和左侧的边线;粗细：;延伸活动标签的底部;两端全圆;轮廓;下划线;短线;改为显示在顶部</value>
+    <value>标签外观;方框;圆角顶部;胶囊;跟随浅色和深色模式;轮廓样式：;粗细：;延伸活动标签的底部;圆角方框;轮廓;下划线;短线;改为显示在顶部;左上角;顶部两角;所有角</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:;Down to the lowest bar;有几种方法可以让资源管理器透明。最好的方法是使用 {0}，并搭配 {1} 或 {2}。</value>
@@ -277,7 +277,7 @@
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Rounded;Boxy</value>
+    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;圆角;方框</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -304,7 +304,7 @@
     <value>选择颜色;十六进制：;红：;绿：;蓝：;不透明度：</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>“标签颜色”菜单的颜色;右键点击标签即可设置颜色。;拖动以更改顺序;添加颜色;删除;新颜色;颜色：;为文件夹记住颜色;关闭时，颜色属于标签，标签关闭后颜色随之消失。;活动标签亮度增加：</value>
+    <value>“标签颜色”菜单的颜色;右键点击标签即可设置颜色。;拖动以更改顺序;添加颜色;删除;新颜色;颜色：;为文件夹记住颜色;关闭时，颜色属于标签，标签关闭后颜色随之消失。;活动标签亮度增加：;圆点位置：;标签文本左侧;标签图标左侧;标签文本右侧</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>
@@ -319,7 +319,7 @@
     <value>Batch rename;Find:;Replace with:;Match case;Regular expression;Also change the file extension;New name:;First number:;Leave it empty to keep the names. # becomes a number, ### a number with 3 digits. "Trip ###" makes Trip 001, Trip 002...;Letters:;Keep as they are;lowercase;UPPERCASE;First Letters Big;Rename:;Only the {0} selected;Files;Folders;Also in subfolders;Undo;Rename;This regular expression isn't valid.;{0} of {1} will be renamed.;{0} can't be renamed.;Only the first {0} are shown.;Not a valid name;Name is too long;Name is already used;Didn't work;Rename {0} items now?;{0} renamed.;{0} got their old name back.;This only works in a normal folder.</value>
   </data>
   <data name="Options_Appearance" xml:space="preserve">
-    <value>整体外观;文字颜色随浅色和深色模式变化;此文件中没有 QTTabBar 皮肤。;颜色：;样式：;向上淡出;向下淡出;从左侧淡出;从右侧淡出;文件夹图标旁的圆点;应用颜色;图标与文字对齐;应用背景图片;填充;活动标签（可选）：;纯色;图片：;不透明度（百分比）：;填充方式：;不拉伸的边缘：;宽度：;适应名称，介于最小和最大宽度之间;始终为最大宽度;活动;非活动;鼠标悬停;文字阴影;纯色;图标和名称周围的间距：;与下一个标签的重叠（像素）：;悬停（可选）：;鼠标悬停颜色：;导入的皮肤在点击“应用”或“确定”后生效。;标签背景;标签栏背景;按钮栏背景;按钮栏文字</value>
+    <value>整体外观;活动标签：;此文件中没有 QTTabBar 皮肤。;颜色：;样式：;向上淡出;向下淡出;从左侧淡出;从右侧淡出;圆点;应用颜色;图标与文字对齐;应用背景图片;填充;活动标签（可选）：;纯色;图片：;不透明度（百分比）：;填充方式：;不拉伸的边缘：;宽度：;适应名称，介于最小和最大宽度之间;始终为最大宽度;活动;非活动;鼠标悬停;文字阴影;纯色;图标和名称周围的间距：;与下一个标签的重叠（像素）：;悬停（可选）：;正常;导入的皮肤在点击“应用”或“确定”后生效。;标签背景;标签栏背景;按钮栏背景;按钮栏文字</value>
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
     <value>自定义图标;新建标签按钮：;关闭按钮：;锁：;文件夹菜单箭头：;后退按钮：;前进按钮：;菜单中的新标签 (Shift)：;菜单中的新窗口 (Ctrl)：;移动（像素）：;支持 .ico 文件和图片。关闭按钮的图片可以由并排四部分组成：正常、悬停、按下、淡化。</value>

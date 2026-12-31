@@ -20,6 +20,13 @@ namespace QTTabBarLib {
                 DependencyProperty.Register("Min", typeof(int), typeof(Spinner), 
                 new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender));
 
+        // for a number that is added to another one.
+        public bool ShowPlus { get; set; }
+
+        private string ValueText {
+            get { return (ShowPlus && Value >= 0 ? "+" : "") + Value; }
+        }
+
         public int Max {
             get { return (int)GetValue(MaxProperty); }
             set { SetValue(MaxProperty, value); }
@@ -41,7 +48,7 @@ namespace QTTabBarLib {
         // what is being typed stays as it is, as long as it means the same number.
         private void ShowValue() {
             int typed;
-            if(txtValue != null && (!int.TryParse(txtValue.Text, out typed) || typed != Value)) txtValue.Text = Value.ToString();
+            if(txtValue != null && (!int.TryParse(txtValue.Text, out typed) || typed != Value)) txtValue.Text = ValueText;
         }
 
         private void SetValueInRange(int value) {
@@ -54,8 +61,7 @@ namespace QTTabBarLib {
         private void FinishTyping() {
             long typed;
             if(long.TryParse(txtValue.Text, out typed)) SetValueInRange((int)Math.Max(Min, Math.Min(Max, typed)));
-            string text = Value.ToString();
-            if(txtValue.Text != text) txtValue.Text = text;
+            if(txtValue.Text != ValueText) txtValue.Text = ValueText;
         }
 
         // the start of a longer number can be out of range, so nothing is corrected while typing.
@@ -65,7 +71,7 @@ namespace QTTabBarLib {
         }
 
         private void txtValue_PreviewTextInput(object sender, TextCompositionEventArgs e) {
-            e.Handled = !e.Text.All(letter => char.IsDigit(letter) || letter == '-' && Min < 0);
+            e.Handled = !e.Text.All(letter => char.IsDigit(letter) || letter == '-' && Min < 0 || letter == '+' && ShowPlus);
         }
 
         // the first click marks the number, so typing replaces it.

@@ -291,15 +291,42 @@ namespace QTTabBarLib {
     internal sealed class ToolbarRenderer : ToolStripSystemRenderer {
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
             ToolStripItem item = e.Item;
-            if(item.Enabled) {
-                if(item.Selected || item.Pressed) e.TextColor = Config.Skin.ToolBarTextHotColor;
-                if(Config.Skin.ToolBarTextShadow && !string.IsNullOrEmpty(e.Text)) {
-                    Rectangle shadow = e.TextRectangle;
-                    shadow.Offset(1, 1);
-                    TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, shadow, Config.Skin.ToolBarTextShadowColor, e.TextFormat);
-                }
+            if(item.Enabled && !string.IsNullOrEmpty(e.Text)) {
+                bool hot = item.Selected || item.Pressed;
+                Rectangle shadow = e.TextRectangle;
+                shadow.Offset(1, 1);
+                DrawText(e, shadow, Config.Skin.ButtonShadowColor(hot));
+                DrawText(e, e.TextRectangle, Config.Skin.ButtonTextColor(hot));
+                return;
             }
             base.OnRenderItemText(e);
+        }
+
+        // TextRenderer ignores the opacity of a color.
+        private static void DrawText(ToolStripItemTextRenderEventArgs e, Rectangle rect, Color color) {
+            if(color.A == 0 || rect.Width <= 0 || rect.Height <= 0) return;
+            if(color.A == 255 || e.TextDirection != ToolStripTextDirection.Horizontal) {
+                TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, rect, color, e.TextFormat);
+                return;
+            }
+            using(Bitmap text = new Bitmap(rect.Width, rect.Height)) {
+                using(Graphics g = Graphics.FromImage(text)) {
+                    g.Clear(Color.Black);
+                    TextRenderer.DrawText(g, e.Text, e.TextFont, new Rectangle(Point.Empty, rect.Size), Color.White, e.TextFormat);
+                }
+                // the brighter a pixel is, the more of it belongs to the text.
+                using(ImageAttributes attributes = new ImageAttributes()) {
+                    float part = color.A / 255f / 3;
+                    attributes.SetColorMatrix(new ColorMatrix(new[] {
+                        new[] { 0, 0, 0, part, 0 },
+                        new[] { 0, 0, 0, part, 0 },
+                        new[] { 0, 0, 0, part, 0 },
+                        new float[] { 0, 0, 0, 0, 0 },
+                        new[] { color.R / 255f, color.G / 255f, color.B / 255f, 0, 1 }
+                    }));
+                    e.Graphics.DrawImage(text, rect, 0, 0, rect.Width, rect.Height, GraphicsUnit.Pixel, attributes);
+                }
+            }
         }
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) {

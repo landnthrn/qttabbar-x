@@ -266,7 +266,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Aparência das abas;Caixas;Topo arredondado;Pílulas;Seguir o modo claro e escuro;Borda em cima e à esquerda;Espessura:;Estender a base da guia ativa;Pontas totalmente redondas;Contorno;Sublinhado;Linha curta;Linha em cima em vez disso</value>
+    <value>Aparência das abas;Caixas;Topo arredondado;Pílulas;Seguir o modo claro e escuro;Estilo do contorno:;Espessura:;Estender a base da guia ativa;Caixas arredondadas;Contorno;Sublinhado;Linha curta;Linha em cima em vez disso;Canto superior esquerdo;Cantos superiores;Todos os cantos</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:;Down to the lowest bar;Há algumas formas de ter transparência no Explorer. A melhor é usar {0}, junto com {1} ou {2}.</value>
@@ -287,7 +287,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Rounded;Boxy</value>
+    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Arredondado;Caixas</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -314,7 +314,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Escolha uma cor;Hex:;Vermelho:;Verde:;Azul:;Opacidade:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Cores do menu "Cor da aba";Clique com o botão direito em uma aba para dar uma cor a ela.;Arraste para mudar a ordem;Adicionar cor;Remover;Nova cor;Cores:;Lembrar a cor para a pasta;Quando desativado, a cor pertence à aba e some quando ela é fechada.;Aumento de brilho da guia ativa:</value>
+    <value>Cores do menu "Cor da aba";Clique com o botão direito em uma aba para dar uma cor a ela.;Arraste para mudar a ordem;Adicionar cor;Remover;Nova cor;Cores:;Lembrar a cor para a pasta;Quando desativado, a cor pertence à aba e some quando ela é fechada.;Aumento de brilho da guia ativa:;Posição do círculo:;À esquerda do texto;À esquerda do ícone;À direita do texto</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>
@@ -329,7 +329,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Batch rename;Find:;Replace with:;Match case;Regular expression;Also change the file extension;New name:;First number:;Leave it empty to keep the names. # becomes a number, ### a number with 3 digits. "Trip ###" makes Trip 001, Trip 002...;Letters:;Keep as they are;lowercase;UPPERCASE;First Letters Big;Rename:;Only the {0} selected;Files;Folders;Also in subfolders;Undo;Rename;This regular expression isn't valid.;{0} of {1} will be renamed.;{0} can't be renamed.;Only the first {0} are shown.;Not a valid name;Name is too long;Name is already used;Didn't work;Rename {0} items now?;{0} renamed.;{0} got their old name back.;This only works in a normal folder.</value>
   </data>
   <data name="Options_Appearance" xml:space="preserve">
-    <value>Aparência geral;Mudar as cores do texto com o modo claro e escuro;Este arquivo não contém nenhuma skin do QTTabBar.;Cor:;Estilo:;Esmaecer para cima;Esmaecer para baixo;Esmaecer a partir da esquerda;Esmaecer a partir da direita;Círculo ao lado do ícone da pasta;Aplicar uma cor;Alinhar o ícone ao texto;Aplicar uma imagem de fundo;Preencher;Aba ativa (opcional):;Uniforme;Imagem:;Opacidade em porcentagem:;Ajuste:;Bordas que não esticam:;Largura:;Conforme o nome, entre o mínimo e o máximo;Sempre o máximo;Ativa;Inativa;Com o mouse em cima;Sombra do texto;Uniforme;Espaço ao redor do ícone e do nome:;Sobreposição com a próxima aba, em pixels:;Com o mouse em cima (opcional):;Cor com o mouse em cima:;Uma skin importada é usada depois de Aplicar ou OK.;Fundo das abas;Fundo da barra de abas;Fundo da barra de botão;Texto da barra de botão</value>
+    <value>Aparência geral;Guia ativa:;Este arquivo não contém nenhuma skin do QTTabBar.;Cor:;Estilo:;Esmaecer para cima;Esmaecer para baixo;Esmaecer a partir da esquerda;Esmaecer a partir da direita;Círculo;Aplicar uma cor;Alinhar o ícone ao texto;Aplicar uma imagem de fundo;Preencher;Aba ativa (opcional):;Uniforme;Imagem:;Opacidade em porcentagem:;Ajuste:;Bordas que não esticam:;Largura:;Conforme o nome, entre o mínimo e o máximo;Sempre o máximo;Ativa;Inativa;Com o mouse em cima;Sombra do texto;Uniforme;Espaço ao redor do ícone e do nome:;Sobreposição com a próxima aba, em pixels:;Com o mouse em cima (opcional):;Normal;Uma skin importada é usada depois de Aplicar ou OK.;Fundo das abas;Fundo da barra de abas;Fundo da barra de botão;Texto da barra de botão</value>
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
     <value>Ícones personalizados;Botão de nova aba:;Botão de fechar:;Cadeado:;Seta do menu da pasta:;Botão Voltar:;Botão Avançar:;Nova aba nos menus (Shift):;Nova janela nos menus (Ctrl):;Mover, em pixels:;Aceita arquivos .ico e imagens. A imagem do botão de fechar pode ter quatro partes lado a lado: normal, com o mouse em cima, pressionado, fraco.</value>

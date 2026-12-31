@@ -183,9 +183,9 @@ namespace QTTabBarLib {
                     new Options01_Window         { Index = 0 },
                     new Options02_Tabs           { Index = 1 },
                     new Options03_Tweaks         { Index = 2 },
-                    new Options08_Keys           { Index = 8 },
-                    new Options07_Mouse          { Index = 6 },
                     new Options15_DragDrop       { Index = 7 },
+                    new Options07_Mouse          { Index = 6 },
+                    new Options08_Keys           { Index = 8 },
                     new Options09_Groups         { Index = 9 },
                     new Options10_Apps           { Index = 10 },
                     new Options11_ButtonBar      { Index = 11 },
@@ -410,8 +410,6 @@ namespace QTTabBarLib {
             foreach(OptionsDialogTab tab in tabbedPanel.Items) {
                 tab.CommitConfig();
             }
-            bool dark = QTUtility.IsNightMode(WorkingConfig.skin.ColorMode);
-            if(dark != QTUtility.InNightMode) WorkingConfig.skin.ChangeDefaultColors(dark);
             ConfigManager.LoadedConfig = QTUtility2.DeepClone(WorkingConfig);
             ConfigManager.WriteConfig();
             ConfigManager.UpdateConfig();

@@ -108,15 +108,73 @@ namespace QTTabBar.Tests {
             return ConfigManager.MakeSkin(saved);
         }
 
+        private const int TopLeft = 0, AllCorners = 2;
+
+        private static string Json(params object[] values) {
+            string text = "";
+            for(int i = 0; i < values.Length; i += 2) text += (i > 0 ? "," : "") + "\"" + values[i] + "\":" + values[i + 1];
+            return "{" + text + "}";
+        }
+
+        private static string Json(Color color) {
+            return "{\"knownColor\":0,\"name\":null,\"state\":2,\"value\":" + (uint)color.ToArgb() + "}";
+        }
+
+        private static string OldLine(bool on, Color color) {
+            return Json("AutoColor", "false", "Color", Json(color), "On", on ? "true" : "false", "Thickness", 2);
+        }
+
         [TestMethod]
         public void OldTabStylesAreKept() {
-            Assert.IsTrue(Skin().TabEdge.On);
-            Assert.IsFalse(Skin("OriginalTabLook", 1).TabEdge.On);
-            Assert.IsFalse(Skin("TabStyle", 0, "BoxesHighlight", 0, "PillsOutline", 1).TabEdge.On);
-            Assert.IsFalse(Skin("TabStyle", 0, "PillsOutline", 1).TabOutline.On);
-            Assert.IsTrue(Skin("TabStyle", 2, "PillsOutline", 1).TabOutline.On);
+            Assert.IsTrue(Skin().TabOutline.On && Skin().OutlineStyle == TopLeft);
+            Assert.IsFalse(Skin("OriginalTabLook", 1).TabOutline.On);
+            Assert.IsFalse(Skin("TabStyle", 0, "BoxesHighlight", 0, "PillsOutline", 1).TabOutline.On);
+            Assert.AreEqual(TopLeft, Skin("TabStyle", 0, "PillsOutline", 1).OutlineStyle);
+            Config._Skin pills = Skin("TabStyle", 2, "PillsOutline", 1, "PillsRound", 1);
+            Assert.IsTrue(pills.TabStyle == 2 && pills.TabOutline.On && pills.OutlineStyle == AllCorners);
+            Assert.IsFalse(Skin("TabStyle", 2).TabOutline.On);
+            Assert.AreEqual(4, Skin("TabStyle", 2, "PillsRound", 0).TabStyle);
             Config._Skin underline = Skin("TabStyle", 3, "UnderlineShort", 1);
-            Assert.IsTrue(underline.TabStyle == 0 && underline.TabUnderline.On && underline.UnderlineShort && !underline.TabEdge.On);
+            Assert.IsTrue(underline.TabStyle == 0 && underline.TabUnderline.On && underline.UnderlineShort && !underline.TabOutline.On);
+        }
+
+        [TestMethod]
+        public void OldEdgeBecomesAnOutlineStyle() {
+            Config._Skin skin = Skin("TabStyle", 0, "TabEdge", OldLine(true, Color.Red), "TabOutline", OldLine(false, Color.Blue), "TabUnderline", OldLine(true, Color.Lime));
+            Assert.IsTrue(skin.TabOutline.On && !skin.TabOutline.AutoColor);
+            Assert.AreEqual(TopLeft, skin.OutlineStyle);
+            Assert.AreEqual(2, skin.TabOutline.Thickness);
+            Assert.AreEqual(Color.Red.ToArgb(), skin.TabOutline.ActiveColor.ToArgb());
+            Assert.AreEqual(Color.FromArgb(165, Color.Red).ToArgb(), skin.TabOutline.HotColor.ToArgb());
+            Assert.AreEqual(Color.FromArgb(102, Color.Red).ToArgb(), skin.TabOutline.InactiveColor.ToArgb());
+            Assert.IsTrue(skin.TabUnderline.ActiveColor.A == 255 && skin.TabUnderline.HotColor.A == 0 && skin.TabUnderline.InactiveColor.A == 0);
+            skin = Skin("TabStyle", 1, "TabEdge", OldLine(true, Color.Red), "TabOutline", OldLine(true, Color.Blue));
+            Assert.AreEqual(AllCorners, skin.OutlineStyle);
+            Assert.AreEqual(Color.Blue.ToArgb(), skin.TabOutline.ActiveColor.ToArgb());
+        }
+
+        [TestMethod]
+        public void OldTabHeightLooksTheSame() {
+            Config._Skin boxes = Skin("TabStyle", 0, "TabHeight", 30), rounded = Skin("TabStyle", 1, "TabHeight", 30);
+            Assert.IsTrue(boxes.TabHeight == 28 && boxes.ActiveTabExtraHeight == 2);
+            Assert.IsTrue(rounded.TabHeight == 30 && rounded.ActiveTabExtraHeight == 0);
+            Config._Skin saved = Skin("TabStyle", 0, "TabHeight", 30, "OutlineStyle", 1, "ActiveTabExtraHeight", 5);
+            Assert.IsTrue(saved.TabHeight == 30 && saved.ActiveTabExtraHeight == 5);
+            Assert.AreEqual(20, Skin("OutlineStyle", 1, "ActiveTabExtraHeight", 99).ActiveTabExtraHeight);
+        }
+
+        [TestMethod]
+        public void PickedTextColorsAreKept() {
+            string red = Json(Color.Red);
+            Config._Skin skin = Skin("SkinAutoColorChangeClose", 1, "TabTextActiveColor", red, "ToolBarTextShadowColor", red, "TabHotTitleShadow", 0);
+            Assert.IsFalse(skin.TabTextAutoColor);
+            Assert.AreEqual(Color.Red.ToArgb(), skin.TabTextActiveColor.ToArgb());
+            Assert.IsFalse(skin.ToolBarShadowAutoColor);
+            Assert.AreEqual(Color.Red.ToArgb(), skin.ToolBarTextShadowHotColor.ToArgb());
+            Assert.IsTrue(!skin.TabShadowAutoColor && skin.TabShadHotColor.A == 0 && skin.TabShadActiveColor.A == 255);
+            Assert.IsTrue(skin.ToolBarTextAutoColor);
+            Assert.IsTrue(Skin("SkinAutoColorChangeClose", 0, "TabTextActiveColor", red).TabTextAutoColor);
+            Assert.IsTrue(Skin().TabTextAutoColor && Skin().TabShadowAutoColor);
         }
 
         [TestMethod]
@@ -129,9 +187,10 @@ namespace QTTabBar.Tests {
 
         [TestMethod]
         public void BrokenTabLinesAreRepaired() {
-            Assert.AreEqual(1, new TabLine(true, 0).Checked().Thickness);
-            Assert.AreEqual(10, new TabLine(true, 99).Checked().Thickness);
-            Assert.IsFalse(new TabLine { Color = Color.Empty }.Checked().Color.IsEmpty);
+            Assert.AreEqual(1, new TabLine { Thickness = 0 }.Checked().Thickness);
+            Assert.AreEqual(10, new TabLine { Thickness = 99 }.Checked().Thickness);
+            TabLine line = new TabLine { ActiveColor = Color.Empty }.Checked();
+            Assert.IsFalse(line.ActiveColor.IsEmpty || line.InactiveColor.IsEmpty);
         }
 
         [TestMethod]

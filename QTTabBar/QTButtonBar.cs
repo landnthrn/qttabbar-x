@@ -428,7 +428,7 @@ namespace QTTabBarLib {
                             bar.BackColor = SystemColors.ButtonFace;
                             bar.ForeColor = Color.Black;
                         }*/
-                        bar.ForeColor = Config.Skin.ToolBarTextColor; // 适配半透明文本颜色
+                        bar.ForeColor = Color.FromArgb(255, Config.Skin.ButtonTextColor(false)); // 适配半透明文本颜色
                         Color back = Config.Skin.ButtonBarBackground.ControlColor;
                         if(!back.IsEmpty) bar.BackColor = back;
 
@@ -474,7 +474,7 @@ namespace QTTabBarLib {
                         ? ToolStripItemDisplayStyle.ImageAndText
                         : ToolStripItemDisplayStyle.Image;
                 // 工具栏颜色  by indiff dark mode
-                item.ForeColor = Config.Skin.ToolBarTextColor; // 适配颜色文本颜色
+                item.ForeColor = Color.FromArgb(255, Config.Skin.ButtonTextColor(false)); // 适配颜色文本颜色
                 
                 /*
                 if (QTUtility.InNightMode)
@@ -629,7 +629,7 @@ namespace QTTabBarLib {
 
                 if(itemToAdd != null) {
                     // 工具栏颜色  by indiff dark mode
-                    itemToAdd.ForeColor = Config.Skin.ToolBarTextColor; // 适配插件文本颜色
+                    itemToAdd.ForeColor = Color.FromArgb(255, Config.Skin.ButtonTextColor(false)); // 适配插件文本颜色
                     // item.BackColor = Config.Skin.TabShadActiveColor;
                     // itemToAdd.BackColor = Config.Skin.TabShadActiveColor;
 
@@ -1018,8 +1018,6 @@ namespace QTTabBarLib {
                 QTTabBarClass tabBar = InstanceManager.GetThreadTabBar();
                 // add by indiff dark mode
                 QTUtility.InNightMode = QTUtility.getNightMode();
-                QTUtility2.log("OnExplorerAttached SwitchNighMode");
-                Config.Skin.SwitchNighMode(QTUtility.InNightMode);
                 ConfigManager.UpdateConfig(true);
                 // don't send WM_SETREDRAW here: on a window that isn't shown yet it sets
                 // the visible flag, so the taskbar is never told that the window opened.

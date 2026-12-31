@@ -168,6 +168,19 @@
         <Setter Property="MinHeight"        Value="0"/>
         <Setter Property="Padding"          Value="0"/>
         <Setter Property="Width"            Value="40"/>
+        <Style.Triggers>
+            <!-- a color without any opacity is crossed out -->
+            <DataTrigger Binding="{Binding Path=Tag.A, RelativeSource={RelativeSource Self}}" Value="0">
+                <Setter Property="Content"  Value=" "/>
+                <Setter Property="ContentTemplate">
+                    <Setter.Value>
+                        <DataTemplate>
+                            <Line Stroke="{DynamicResource OptDim}" StrokeThickness="1.5" X1="1" X2="37" Y1="21" Y2="1"/>
+                        </DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <!-- check boxes and radio buttons -->

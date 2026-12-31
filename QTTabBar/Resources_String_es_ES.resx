@@ -266,7 +266,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Aspecto de las pestañas;Cajas;Parte superior redondeada;Píldoras;Seguir el modo claro y oscuro;Borde arriba y a la izquierda;Grosor:;Extender la base de la pestaña activa;Extremos totalmente redondos;Contorno;Subrayado;Línea corta;Línea arriba en su lugar</value>
+    <value>Aspecto de las pestañas;Cajas;Parte superior redondeada;Píldoras;Seguir el modo claro y oscuro;Estilo del contorno:;Grosor:;Extender la base de la pestaña activa;Cajas redondeadas;Contorno;Subrayado;Línea corta;Línea arriba en su lugar;Esquina superior izquierda;Esquinas superiores;Todas las esquinas</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:;Down to the lowest bar;Hay varias formas de tener transparencia en el Explorador. La mejor es usar {0}, junto con {1} o {2}.</value>
@@ -287,7 +287,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Rounded;Boxy</value>
+    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Redondeado;Cajas</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -314,7 +314,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
     <value>Elige un color;Hex:;Rojo:;Verde:;Azul:;Opacidad:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Colores del menú "Color de la pestaña";Haz clic derecho en una pestaña para darle un color.;Arrastra para cambiar el orden;Añadir color;Quitar;Color nuevo;Colores:;Recordar el color para la carpeta;Si está desactivado, el color pertenece a su pestaña y desaparece al cerrarla.;Aumento de brillo de la pestaña activa:</value>
+    <value>Colores del menú "Color de la pestaña";Haz clic derecho en una pestaña para darle un color.;Arrastra para cambiar el orden;Añadir color;Quitar;Color nuevo;Colores:;Recordar el color para la carpeta;Si está desactivado, el color pertenece a su pestaña y desaparece al cerrarla.;Aumento de brillo de la pestaña activa:;Posición del círculo:;A la izquierda del texto;A la izquierda del icono;A la derecha del texto</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>
@@ -329,7 +329,7 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
     <value>Batch rename;Find:;Replace with:;Match case;Regular expression;Also change the file extension;New name:;First number:;Leave it empty to keep the names. # becomes a number, ### a number with 3 digits. "Trip ###" makes Trip 001, Trip 002...;Letters:;Keep as they are;lowercase;UPPERCASE;First Letters Big;Rename:;Only the {0} selected;Files;Folders;Also in subfolders;Undo;Rename;This regular expression isn't valid.;{0} of {1} will be renamed.;{0} can't be renamed.;Only the first {0} are shown.;Not a valid name;Name is too long;Name is already used;Didn't work;Rename {0} items now?;{0} renamed.;{0} got their old name back.;This only works in a normal folder.</value>
   </data>
   <data name="Options_Appearance" xml:space="preserve">
-    <value>Aspecto general;Cambiar los colores del texto con el modo claro y oscuro;Este archivo no contiene ninguna piel de QTTabBar.;Color:;Estilo:;Desvanecer hacia arriba;Desvanecer hacia abajo;Atenuar desde la izquierda;Atenuar desde la derecha;Círculo junto al icono de la carpeta;Aplicar un color;Alinear el icono con el texto;Aplicar una imagen de fondo;Rellenar;Pestaña activa (opcional):;Uniforme;Imagen:;Opacidad en porcentaje:;Ajuste:;Bordes que no se estiran:;Anchura:;Según el nombre, entre el mínimo y el máximo;Siempre el máximo;Activa;Inactiva;Con el ratón encima;Sombra del texto;Uniforme;Espacio alrededor del icono y el nombre:;Superposición con la pestaña siguiente, en píxeles:;Con el ratón encima (opcional):;Color con el ratón encima:;La piel importada se usa después de Aplicar o Aceptar.;Fondo de las pestañas;Fondo de la barra de pestañas;Fondo de la Barra de Botones;Texto de la Barra de Botones</value>
+    <value>Aspecto general;Pestaña activa:;Este archivo no contiene ninguna piel de QTTabBar.;Color:;Estilo:;Desvanecer hacia arriba;Desvanecer hacia abajo;Atenuar desde la izquierda;Atenuar desde la derecha;Círculo;Aplicar un color;Alinear el icono con el texto;Aplicar una imagen de fondo;Rellenar;Pestaña activa (opcional):;Uniforme;Imagen:;Opacidad en porcentaje:;Ajuste:;Bordes que no se estiran:;Anchura:;Según el nombre, entre el mínimo y el máximo;Siempre el máximo;Activa;Inactiva;Con el ratón encima;Sombra del texto;Uniforme;Espacio alrededor del icono y el nombre:;Superposición con la pestaña siguiente, en píxeles:;Con el ratón encima (opcional):;Normal;La piel importada se usa después de Aplicar o Aceptar.;Fondo de las pestañas;Fondo de la barra de pestañas;Fondo de la Barra de Botones;Texto de la Barra de Botones</value>
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
     <value>Iconos personalizados;Botón de nueva pestaña:;Botón de cerrar:;Candado:;Flecha del menú de carpeta:;Botón Atrás:;Botón Adelante:;Nueva pestaña en menús (Shift):;Nueva ventana en menús (Ctrl):;Mover, en píxeles:;Admite archivos .ico e imágenes. La imagen del botón de cerrar puede tener cuatro partes en fila: normal, con el ratón encima, pulsado, tenue.</value>

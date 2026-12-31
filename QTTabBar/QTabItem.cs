@@ -450,9 +450,7 @@ namespace QTTabBarLib {
                 else {
                     num++;
                 }
-                if(!TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle) {
-                    num += Owner.ScaleDpi(TabColors.CircleSpace);
-                }
+                num += Owner.CircleSpaceOf(this);
                 int width = (int)(TitleTextSize.Width + num);
                 if(Owner.OncePainted && (width > Owner.Width)) {
                     if(Owner.Width > Owner.ScaleDpi(40)) {

@@ -39,9 +39,6 @@ namespace QTTabBarLib {
         private Size customCloseButtonSize = Size.Empty;
         private Size customLockIconSize = Size.Empty;
         private Bitmap plusButtonImage;
-        private SolidBrush brshActive;
-        private SolidBrush brshInactv;
-        private Color[] colorSet;
         private IContainer components;
         private QTabItem draggingTab;
         private bool fActiveTxtBold;
@@ -49,10 +46,6 @@ namespace QTTabBarLib {
         private bool fCloseBtnOnHover;
         private bool fDrawCloseButton;
         private bool fDrawFolderImg;
-        private bool fDrawShadow;
-        private bool fDrawActiveShadow;
-        private bool fDrawInactiveShadow;
-        private bool fDrawHotShadow;
         private bool fLimitSize;
         private bool fNeedToDrawUpDown;
         // �Ƿ�����������ť
@@ -172,44 +165,6 @@ namespace QTTabBarLib {
                 this.sfTypoGraphic.FormatFlags |= StringFormatFlags.DirectionRightToLeft;
             }
 
-            /*if (QTUtility.InNightMode)
-            {
-                this.colorSet = new Color[]
-                {
-                    ShellColors.NightModeTextColor,
-                    ShellColors.NightModeDisabledColor,
-                    Config.Skin.TabTextHotColor,
-                    ShellColors.NightModeTextShadow,
-                     Config.Skin.TabShadInactiveColor,
-                    ShellColors.NightModeColor
-                };
-            }
-            else {
-                colorSet = new Color[] 
-                {
-                    Config.Skin.TabTextActiveColor,
-                    Config.Skin.TabTextInactiveColor,
-                    Config.Skin.TabTextHotColor,
-                    Config.Skin.TabShadActiveColor,
-                    Config.Skin.TabShadInactiveColor,
-                    Config.Skin.TabShadHotColor
-                };
-            }*/
-            // brshActive = new SolidBrush(colorSet[0]);
-            // brshInactv = new SolidBrush(colorSet[1]);
-            // ���䰵�� by indiff dark mode
-            /*brshActive = new SolidBrush(Config.Skin.TabTextActiveColor);  // ��ǩ���ˢ
-            brshInactv = new SolidBrush(Config.Skin.TabTextInactiveColor); // ��ǩ�Ǽ��ˢ
-            if (QTUtility.InNightMode)
-            {
-                BackColor = Config.Skin.TabShadActiveColor;
-            }
-            else
-            {
-                BackColor = Color.Transparent;
-            }*/
-
-            InitializeColors();
             this.BackColor = Color.Transparent;
             /*
             if (QTUtility.InNightMode)
@@ -230,29 +185,6 @@ namespace QTTabBarLib {
             timerTabSwitchAnimation.Tick += timerTabSwitchAnimation_Tick;
         }
 
-
-        public  void InitializeColors()
-        {
-            this.colorSet = new Color[]
-            {
-                Config.Skin.TabTextActiveColor,
-                Config.Skin.TabTextInactiveColor,
-                Config.Skin.TabTextHotColor,
-                QTUtility.InNightMode ? ShellColors.TextShadow : Config.Skin.TabShadActiveColor,
-                QTUtility.InNightMode ? ShellColors.Default : Config.Skin.TabShadInactiveColor,
-                Config.Skin.TabShadHotColor
-            };
-            if (brshActive == null)
-            {
-                brshActive = new SolidBrush(this.colorSet[0]);
-                brshInactv = new SolidBrush(this.colorSet[1]);
-            }
-            else
-            {
-                brshActive.Color = this.colorSet[0];
-                brshInactv.Color = this.colorSet[1];
-            }
-        }
 
         public static Color selectedColor(bool fSelected)
         {
@@ -287,21 +219,6 @@ namespace QTTabBarLib {
             }
         }
 
-        private Color GetTabTextColor(bool selected, bool hot) {
-            if(selected) return colorSet[0];
-            return hot ? colorSet[2] : colorSet[1];
-        }
-
-        private Color GetTabShadowColor(bool selected, bool hot) {
-            if(selected) return colorSet[3];
-            return hot ? colorSet[5] : colorSet[4];
-        }
-
-        private bool ShouldDrawTextShadow(bool selected, bool hot) {
-            if(!fDrawShadow) return false;
-            if(selected) return fDrawActiveShadow;
-            return hot ? fDrawHotShadow : fDrawInactiveShadow;
-        }
         private bool CalculateItemRectangle() {
             int x = 0;
             int right = 0;
@@ -617,14 +534,6 @@ namespace QTTabBarLib {
             if(disposing && (components != null)) {
                 components.Dispose();
             }
-            if(brshActive != null) {
-                brshActive.Dispose();
-                brshActive = null;
-            }
-            if(brshInactv != null) {
-                brshInactv.Dispose();
-                brshInactv = null;
-            }
             if(sfTypoGraphic != null) {
                 sfTypoGraphic.Dispose();
                 sfTypoGraphic = null;
@@ -726,19 +635,32 @@ namespace QTTabBarLib {
             }
         }
 
-        // a color of the tab itself goes before the one of the tab background. the circle leaves the tab as it is.
+        // a color of the tab itself goes before the one of the tab background.
         private static Color GetTabColor(QTabItem tab, bool selected, bool hot, out int style) {
             Color color = tab.TabColor;
             style = Config.Skin.TabColorStyle;
-            if(!color.IsEmpty && style != TabColors.StyleCircle) {
-                return selected ? TabColors.ForActive(color) : hot ? TabColors.ForHovered(color) : color;
-            }
+            if(!color.IsEmpty && TabColors.FillsTab(style)) return TabColors.ForState(color, selected, hot);
             style = Config.Skin.TabBackground.Style;
             if(!Config.Skin.TabBackground.UseColor) return Color.Empty;
             return selected ? Config.Skin.TabActiveColor : hot ? Config.Skin.TabHotColor : Config.Skin.TabBackground.Color;
         }
 
-        // in boxes the active tab is a little higher than the others.
+        // the color for the line of a tab, if tab colors are shown that way.
+        private static Color GetLineColor(QTabItem tab, bool selected, bool hot) {
+            bool isLine = Config.Skin.TabColorStyle == TabColors.StyleOutline || Config.Skin.TabColorStyle == TabColors.StyleUnderline;
+            return isLine && !tab.TabColor.IsEmpty ? TabColors.ForState(tab.TabColor, selected, hot) : Color.Empty;
+        }
+
+        // all rows are as high as the active tab.
+        internal int RowHeight {
+            get { return ScaleDpi(Config.Skin.TabHeight) + ActiveTabExtraHeight; }
+        }
+
+        private int ActiveTabExtraHeight {
+            get { return ScaleDpi(Config.Skin.ActiveTabExtraHeight); }
+        }
+
+        // in boxes the active tab is a little wider than the others.
         private bool AreTabsLevel {
             get { return tabImages == null && Config.Skin.TabStyle != TabStyles.Boxes; }
         }
@@ -760,6 +682,7 @@ namespace QTTabBarLib {
         // item is the whole place of the tab, area what a box takes of it.
         private void DrawTabBackground(Graphics g, Color color, int style, bool selected, bool hot, Rectangle item, Rectangle area, int index) {
             if(area.Width <= 2 || area.Height <= 2) return;
+            Color lineColor = GetLineColor(tabPages[index], selected, hot);
             if(tabImages != null) {
                 // a picture in three parts can have see-through places, like round corners. they stay without color.
                 Bitmap picture = tabImages[selected ? 0 : hot ? 2 : 1];
@@ -771,9 +694,10 @@ namespace QTTabBarLib {
                     if(!color.IsEmpty) TabColors.Tint(tab, color, style);
                     g.DrawImage(tab, area);
                 }
+                if(!lineColor.IsEmpty) TabStyles.DrawColorLine(g, area, lineColor, ScaleDpi);
             }
             else {
-                Rectangle tab = AreTabsLevel ? new Rectangle(item.X + ScaleDpi(2), item.Y, item.Width, item.Height) : area;
+                Rectangle tab = AreTabsLevel ? new Rectangle(item.X + ScaleDpi(2), area.Y, item.Width, area.Height) : area;
                 bool hasPrevious = index > 0 && tabPages[index - 1].Row == tabPages[index].Row;
                 bool hasNext = index + 1 < tabPages.Count && tabPages[index + 1].Row == tabPages[index].Row;
                 TabStyles.Draw(g, Config.Skin.TabStyle, tab, new TabStyles.Look {
@@ -781,8 +705,11 @@ namespace QTTabBarLib {
                     Hot = hot,
                     Color = color,
                     ColorStyle = style,
+                    LineColor = lineColor,
                     Picture = GetTabPicture(TabStyles.ShapeOf(Config.Skin.TabStyle, tab, ScaleDpi).Size, selected, hot),
-                    HasPrevious = hasPrevious,
+                    // between two outlines that look the same, one line is enough.
+                    SharesOutline = hasPrevious && !selected && !hot && Config.Skin.OutlineStyle != TabStyles.TopLeftCorner &&
+                            lineColor.IsEmpty && GetLineColor(tabPages[index - 1], false, false).IsEmpty,
                     HasNext = hasNext,
                     PreviousSelected = hasPrevious && index - 1 == iSelectedIndex,
                     NextSelected = hasNext && index + 1 == iSelectedIndex,
@@ -793,7 +720,7 @@ namespace QTTabBarLib {
 
         // the icon gets a little more room at the edge of the tab, and even more in a round one.
         private int IconSpace {
-            get { return ScaleDpi(AreTabsLevel && Config.Skin.TabStyle == TabStyles.Pills && Config.Skin.PillsRound ? 3 : 2); }
+            get { return ScaleDpi(AreTabsLevel && Config.Skin.TabStyle == TabStyles.Pills ? 3 : 2); }
         }
 
         // from the start of the tab to its text.
@@ -805,13 +732,40 @@ namespace QTTabBarLib {
         private int GetIconShift(QTabItem tab, int tabWidth) {
             if(tabTextAlignment != StringAlignment.Center || !Config.Skin.AlignIconWithText) return 0;
             int free = tabWidth - contentMargin.Horizontal;
-            if(fDrawFolderImg && QTUtility.ImageListGlobal.Images.ContainsKey(tab.ImageKey)) free -= IconReservedWidth;
+            if(HasIcon(tab)) free -= IconReservedWidth;
             else free -= ScaleDpi(4);
             if(tab.TabLocked && !fDrawFolderImg) free -= customLockIcon != null ? customLockIconSize.Width + 1 : ScaleDpi(10);
-            if(!tab.TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle) free -= ScaleDpi(TabColors.CircleSpace);
+            free -= CircleSpaceOf(tab);
             if(HasCloseButton(tab) && !fCloseBtnOnHover && !fNowShowCloseBtnAlt) free -= CloseButtonReservedWidth - ScaleDpi(2);
             float text = tab.Comment.Length > 0 ? tab.TitleTextSize.Width + tab.SubTitleTextSize.Width + 4 : tab.TitleTextSize.Width + 2;
             return (int)Math.Max((free - text) / 2, 0);
+        }
+
+        private static bool HasCircle(QTabItem tab) {
+            return !tab.TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle;
+        }
+
+        private bool HasIcon(QTabItem tab) {
+            return fDrawFolderImg && QTUtility.ImageListGlobal.Images.ContainsKey(tab.ImageKey);
+        }
+
+        // without an icon, the circle stands next to the text.
+        private int CirclePositionOf(QTabItem tab) {
+            int position = Config.Skin.CirclePosition;
+            return position == TabColors.CircleLeftOfIcon && !HasIcon(tab) ? TabColors.CircleLeftOfText : position;
+        }
+
+        private int CircleSpaceBeforeIcon(QTabItem tab) {
+            return HasCircle(tab) && CirclePositionOf(tab) == TabColors.CircleLeftOfIcon ? ScaleDpi(TabColors.CircleSpace) : 0;
+        }
+
+        // with what the edge of the tab, the lock or the close button next to it need.
+        internal int CircleSpaceOf(QTabItem tab) {
+            if(!HasCircle(tab)) return 0;
+            int position = CirclePositionOf(tab), more = 0;
+            if(position == TabColors.CircleLeftOfText && !HasIcon(tab)) more = 3;
+            if(position == TabColors.CircleRightOfText && HasCloseButton(tab)) more = 4;
+            return ScaleDpi(TabColors.CircleSpace + more);
         }
 
         private void DrawDriveLetter(Graphics g, string str, Font fnt, Rectangle rctFldImg, bool fSelected) {
@@ -895,9 +849,14 @@ namespace QTTabBarLib {
                 }
                 else {
                     rctItem.X += ScaleDpi(2);  // ��ѡ�� ��ǩ����x��ƫ�� 2 ����
-                    rctItem.Y += ScaleDpi(2);  // ��ѡ�� ��ǩ����y��ƫ�� 2 ����
-                    rctItem.Height -= ScaleDpi(2);  // ��ѡ�� ��ǩ����߶Ȼ��� 2 ����
                     // textRect.Y += 2; // ��ѡ�� �ı�����y��ƫ�� 2 ����
+                }
+                if(!bSelected) {
+                    int lower = ActiveTabExtraHeight;
+                    rctItem.Y += lower;
+                    rctItem.Height -= lower;
+                    textRect.Y += lower;
+                    textRect.Height -= lower;
                 }
                 Rectangle contentRect = ApplyContentMargins(rctItem);
                 textRect = ApplyContentMargins(textRect);
@@ -908,11 +867,19 @@ namespace QTTabBarLib {
                 // the icon, the lock and the circle stay together.
                 int iconShift = GetIconShift(baseTabItem, itemRct.Width);
                 contentRect.X += iconShift + (fDrawFolderImg ? IconSpace : 0);
+                bool hasCircle = HasCircle(baseTabItem);
+                int circlePosition = CirclePositionOf(baseTabItem), circleSpace = CircleSpaceOf(baseTabItem);
+                if(CircleSpaceBeforeIcon(baseTabItem) > 0) {
+                    TabColors.PaintCircle(g, contentRect.X + ScaleDpi(isHigh ? 7 : 5), contentRect, baseTabItem.TabColor, ScaleDpi);
+                    contentRect.X += circleSpace;
+                    textRect.X += circleSpace;
+                    textRect.Width -= circleSpace;
+                }
                 int tabPosYHalfTabHeight = (rctItem.Height - ScaleDpi(0x10)) / 2; // ��ǩY����� 10 ���ص�һ��
                 tabPosYHalfTabHeight = (contentRect.Height - ScaleDpi(0x10)) / 2;
                 // QTUtility2.log("draw folder image " + fDrawFolderImg +  " baseTabItem.ImageKey " + baseTabItem.ImageKey );
                 // �ж��Ƿ�ʹ��ͼƬ
-                if(fDrawFolderImg && QTUtility.ImageListGlobal.Images.ContainsKey(baseTabItem.ImageKey)) {
+                if(HasIcon(baseTabItem)) {
                     // ͼƬ���� 0x10 -> 16
                     Rectangle imgRect = new Rectangle(
                         contentRect.X + ScaleDpi(isHigh ? 7 : 5),
@@ -976,11 +943,11 @@ namespace QTTabBarLib {
                     }
                     g.DrawImage(bmpLocked, lockRect);
                 }
-                if(!baseTabItem.TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle) {
-                    TabColors.PaintCircle(g, new Rectangle(textRect.X - ScaleDpi(2) + iconShift, contentRect.Y, ScaleDpi(TabColors.CircleSpace), contentRect.Height), baseTabItem.TabColor);
-                    textRect.X += ScaleDpi(TabColors.CircleSpace);
-                    textRect.Width -= ScaleDpi(TabColors.CircleSpace);
+                if(hasCircle && circlePosition == TabColors.CircleLeftOfText) {
+                    TabColors.PaintCircle(g, textRect.X + iconShift + ScaleDpi(HasIcon(baseTabItem) ? -1 : 3), contentRect, baseTabItem.TabColor, ScaleDpi);
+                    textRect.X += circleSpace;
                 }
+                if(hasCircle && circlePosition != TabColors.CircleLeftOfIcon) textRect.Width -= circleSpace;
                 bool isComment = baseTabItem.Comment.Length > 0;
                 if((HasCloseButton(baseTabItem) && !fCloseBtnOnHover) && !fNowShowCloseBtnAlt) {
                     textRect.Width -= CloseButtonReservedWidth - ScaleDpi(2);
@@ -1023,12 +990,13 @@ namespace QTTabBarLib {
                 Font titleFont = (bSelected && fActiveTxtBold)
                         ? (baseTabItem.Underline ? fntBold_Underline : fntBold)
                         : (baseTabItem.Underline ? fnt_Underline : Font);
-                Color titleColor = TabColors.TextOn(tabColor, colorStyle, GetTabTextColor(bSelected, fHot));
-                if(ShouldDrawTextShadow(bSelected, fHot)) {
+                Color titleColor = TabColors.TextOn(tabColor, colorStyle, Config.Skin.TabTextColor(bSelected, fHot));
+                Color shadowColor = Config.Skin.TabShadowColor(bSelected, fHot);
+                if(shadowColor.A > 0) {
                     DrawTextWithShadow(g,
                         baseTabItem.Text,
                         titleColor,
-                        GetTabShadowColor(bSelected, fHot),
+                        shadowColor,
                         titleFont,
                         textRct,
                         sfTypoGraphic);
@@ -1038,6 +1006,8 @@ namespace QTTabBarLib {
                         g.DrawString(baseTabItem.Text, titleFont, textBrush, textRct, sfTypoGraphic);
                     }
                 }
+                // the size in the tab is for bold text that isn't cut, so it can be too wide.
+                float textEnd = hasCircle ? textRct.X + g.MeasureString(baseTabItem.Text, titleFont, textRct.Size, sfTypoGraphic).Width : 0;
                 if(iFocusedTabIndex == index) {
                     Rectangle rectangle = rctItem;
                     rectangle.Inflate(-2, -1);
@@ -1064,12 +1034,13 @@ namespace QTTabBarLib {
                         ), 
                         textRect.Height);  // �ı�����
                     string commentText = (fAutoSubText ? "@" : ":") + baseTabItem.Comment;
+                    if(hasCircle) textEnd = drawStrRectF.X + g.MeasureString(commentText, fntSubText, drawStrRectF.Size, sfTypoGraphic).Width;
                     Color commentColor = titleColor;
-                    if(ShouldDrawTextShadow(bSelected, fHot)) {
+                    if(shadowColor.A > 0) {
                         DrawTextWithShadow(g,
                             commentText,
                             commentColor,
-                            GetTabShadowColor(bSelected, fHot),
+                            shadowColor,
                             fntSubText,
                             drawStrRectF,
                             sfTypoGraphic);
@@ -1079,6 +1050,9 @@ namespace QTTabBarLib {
                             g.DrawString(commentText, fntSubText, commentBrush, drawStrRectF, sfTypoGraphic);
                         }
                     }
+                }
+                if(hasCircle && circlePosition == TabColors.CircleRightOfText) {
+                    TabColors.PaintCircle(g, (int)Math.Round(textEnd) + ScaleDpi(6), contentRect, baseTabItem.TabColor, ScaleDpi);
                 }
                 if(HasCloseButton(baseTabItem) && (!fCloseBtnOnHover || fHot)) {
                     Rectangle closeButtonRectangle = GetCloseButtonRectangle(baseTabItem.TabBounds, bSelected);
@@ -1126,9 +1100,9 @@ namespace QTTabBarLib {
             layoutRectangle.Offset(1f, 1f);
             ef2.Offset(2f, 0f);
             ef3.Offset(1f, 2f);
-            Color color = Color.FromArgb(0xc0, clrShdw);
-            Color color2 = Color.FromArgb(0x80, clrShdw);
-            using(SolidBrush brush = new SolidBrush(Color.FromArgb(0x40, clrShdw))) {
+            Color color = Color.FromArgb(0xc0 * clrShdw.A / 255, clrShdw);
+            Color color2 = Color.FromArgb(0x80 * clrShdw.A / 255, clrShdw);
+            using(SolidBrush brush = new SolidBrush(Color.FromArgb(0x40 * clrShdw.A / 255, clrShdw))) {
                 g.DrawString(txt, fnt, brush, ef3, sf);
                 brush.Color = color2;
                 g.DrawString(txt, fnt, brush, ef2, sf);
@@ -1220,14 +1194,11 @@ namespace QTTabBarLib {
         }
 
         private Rectangle GetCloseButtonRectangle(Rectangle rctTab, bool fSelected) {
-            fSelected |= AreTabsLevel;
+            int lower = fSelected ? 0 : ActiveTabExtraHeight;
             int buttonWidth = customCloseButtonImages == null ? ScaleDpi(15) : Math.Max(ScaleDpi(15), customCloseButtonSize.Width);
             int buttonHeight = customCloseButtonImages == null ? ScaleDpi(15) : Math.Max(ScaleDpi(15), customCloseButtonSize.Height);
-            int availableHeight = Math.Max(buttonHeight, itemSize.Height - contentMargin.Vertical);
-            int num = contentMargin.Top + ((availableHeight - buttonHeight) / 2) + ScaleDpi(1);
-            if(!fSelected) {
-                num += ScaleDpi(2);
-            }
+            int availableHeight = Math.Max(buttonHeight, itemSize.Height - lower - contentMargin.Vertical);
+            int num = contentMargin.Top + lower + ((availableHeight - buttonHeight) / 2) + ScaleDpi(1);
             if((iMultipleType == 0) && fNeedToDrawUpDown) {
                 rctTab.X += iScrollWidth;
             }
@@ -1246,16 +1217,14 @@ namespace QTTabBarLib {
 
         private Rectangle GetFolderIconRectangle(QTabItem tab, bool fSelected) {
             Rectangle rctTab = tab.TabBounds;
+            int lower = fSelected ? 0 : ActiveTabExtraHeight;
             fSelected |= AreTabsLevel;
-            int availableHeight = Math.Max(ScaleDpi(0x10), rctTab.Height - contentMargin.Vertical);
-            int num = contentMargin.Top + (availableHeight - ScaleDpi(0x10)) / 2;
-            if(!fSelected) {
-                num += ScaleDpi(2);
-            }
+            int availableHeight = Math.Max(ScaleDpi(0x10), rctTab.Height - lower - contentMargin.Vertical);
+            int num = contentMargin.Top + lower + (availableHeight - ScaleDpi(0x10)) / 2;
             if((iMultipleType == 0) && fNeedToDrawUpDown) {
                 rctTab.X += iScrollWidth;
             }
-            return new Rectangle(rctTab.X + contentMargin.Left + ScaleDpi(fSelected ? 5 : 3) + IconSpace + GetIconShift(tab, rctTab.Width), (rctTab.Y + num) - ScaleDpi(2), ScaleDpi(20), ScaleDpi(20));
+            return new Rectangle(rctTab.X + contentMargin.Left + ScaleDpi(fSelected ? 5 : 3) + IconSpace + GetIconShift(tab, rctTab.Width) + CircleSpaceBeforeIcon(tab), (rctTab.Y + num) - ScaleDpi(2), ScaleDpi(20), ScaleDpi(20));
         }
 
         private Rectangle GetItemRectangle(int index) {
@@ -1801,7 +1770,7 @@ namespace QTTabBarLib {
 
         private void RefreshTabButtonImages() {
             DisposeCustomTabButtonImages();
-            int maximumHeight = Math.Max(1, itemSize.Height - contentMargin.Vertical - ScaleDpi(4));
+            int maximumHeight = Math.Max(1, itemSize.Height - ActiveTabExtraHeight - contentMargin.Vertical - ScaleDpi(4));
             Size maximumSize = new Size(Math.Min(ScaleDpi(32), maximumHeight), maximumHeight);
 
             if(Config.Skin.UseCloseButtonImage && File.Exists(Config.Skin.CloseButtonImageFile)) {
@@ -1873,9 +1842,10 @@ namespace QTTabBarLib {
         }
 
         private void DrawPlusButton(Graphics g, Rectangle drawRect) {
-            int buttonSize = Math.Max(8, Math.Min(ScaleDpi(24), drawRect.Height - ScaleDpi(4)));
+            int buttonSize = Math.Max(8, Math.Min(ScaleDpi(24), drawRect.Height - ActiveTabExtraHeight - ScaleDpi(4)));
             int x = drawRect.Right + ScaleDpi(4);
-            int y = drawRect.Y + Math.Max(0, (drawRect.Height - buttonSize) / 2);
+            // in the middle of the tabs that aren't active.
+            int y = drawRect.Y + ActiveTabExtraHeight + Math.Max(0, (drawRect.Height - ActiveTabExtraHeight - buttonSize) / 2);
             Rectangle buttonRect = new Rectangle(x, y, buttonSize, buttonSize);
             newRect = buttonRect;
 
@@ -2050,18 +2020,6 @@ namespace QTTabBarLib {
                 }
                 fDrawFolderImg = Config.Tabs.ShowFolderIcon;
             }
-            else {
-                colorSet = new Color[] {
-                    Config.Skin.TabTextActiveColor,
-                    Config.Skin.TabTextInactiveColor,
-                    Config.Skin.TabTextHotColor,
-                    Config.Skin.TabShadActiveColor,
-                    Config.Skin.TabShadInactiveColor,
-                    Config.Skin.TabShadHotColor
-                };
-                brshActive.Color = colorSet[0];
-                brshInactv.Color = colorSet[1];
-            }
             if(Config.Skin.FixedWidthTabs) {
                 sizeMode = TabSizeMode.Fixed;
                 fLimitSize = false;
@@ -2074,7 +2032,7 @@ namespace QTTabBarLib {
                 maxAllowedTabWidth = ScaleDpi(Config.Skin.TabMaxWidth);
                 minAllowedTabWidth = ScaleDpi(Config.Skin.TabMinWidth);
             }
-            itemSize = new Size(maxAllowedTabWidth, ScaleDpi(Config.Skin.TabHeight));
+            itemSize = new Size(maxAllowedTabWidth, RowHeight);
             fNeedPlusButton = Config.Tabs.NeedPlusButton;
             RefreshPlusButtonImage();
             fActiveTxtBold = Config.Skin.ActiveTabInBold;
@@ -2108,10 +2066,6 @@ namespace QTTabBarLib {
             }
             // �жϱ�ǩ�ı��Ƿ���� ���� ����
             tabTextAlignment = Config.Skin.TabTextCentered ? StringAlignment.Center : StringAlignment.Near;
-            fDrawShadow = Config.Skin.TabTitleShadows;
-            fDrawActiveShadow = Config.Skin.TabActiveTitleShadow;
-            fDrawInactiveShadow = Config.Skin.TabInactiveTitleShadow;
-            fDrawHotShadow = Config.Skin.TabHotTitleShadow;
             fDrawCloseButton = Config.Tabs.ShowCloseButtons && !Config.Tabs.CloseBtnsWithAlt;
             fCloseBtnOnHover = Config.Tabs.CloseBtnsOnHover;
             fShowSubDirTip = Config.Tabs.ShowSubDirTipOnTab;

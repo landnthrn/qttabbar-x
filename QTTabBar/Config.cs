@@ -645,40 +645,50 @@ namespace QTTabBarLib {
             public string TabImagePartsFile      { get; set; }
             public Padding TabContentMargin      { get; set; }
             public int OverlapPixels             { get; set; }
-            public int TabHeight                 { get; set; }
+            public int TabHeight                 { get; set; }  // of the tabs that aren't active
+            public int ActiveTabExtraHeight      { get; set; }
             public int TabMinWidth               { get; set; }
             public int TabMaxWidth               { get; set; }
             public bool FixedWidthTabs           { get; set; }
             public Font TabTextFont              { get; set; }
+            // the ones with AutoColor follow light and dark mode, and don't use the colors that were picked.
+            public bool ToolBarTextAutoColor     { get; set; }
             public Color ToolBarTextColor        { get; set; }
             public Color ToolBarTextHotColor     { get; set; }
             public bool ToolBarTextShadow        { get; set; }
+            public bool ToolBarShadowAutoColor   { get; set; }
             public Color ToolBarTextShadowColor  { get; set; }
+            public Color ToolBarTextShadowHotColor { get; set; }
             public Font ToolBarTextFont          { get; set; }
+            public bool TabTextAutoColor         { get; set; }
             public Color TabTextActiveColor      { get; set; }
             public Color TabTextInactiveColor    { get; set; }
             public Color TabTextHotColor         { get; set; }
+            public bool TabShadowAutoColor       { get; set; }
             public Color TabShadActiveColor      { get; set; }
             public Color TabShadInactiveColor    { get; set; }
             public Color TabShadHotColor         { get; set; }
             public bool TabTitleShadows          { get; set; }
-            public bool TabActiveTitleShadow     { get; set; }
-            public bool TabInactiveTitleShadow   { get; set; }
-            public bool TabHotTitleShadow        { get; set; }
             public bool TabTextCentered          { get; set; }
             public bool AlignIconWithText        { get; set; }  // when it's centered
             public AreaBackground TabBarBackground    { get; set; }
             public AreaBackground ButtonBarBackground { get; set; }
             public int TabStyle                  { get; set; }  // see TabStyles
-            public TabLine TabEdge               { get; set; }  // at the top and left, not for pills
             public TabLine TabOutline            { get; set; }
-            public TabLine TabUnderline          { get; set; }  // of the active tab
+            public int OutlineStyle              { get; set; }  // see TabStyles
+            public TabLine TabUnderline          { get; set; }
             public bool RoundedTopsFlared        { get; set; }
-            public bool PillsRound               { get; set; }
             public bool UnderlineOnTop           { get; set; }
             public bool UnderlineShort           { get; set; }
             public bool ScaleTabsForHighDpi      { get; set; }
             public int TabColorStyle             { get; set; }  // see TabColors
+            public int TabColorBrightness        { get; set; }  // how much stronger the active tab is, in percent
+            public int CirclePosition            { get; set; }  // see TabColors
+            public int TabColorOutlineStyle      { get; set; }  // see TabStyles
+            public int TabColorOutlineThickness  { get; set; }
+            public int TabColorUnderlineThickness { get; set; }
+            public bool TabColorUnderlineOnTop   { get; set; }
+            public bool TabColorUnderlineShort   { get; set; }
             public bool RememberTabColors        { get; set; }  // for the folder. otherwise a color belongs to its tab.
             public List<TabColor> TabColors      { get; set; }
             public int ColorMode                 { get; set; }  // 0: same as windows, 1: light, 2: dark
@@ -693,7 +703,6 @@ namespace QTTabBarLib {
             public bool FluentGlassApplyBorderColor { get; set; }
             public bool FluentGlassSuppressQtChildErase { get; set; }
             public bool ActiveTabInBold          { get; set; }
-            public bool SkinAutoColorChangeClose              { get; set; }
             public bool DrawHorizontalExplorerBarBgColor { get; set; }
             public bool DrawVerticalExplorerBarBgColor { get; set; }
 
@@ -744,14 +753,13 @@ namespace QTTabBarLib {
                 TabActiveImageFile = "";
                 TabHotImageFile = "";
                 TabImagePartsFile = "";
-                TabEdge = new TabLine(true, 1);
-                TabOutline = new TabLine(false, 1);
-                TabUnderline = new TabLine(false, 3);
+                TabOutline = new TabLine(true, 1, 40, 65);
+                OutlineStyle = TabStyles.TopLeftCorner;
+                TabUnderline = new TabLine(false, 3, 0, 0);
                 TabActiveColor = QTTabBarLib.TabColors.ForActive(TabBackground.Color);
                 TabHotColor = QTTabBarLib.TabColors.ForHovered(TabBackground.Color);
                 ActiveTabBrightness = 30;
                 RoundedTopsFlared = true;
-                PillsRound = true;
                 FolderMenuIconFile = "";
                 BackIconFile = "";
                 ForwardIconFile = "";
@@ -759,26 +767,13 @@ namespace QTTabBarLib {
                 NewWindowIconFile = "";
                 TabContentMargin = Padding.Empty; // ���ݱ�Ե
                 OverlapPixels = 0;  // 
-                TabHeight = 30;  // �߶�
+                ActiveTabExtraHeight = 2;
+                TabHeight = 28;  // �߶�
                 TabMinWidth = 100;  // ��С����
                 TabMaxWidth = 200;  // ������
                 FixedWidthTabs = false;
                 TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
-                ToolBarTextColor = Color.Black;  // �������ı���ɫ
-                TabTextActiveColor = Color.Black;
-                TabTextInactiveColor = Color.Black;
-                TabTextHotColor = Color.Black;
-                // TabShadActiveColor = Color.Gray;
-                TabShadActiveColor = Color.WhiteSmoke;
-                TabShadInactiveColor = Color.WhiteSmoke;
-                TabShadHotColor = Color.WhiteSmoke;
-                // RebarColor = Color.FromArgb(230,230,230);
-                // ���ñ�ǩ����ɫ
-                // RebarColor = Color.FromArgb(245, 246, 247);
                 TabTitleShadows = false;  // ��ǩ�ı���Ӱ�Ƿ�����
-                TabActiveTitleShadow = true;
-                TabInactiveTitleShadow = true;
-                TabHotTitleShadow = true;
                 TabTextCentered = true; // ��ǩ�ı��Ƿ����
                 AlignIconWithText = true;
                 ScaleTabsForHighDpi = true;
@@ -787,6 +782,10 @@ namespace QTTabBarLib {
                 TabColors = QTTabBarLib.TabColors.MakeDefault();
                 RememberTabColors = true;
                 TabColorStyle = QTTabBarLib.TabColors.StyleFadeUp;
+                TabColorBrightness = 75;
+                TabColorOutlineStyle = TabStyles.AllCorners;
+                TabColorOutlineThickness = 2;
+                TabColorUnderlineThickness = 3;
                 ButtonLook = QTUtility.IsWin11 ? 0 : 1;
                 ToolBarTextFont = SystemFonts.MenuFont;
                 UseFluentExplorerGlass = false;
@@ -798,114 +797,44 @@ namespace QTTabBarLib {
                 FluentGlassApplyBorderColor = false;
                 FluentGlassSuppressQtChildErase = true;
                 ActiveTabInBold = true;
-                // the colors don't follow the light/dark mode by default, so start with the ones that fit now.
-                SwitchNighMode(QTUtility.IsNightMode(ColorMode));
-                SkinAutoColorChangeClose = true;  // �Ƿ�ر��Զ���ɫ��
+                // for when they stop following light and dark mode.
+                bool dark = QTUtility.IsNightMode(ColorMode);
+                Color text = TextColor(dark), shadow = ShadowColor(dark);
+                ToolBarTextAutoColor = ToolBarShadowAutoColor = TabTextAutoColor = TabShadowAutoColor = true;
+                ToolBarTextColor = ToolBarTextHotColor = TabTextActiveColor = TabTextInactiveColor = TabTextHotColor = text;
+                ToolBarTextShadowColor = ToolBarTextShadowHotColor = TabShadActiveColor = TabShadInactiveColor = TabShadHotColor = shadow;
                 DrawHorizontalExplorerBarBgColor = false; // 
                 DrawVerticalExplorerBarBgColor = false; // 
             }
-			
-			// �л���ɫ����ģʽʱ���л���ɫ
-            // for a change of ColorMode. colors that were picked by hand stay.
-            internal void ChangeDefaultColors(bool dark) {
-                bool keep = SkinAutoColorChangeClose;
-                if(keep) {
-                    _Skin before = new _Skin { SkinAutoColorChangeClose = false };
-                    before.SwitchNighMode(!dark);
-                    if(!TabBarColors.SequenceEqual(before.TabBarColors)) return;
-                }
-                SkinAutoColorChangeClose = false;
-                SwitchNighMode(dark);
-                SkinAutoColorChangeClose = keep;
+
+            internal static Color TextColor(bool dark) {
+                return dark ? Color.White : Color.Black;
             }
 
-            private IEnumerable<int> TabBarColors {
-                get {
-                    return new[] {
-                        ToolBarTextColor, ToolBarTextHotColor, ToolBarTextShadowColor, TabTextActiveColor, TabTextInactiveColor, TabTextHotColor,
-                        TabShadActiveColor, TabShadInactiveColor, TabShadHotColor
-                    }.Select(color => color.ToArgb());
-                }
+            internal static Color ShadowColor(bool dark) {
+                return dark ? Color.Black : Color.White;
             }
 
-            internal void SwitchNighMode(bool isNighMode)
-            {
-                if (this.SkinAutoColorChangeClose)
-                {
-                    return;
-                }
+            internal Color TabTextColor(bool selected, bool hot) {
+                if(TabTextAutoColor) return TextColor(QTUtility.InNightMode);
+                return selected ? TabTextActiveColor : hot ? TabTextHotColor : TabTextInactiveColor;
+            }
 
-                if (isNighMode)
-                {
-                    QTUtility2.log("change nightMode white skinChanged " + this.SkinAutoColorChangeClose);
-                    // UseTabSkin = false;  // ��ǩ����
-                    // TabImageFile = "";  // ��ǩ�����ļ�
-                    // TabSizeMargin = Padding.Empty;  // ���ñ�Ե
-                    // TabContentMargin = Padding.Empty; // ���ݱ�Ե
-                    // OverlapPixels = 0;  // 
-                    // HitTestTransparent = false;
-                    // TabHeight = 24;
-                    // TabMinWidth = 50;
-                    // TabMaxWidth = 200;
-                    // FixedWidthTabs = false;
-                    // TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
-                    ToolBarTextColor = ToolBarTextHotColor = Color.White;
-                    ToolBarTextShadowColor = Color.Black;
-                    TabTextActiveColor = Color.White;
-                    TabTextInactiveColor = Color.White;
-                    TabTextHotColor = Color.White;
-                    TabShadActiveColor = Color.Black;
-                    TabShadInactiveColor = Color.Black;
-                    TabShadHotColor = Color.Black;
-                    // TabTitleShadows = false;
-                    // TabTextCentered = false;
-                    // UseRebarBGColor = false;
-                    // RebarColor = Color.FromArgb(230,230,230);
-                    // ���ñ�ǩ����ɫ
-                    
-                    // UseRebarImage = false;  // �Ƿ񹤾����Զ���ͼƬ,�����Զ���ͼƬ
-                    // RebarStretchMode = StretchMode.Tile;
-                    // RebarImageFile = "";  // �������Զ���ͼƬ
-                    // RebarImageSeperateBars = false;
-                    // RebarSizeMargin = Padding.Empty;
-                    // ActiveTabInBold = true;
-                }
-                else
-                {
-                    // UseTabSkin = false;  // ��ǩ����
-                    // TabImageFile = "";  // ��ǩ�����ļ�
-                    // TabSizeMargin = Padding.Empty;  // ���ñ�Ե
-                    // TabContentMargin = Padding.Empty; // ���ݱ�Ե
-                    // OverlapPixels = 0;  // 
-                    // HitTestTransparent = false;
-                    // TabHeight = 24;
-                    // TabMinWidth = 50;
-                    // TabMaxWidth = 200;
-                    // FixedWidthTabs = false;
-                    // TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
-                    QTUtility2.log("change nightMode black skinChanged " + this.SkinAutoColorChangeClose);
-                    ToolBarTextColor = ToolBarTextHotColor = Color.Black;
-                    ToolBarTextShadowColor = Color.White;
-                    TabTextActiveColor = Color.Black;
-                    TabTextInactiveColor = Color.Black;
-                    TabTextHotColor = Color.Black;
-                    // TabShadActiveColor = Color.FromArgb(245, 246, 247);
-                    TabShadActiveColor = Color.White;
-                    TabShadInactiveColor = Color.White;
-                    TabShadHotColor = Color.White;
-                    // RebarColor = Color.FromArgb(245, 246, 247);
-                    // TabTitleShadows = false;
-                    // TabTextCentered = false;
-                    // // RebarColor = Color.FromArgb(230,230,230);
-                    // // ���ñ�ǩ����ɫ
-                    // UseRebarImage = false;  // �Ƿ񹤾����Զ���ͼƬ,�����Զ���ͼƬ
-                    // RebarStretchMode = StretchMode.Tile;
-                    // RebarImageFile = "";  // �������Զ���ͼƬ
-                    // RebarImageSeperateBars = false;
-                    // RebarSizeMargin = Padding.Empty;
-                    // ActiveTabInBold = true;
-                }
-                SkinAutoColorChangeClose = false;
+            internal Color TabShadowColor(bool selected, bool hot) {
+                if(!TabTitleShadows) return Color.Empty;
+                if(TabShadowAutoColor) return ShadowColor(QTUtility.InNightMode);
+                return selected ? TabShadActiveColor : hot ? TabShadHotColor : TabShadInactiveColor;
+            }
+
+            internal Color ButtonTextColor(bool hot) {
+                if(ToolBarTextAutoColor) return TextColor(QTUtility.InNightMode);
+                return hot ? ToolBarTextHotColor : ToolBarTextColor;
+            }
+
+            internal Color ButtonShadowColor(bool hot) {
+                if(!ToolBarTextShadow) return Color.Empty;
+                if(ToolBarShadowAutoColor) return ShadowColor(QTUtility.InNightMode);
+                return hot ? ToolBarTextShadowHotColor : ToolBarTextShadowColor;
             }
         }
 
@@ -1314,17 +1243,7 @@ namespace QTTabBarLib {
                         (Padding)old("TabSizeMargin", typeof(Padding), Padding.Empty));
                 skin.TabImagePartsFile = skin.TabBackground.PictureFile;
             }
-            if(read("TabEdge") == null) {
-                if(read("BoxesHighlight") != null) skin.TabEdge.On = (bool)old("BoxesHighlight", typeof(bool), true);
-                else if(read("OriginalTabLook") != null) skin.TabEdge.On = !(bool)old("OriginalTabLook", typeof(bool), false);
-                skin.TabOutline.On = skin.TabStyle == TabStyles.Pills && (bool)old("PillsOutline", typeof(bool), false);
-                // the underline was a style of its own.
-                if(skin.TabStyle == 3) {
-                    skin.TabStyle = TabStyles.Boxes;
-                    skin.TabEdge.On = false;
-                    skin.TabUnderline.On = true;
-                }
-            }
+            if(read("OutlineStyle") == null) ReadOldTabLook(skin, read, old);
             if(read("TabActiveColor") == null && skin.TabBackground != null) {
                 // the active tab had the same color, only stronger.
                 skin.TabActiveColor = TabColors.Strengthen(skin.TabBackground.Color, (int)old("ActiveTabColorStrength", typeof(int), 75));
@@ -1333,10 +1252,59 @@ namespace QTTabBarLib {
             if(read("ToolBarTextColor") != null && read("ToolBarTextHotColor") == null) {
                 skin.ToolBarTextHotColor = skin.ToolBarTextColor;
             }
+            if(read("TabTextAutoColor") == null) {
+                // one setting was for all of them. colors that nobody changed can follow light and dark mode now.
+                bool dark = QTUtility.IsNightMode(skin.ColorMode), auto = !(bool)old("SkinAutoColorChangeClose", typeof(bool), false);
+                Func<Color, Color[], bool> follows = (color, saved) => auto || saved.All(one => one.ToArgb() == color.ToArgb());
+                if(read("ToolBarTextShadowColor") != null) skin.ToolBarTextShadowHotColor = skin.ToolBarTextShadowColor;
+                Color text = Config._Skin.TextColor(dark), shadow = Config._Skin.ShadowColor(dark);
+                skin.ToolBarTextAutoColor = follows(text, new[] { skin.ToolBarTextColor, skin.ToolBarTextHotColor });
+                skin.ToolBarShadowAutoColor = follows(shadow, new[] { skin.ToolBarTextShadowColor });
+                skin.TabTextAutoColor = follows(text, new[] { skin.TabTextActiveColor, skin.TabTextInactiveColor, skin.TabTextHotColor });
+                bool active = (bool)old("TabActiveTitleShadow", typeof(bool), true), inactive = (bool)old("TabInactiveTitleShadow", typeof(bool), true),
+                        hot = (bool)old("TabHotTitleShadow", typeof(bool), true);
+                skin.TabShadowAutoColor = active && inactive && hot && follows(shadow, new[] { skin.TabShadActiveColor, skin.TabShadInactiveColor, skin.TabShadHotColor });
+                // the shadow could be switched off for a state.
+                if(!active) skin.TabShadActiveColor = Color.FromArgb(0, skin.TabShadActiveColor);
+                if(!inactive) skin.TabShadInactiveColor = Color.FromArgb(0, skin.TabShadInactiveColor);
+                if(!hot) skin.TabShadHotColor = Color.FromArgb(0, skin.TabShadHotColor);
+            }
             foreach(TabColor color in (skin.TabColors ?? new List<TabColor>()).Where(color => color != null && !color.HasOpacity)) {
                 color.Color = TabColors.WithOldOpacity(color.Color, skin.TabColorStyle);
                 color.HasOpacity = true;
             }
+        }
+
+        // from before the outline had styles: the edge at the top and left was a line of its own.
+        private static void ReadOldTabLook(Config._Skin skin, Func<string, object> read, Func<string, Type, object, object> old) {
+            TabLine edge = (TabLine)old("TabEdge", typeof(TabLine), null), outline = read("TabOutline") == null ? new TabLine(false, 1, 40, 65) : skin.TabOutline;
+            if(edge == null) {
+                edge = new TabLine(true, 1, 40, 65);
+                if(read("BoxesHighlight") != null) edge.On = (bool)old("BoxesHighlight", typeof(bool), true);
+                else if(read("OriginalTabLook") != null) edge.On = !(bool)old("OriginalTabLook", typeof(bool), false);
+                outline.On = skin.TabStyle == TabStyles.Pills && (bool)old("PillsOutline", typeof(bool), false);
+                // the underline was a style of its own.
+                if(skin.TabStyle == 3) {
+                    skin.TabStyle = TabStyles.Boxes;
+                    edge.On = false;
+                    skin.TabUnderline.On = true;
+                }
+            }
+            bool wasPills = skin.TabStyle == TabStyles.Pills;
+            if(wasPills) {
+                edge.On = false;
+                if(!(bool)old("PillsRound", typeof(bool), true)) skin.TabStyle = TabStyles.RoundedBoxes;
+            }
+            skin.OutlineStyle = outline.On ? TabStyles.AllCorners : TabStyles.TopLeftCorner;
+            skin.TabOutline = edge.On && !outline.On ? edge : outline;
+            skin.TabOutline.ReadOldColor(40, 65);
+            skin.TabUnderline.ReadOldColor(0, 0);
+            if(read("TabHeight") == null && read("TabStyle") == null) return;
+            // in boxes, and with a picture in three parts, the active tab was taller than the others.
+            bool taller = skin.TabStyle == TabStyles.Boxes ||
+                    skin.TabBackground != null && skin.TabBackground.UsePicture && !string.IsNullOrEmpty(skin.TabImagePartsFile) && skin.TabImagePartsFile == skin.TabBackground.PictureFile;
+            skin.ActiveTabExtraHeight = taller ? 2 : 0;
+            skin.TabHeight = (read("TabHeight") == null ? 30 : skin.TabHeight) - skin.ActiveTabExtraHeight;
         }
 
         // the look from the values of an exported file.
@@ -1363,14 +1331,20 @@ namespace QTTabBarLib {
             skin.OverlapPixels = QTUtility.ValidateMinMax(skin.OverlapPixels, 0, 20);
             skin.TabTextFont = skin.TabTextFont ?? Control.DefaultFont;
             skin.ColorMode = QTUtility.ValidateMinMax(skin.ColorMode, 0, 2);
-            skin.TabStyle = QTUtility.ValidateMinMax(skin.TabStyle, TabStyles.Boxes, TabStyles.Pills);
-            skin.TabEdge = (skin.TabEdge ?? new TabLine(true, 1)).Checked();
-            skin.TabOutline = (skin.TabOutline ?? new TabLine(false, 1)).Checked();
-            skin.TabUnderline = (skin.TabUnderline ?? new TabLine(false, 3)).Checked();
+            skin.ActiveTabExtraHeight = QTUtility.ValidateMinMax(skin.ActiveTabExtraHeight, 0, 20);
+            if(skin.TabStyle != TabStyles.RoundedTops && skin.TabStyle != TabStyles.Pills && skin.TabStyle != TabStyles.RoundedBoxes) skin.TabStyle = TabStyles.Boxes;
+            skin.TabOutline = (skin.TabOutline ?? new TabLine(true, 1, 40, 65)).Checked();
+            skin.TabUnderline = (skin.TabUnderline ?? new TabLine(false, 3, 0, 0)).Checked();
+            skin.OutlineStyle = QTUtility.ValidateMinMax(skin.OutlineStyle, TabStyles.TopLeftCorner, TabStyles.AllCorners);
+            skin.TabColorOutlineStyle = QTUtility.ValidateMinMax(skin.TabColorOutlineStyle, TabStyles.TopLeftCorner, TabStyles.AllCorners);
+            skin.TabColorOutlineThickness = QTUtility.ValidateMinMax(skin.TabColorOutlineThickness, 1, TabLine.MaxThickness);
+            skin.TabColorUnderlineThickness = QTUtility.ValidateMinMax(skin.TabColorUnderlineThickness, 1, TabLine.MaxThickness);
+            skin.TabColorBrightness = QTUtility.ValidateMinMax(skin.TabColorBrightness, 0, 100);
+            skin.CirclePosition = QTUtility.ValidateMinMax(skin.CirclePosition, TabColors.CircleLeftOfText, TabColors.CircleRightOfText);
             skin.TabActiveImageFile = skin.TabActiveImageFile ?? "";
             skin.TabHotImageFile = skin.TabHotImageFile ?? "";
             skin.TabImagePartsFile = skin.TabImagePartsFile ?? "";
-            skin.TabColorStyle = QTUtility.ValidateMinMax(skin.TabColorStyle, TabColors.StyleFull, TabColors.StyleFadeLeft);
+            skin.TabColorStyle = QTUtility.ValidateMinMax(skin.TabColorStyle, TabColors.StyleFull, TabColors.StyleUnderline);
             skin.TabBackground = (skin.TabBackground ?? new AreaBackground()).Checked();
             skin.ActiveTabBrightness = QTUtility.ValidateMinMax(skin.ActiveTabBrightness, 0, 100);
             skin.TabBarBackground = (skin.TabBarBackground ?? new AreaBackground()).Checked();
@@ -1439,10 +1413,6 @@ namespace QTTabBarLib {
                 foreach(var category in categories) {
                     using (var key=Registry.CurrentUser.CreateSubKey(category.keyPath)) {
                         Config._Skin savedSkin = category.categoryObject as Config._Skin;
-                        if(savedSkin != null && key.GetValue("TabTextActiveColor") != null) {
-                            // settings saved before this option existed keep the old behavior.
-                            savedSkin.SkinAutoColorChangeClose = false;
-                        }
                         foreach(var setting in category.settings) {
                                 object value = key.GetValue(setting.name);
                                 if (value == null) { continue;}
