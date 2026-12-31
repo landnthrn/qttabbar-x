@@ -2043,6 +2043,8 @@ namespace QTTabBarLib {
             }
             bool hasCustomSkin = tabImages != null || background.HasPicture(Config.Skin.TabBackground, Config.Skin.TabBackground.PictureFile);
             contentMargin = hasCustomSkin ? ScaleDpi(Config.Skin.TabContentMargin) : Padding.Empty;
+            // round corners look tighter, mostly next to the close button.
+            if(AreTabsLevel) contentMargin += new Padding(ScaleDpi(1), 0, ScaleDpi(3), 0);
             overlapPixels = hasCustomSkin ? ScaleDpi(Config.Skin.OverlapPixels) : 0;
             hitTestTransparent = tabImages != null;
             RefreshTabButtonImages();
