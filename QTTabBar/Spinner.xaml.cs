@@ -1,9 +1,7 @@
 ﻿using System;
-using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Input;
 
 namespace QTTabBarLib {
@@ -14,7 +12,7 @@ namespace QTTabBarLib {
 
         public static readonly DependencyProperty ValueProperty = 
                 DependencyProperty.Register("Value", typeof(int), typeof(Spinner),
-                new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+                new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, (sender, e) => ((Spinner)sender).ShowValue()));
         public static readonly DependencyProperty MaxProperty =
                 DependencyProperty.Register("Max", typeof(int), typeof(Spinner), 
                 new FrameworkPropertyMetadata(10000, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -37,53 +35,67 @@ namespace QTTabBarLib {
 
         public Spinner() {
             WpfResourceLoader.LoadComponent(this, "spinner.xaml");
+            ShowValue();
         }
 
-        //# Make sure the text stays numeric and in range.
-        private void txtValue_TextChanged(object sender, RoutedEventArgs e) {
-            int i;
-            if(!int.TryParse(txtValue.Text, out i)) {
-                txtValue.Text = Value.ToString();
-            }
-            else if(i > Max) {
-                i = Max;    
-                txtValue.Text = Max.ToString();
-            }
-            else if(i < Min) {
-                i = Min;
-                txtValue.Text = Min.ToString();
-            }
-            // It seems the binding only refreshes when focus is lost,
-            // so we need to set Value here as well.
+        // what is being typed stays as it is, as long as it means the same number.
+        private void ShowValue() {
+            int typed;
+            if(txtValue != null && (!int.TryParse(txtValue.Text, out typed) || typed != Value)) txtValue.Text = Value.ToString();
+        }
+
+        private void SetValueInRange(int value) {
+            value = Math.Max(Min, Math.Min(Max, value));
             // SetCurrentValue keeps the binding, also when the spinner is part of a template.
-            if(Value != i) SetCurrentValue(ValueProperty, i);
+            if(Value != value) SetCurrentValue(ValueProperty, value);
         }
 
-        //# Allow only digits to be entered.  We still need TextChanged to 
-        //# make sure letters don't get in via pasting, drag & drop, etc.
+        // the end of typing: a number out of range becomes the nearest one, and no number brings the last one back.
+        private void FinishTyping() {
+            long typed;
+            if(long.TryParse(txtValue.Text, out typed)) SetValueInRange((int)Math.Max(Min, Math.Min(Max, typed)));
+            string text = Value.ToString();
+            if(txtValue.Text != text) txtValue.Text = text;
+        }
+
+        // the start of a longer number can be out of range, so nothing is corrected while typing.
+        private void txtValue_TextChanged(object sender, RoutedEventArgs e) {
+            int typed;
+            if(int.TryParse(txtValue.Text, out typed) && typed >= Min && typed <= Max) SetValueInRange(typed);
+        }
+
         private void txtValue_PreviewTextInput(object sender, TextCompositionEventArgs e) {
-            e.Handled = !e.Text.ToCharArray().All(char.IsDigit);
+            e.Handled = !e.Text.All(letter => char.IsDigit(letter) || letter == '-' && Min < 0);
         }
 
-        //# Increment, or decrement on up, or down arrow key usage.
-        private void txtValue_KeyDown(object sender, KeyEventArgs e) {
-           if(e.Key == Key.Up) {
-               Value++;
-           }
-           else if(e.Key == Key.Down) {
-               Value--;
-           }
+        // the first click marks the number, so typing replaces it.
+        private void txtValue_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
+            if(txtValue.IsKeyboardFocused) return;
+            txtValue.Focus();
+            e.Handled = true;
         }
 
-        [ValueConversion(typeof(int), typeof(string))]
-        public class IntToTextConverter : IValueConverter {
-            public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
-                return value.ToString();
+        private void txtValue_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) {
+            txtValue.SelectAll();
+        }
+
+        private void txtValue_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) {
+            FinishTyping();
+        }
+
+        private void scrollBar_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
+            FinishTyping();
+        }
+
+        private void txtValue_PreviewKeyDown(object sender, KeyEventArgs e) {
+            if(e.Key == Key.Enter) {
+                FinishTyping();
             }
-
-            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) {
-                int i;
-                return int.TryParse(value.ToString(), out i) ? i : Binding.DoNothing;
+            else if(e.Key == Key.Up || e.Key == Key.Down) {
+                FinishTyping();
+                SetValueInRange(Value + (e.Key == Key.Up ? 1 : -1));
+                txtValue.SelectAll();
+                e.Handled = true;
             }
         }
     }

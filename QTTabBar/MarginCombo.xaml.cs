@@ -17,7 +17,6 @@
 
 using System;
 using System.ComponentModel;
-using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -33,6 +32,7 @@ namespace QTTabBarLib {
     public partial class MarginCombo : ComboBox {
         private const int VAL_MAX = 99;
         private TextBox txtMargin;
+        private bool isTyping;
         private MarginEntry[] entries;
         public MarginCombo() {
             WpfResourceLoader.LoadComponent(this, "margincombo.xaml");
@@ -59,6 +59,7 @@ namespace QTTabBarLib {
             combo.entries[3].Value = p.Right;
             combo.entries[4].Value = p.Bottom;
             combo.entries[0].Value = combo.entries.Skip(1).All(e => e.Value == p.Left) ? p.Left : -1;
+            if(combo.txtMargin != null && !combo.isTyping) combo.ShowValue();
         }
 
         public Padding Value {
@@ -72,49 +73,41 @@ namespace QTTabBarLib {
             if(txtMargin != null) {
                 txtMargin.PreviewTextInput += txtMargin_PreviewTextInput;
                 txtMargin.TextChanged += txtMargin_TextChanged;
-                txtMargin.SetBinding(TextBox.TextProperty, new Binding("Value") {
-                    Source = this,
-                    Converter = new JoinedTextConverter(),
-                    UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
-                });
+                txtMargin.LostKeyboardFocus += (sender, e) => ShowValue();
+                ShowValue();
             }
+        }
+
+        private void ShowValue() {
+            string text = entries[0].ToString();
+            if(txtMargin.Text != text) txtMargin.Text = text;
         }
 
         #region Event Handlers
 
-        //# The converter will do the validation for us.
-        private void txtMargin_TextChanged(object sender, TextChangedEventArgs textChangedEventArgs) {
-            TextBox box = ((TextBox)sender);
-            int pos = box.CaretIndex;
-            BindingExpression bind = box.GetBindingExpression(TextBox.TextProperty);
-            if(bind != null) {
-                bind.UpdateTarget();
-                box.CaretIndex = pos;
-            }
+        // nothing is corrected while typing. it counts as soon as it is one number for all sides, or all four.
+        private void txtMargin_TextChanged(object sender, TextChangedEventArgs e) {
+            int[] sides = txtMargin.Text.Split(',').Select(part => {
+                int side;
+                return int.TryParse(part, out side) && side >= 0 && side <= VAL_MAX ? side : -1;
+            }).ToArray();
+            if(sides.Contains(-1) || sides.Length != 1 && sides.Length != 4) return;
+            Padding value = sides.Length == 1 ? new Padding(sides[0]) : new Padding(sides[0], sides[1], sides[2], sides[3]);
+            if(value == Value) return;
+            isTyping = true;
+            SetCurrentValue(ValueProperty, value);
+            isTyping = false;
         }
 
-        //# Make sure the text stays numeric and in range.
-        private void txtLTRB_TextChanged(object sender, RoutedEventArgs e) {
-            int i;
-            TextBox box = ((TextBox)sender);
-            int pos = box.CaretIndex;
-            BindingExpression bind = box.GetBindingExpression(TextBox.TextProperty);
-            if(box.Text.Length == 0) return;
-            if(!int.TryParse(box.Text, out i)) {
-                if(bind != null) bind.UpdateTarget();
-            }
-            else if(i > VAL_MAX) {
-                box.Text = VAL_MAX.ToString();
-                box.CaretIndex = pos;
-            }
-            else if(i < 0) {
-                box.Text = "0";
-                box.CaretIndex = pos;
-            }
+        private void txtLTRB_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) {
+            ((TextBox)sender).SelectAll();
         }
 
-        //# Allow only digits to be entered.  We still need TextChanged to 
-        //# make sure letters don't get in via pasting, drag & drop, etc.
+        private void txtLTRB_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) {
+            BindingExpression bind = ((TextBox)sender).GetBindingExpression(TextBox.TextProperty);
+            if(bind != null) bind.UpdateTarget();
+        }
+
         private void txtMargin_PreviewTextInput(object sender, TextCompositionEventArgs e) {
             e.Handled = !e.Text.ToCharArray().All(c => char.IsDigit(c) || c == ' ' || c == ',');
         }
@@ -128,23 +121,6 @@ namespace QTTabBarLib {
         }
 
         #endregion
-
-        [ValueConversion(typeof(Padding), typeof(string))]
-        private class JoinedTextConverter : IValueConverter {
-            public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
-                Padding t = (Padding)value;
-                return t.Left + ", " + t.Top + ", " + t.Right + ", " + t.Bottom;
-            }
-
-            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) {
-                int i;
-                int[] v = value.ToString().Split(',').Select(
-                        s => int.TryParse(s.Trim(), out i) ? Math.Min(Math.Max(i, 0), VAL_MAX) : 0).ToArray();
-                Array.Resize(ref v, 4);
-                return new Padding(v[0], v[1], v[2], v[3]);
-            }
-        }
-
 
         #region ---------- Binding Classes ----------
         // INotifyPropertyChanged is implemented automatically by Notify Property Weaver!
@@ -182,7 +158,7 @@ namespace QTTabBarLib {
                         case 4: current.Bottom = i; break;
                         default: current = new Padding(i); break;
                     }
-                    Parent.Value = current;
+                    Parent.SetCurrentValue(ValueProperty, current);
                 }
             }
             public int Value { get; set; }

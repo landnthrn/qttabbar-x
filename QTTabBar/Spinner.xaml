@@ -5,24 +5,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:qt="clr-namespace:QTTabBarLib"
              mc:Ignorable="d" 
              d:DesignHeight="300" d:DesignWidth="300">
-    <UserControl.Resources>
-        <qt:Converter Type="{x:Type qt:Spinner+IntToTextConverter}" x:Key="IntToTextConverter"/>
-    </UserControl.Resources>
     <Grid Height="{Binding Path=Height, ElementName=SpinnerControl}" Width="{Binding Path=Width, ElementName=SpinnerControl}">
         <TextBox x:Name="txtValue"
-                 KeyDown="txtValue_KeyDown"                 
+                 GotKeyboardFocus="txtValue_GotKeyboardFocus"
+                 LostKeyboardFocus="txtValue_LostKeyboardFocus"
                  Padding="4,0,18,0"
+                 PreviewKeyDown="txtValue_PreviewKeyDown"
+                 PreviewMouseLeftButtonDown="txtValue_PreviewMouseLeftButtonDown"
                  PreviewTextInput="txtValue_PreviewTextInput"
-                 Text="{Binding Path=Value, ElementName=SpinnerControl, Converter={StaticResource IntToTextConverter}, Mode=TwoWay}"
                  TextChanged="txtValue_TextChanged"/>
         <ScrollBar x:Name="scrollBar" 
                    HorizontalAlignment="Right"
                    Margin="1"
                    Maximum="{Binding Path=Max, ElementName=SpinnerControl}"
                    Minimum="{Binding Path=Min, ElementName=SpinnerControl}"
+                   PreviewMouseLeftButtonDown="scrollBar_PreviewMouseLeftButtonDown"
                    SmallChange="1"
                    Style="{DynamicResource SpinnerArrowsStyle}"
                    Value="{Binding Path=Value, ElementName=SpinnerControl}">
