@@ -55,7 +55,8 @@ namespace QTTabBarLib {
             }
             // It seems the binding only refreshes when focus is lost,
             // so we need to set Value here as well.
-            Value = i;
+            // SetCurrentValue keeps the binding, also when the spinner is part of a template.
+            if(Value != i) SetCurrentValue(ValueProperty, i);
         }
 
         //# Allow only digits to be entered.  We still need TextChanged to 
