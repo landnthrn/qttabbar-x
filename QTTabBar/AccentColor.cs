@@ -10,7 +10,12 @@ namespace QTTabBarLib {
 
         internal static Color Current {
             get {
-                if(Config.Skin.UseCustomAccentColor) return Config.Skin.CustomAccentColor;
+                return Config.Skin.UseCustomAccentColor ? Config.Skin.CustomAccentColor : OfWindows;
+            }
+        }
+
+        internal static Color OfWindows {
+            get {
                 try {
                     uint color;
                     bool opaque;

@@ -3455,6 +3455,7 @@ namespace QTTabBarLib {
 
                 case WM.ACTIVATE: {
                     int num3 = ((int) msg.WParam) & 0xffff;
+                    FluentGlassManager.ShowColors(ExplorerHandle, num3 > 0);
                     if(num3 > 0) {
                         // I can't figure out why, but calling these methods synchronously
                         // prevents the window from being restored when minimized.

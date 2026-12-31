@@ -15,7 +15,7 @@ Download the installer from [GitHub Releases](https://github.com/akaydev-coder/q
 ## Highlights
 
 - Native/managed hybrid Explorer integration on .NET Framework 4.8
-- Fluent Glass rendering for the tab bar and vertical command bar
+- Title bar extension: the title bar's background can reach down behind the tabs and bars
 - Custom tab skin and custom new-tab button images
 - Restored and stabilized **QT Command Bar (vertical)** / Versatile Bar
 - Fixed-width vertical bar with application shortcuts and separators

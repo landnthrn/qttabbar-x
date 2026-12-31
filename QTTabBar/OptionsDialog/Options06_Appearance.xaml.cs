@@ -49,12 +49,13 @@ namespace QTTabBarLib {
             };
         }
 
-        // how to get a transparent explorer. the programs for it are named in the text as {0}, {1} and {2}.
+        // what the section is for, and how to get a transparent explorer on windows 10. the programs for it are named as {0}, {1} and {2}.
         private void ShowTransparencyTip() {
-            txtTransparency.Visibility = IsWindows11 ? Visibility.Collapsed : Visibility.Visible;
+            string[] texts = QTUtility.TextResourcesDic["Options_FluentGlass"];
+            string text = IsWindows11 ? texts[11] : texts[11] + "\n" + texts[9];
             txtTransparency.Inlines.Clear();
             string[] projects = { "Maplespe/ExplorerBlurMica", "Maplespe/DWMBlurGlass", "ALTaleX531/OpenGlass" };
-            foreach(string part in Regex.Split(QTUtility.TextResourcesDic["Options_FluentGlass"][11], @"(\{[0-2]\})")) {
+            foreach(string part in Regex.Split(text, @"(\{[0-2]\})")) {
                 if(part.Length != 3 || part[0] != '{') {
                     txtTransparency.Inlines.Add(new Run(part));
                     continue;

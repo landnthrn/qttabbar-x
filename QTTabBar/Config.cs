@@ -698,9 +698,14 @@ namespace QTTabBarLib {
             public bool UseFluentExplorerGlass   { get; set; }
             public int FluentGlassAddressMode    { get; set; }  // 0: tab bar, 1: address bar, 2: custom height, 3: lowest bar
             public int FluentGlassAddressExtraPixels { get; set; }
-            public Color FluentGlassInactiveColor { get; set; }
             public bool FluentGlassApplyCaptionColor { get; set; }
+            public bool FluentGlassCaptionAccentColor { get; set; }  // for the active window
+            public Color FluentGlassCaptionColor { get; set; }
+            public Color FluentGlassInactiveColor { get; set; }
             public bool FluentGlassApplyBorderColor { get; set; }
+            public bool FluentGlassBorderAccentColor { get; set; }
+            public Color FluentGlassBorderColor  { get; set; }
+            public Color FluentGlassBorderInactiveColor { get; set; }
             public bool FluentGlassSuppressQtChildErase { get; set; }
             public bool ActiveTabInBold          { get; set; }
             public bool DrawHorizontalExplorerBarBgColor { get; set; }
@@ -792,9 +797,10 @@ namespace QTTabBarLib {
                 CustomAccentColor = AccentColor.Fallback;
                 FluentGlassAddressMode = 3;
                 FluentGlassAddressExtraPixels = 40;
-                FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
-                FluentGlassApplyCaptionColor = false;
-                FluentGlassApplyBorderColor = false;
+                FluentGlassApplyCaptionColor = FluentGlassApplyBorderColor = false;
+                FluentGlassCaptionAccentColor = FluentGlassBorderAccentColor = true;
+                FluentGlassCaptionColor = FluentGlassBorderColor = AccentColor.Fallback;
+                FluentGlassInactiveColor = FluentGlassBorderInactiveColor = Color.FromArgb(255, 32, 32, 32);
                 FluentGlassSuppressQtChildErase = true;
                 ActiveTabInBold = true;
                 // for when they stop following light and dark mode.
@@ -1249,6 +1255,8 @@ namespace QTTabBarLib {
                 skin.TabActiveColor = TabColors.Strengthen(skin.TabBackground.Color, (int)old("ActiveTabColorStrength", typeof(int), 75));
                 skin.TabHotColor = TabColors.ForHovered(skin.TabBackground.Color);
             }
+            // the title bar and the border had one together.
+            if(read("FluentGlassBorderInactiveColor") == null) skin.FluentGlassBorderInactiveColor = skin.FluentGlassInactiveColor;
             if(read("ToolBarTextColor") != null && read("ToolBarTextHotColor") == null) {
                 skin.ToolBarTextHotColor = skin.ToolBarTextColor;
             }
@@ -1358,6 +1366,7 @@ namespace QTTabBarLib {
             if(skin.FluentGlassInactiveColor == Color.Empty) {
                 skin.FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
             }
+            if(skin.FluentGlassBorderInactiveColor == Color.Empty) skin.FluentGlassBorderInactiveColor = skin.FluentGlassInactiveColor;
             Func<Padding, Padding> validatePadding = p => {
                 p.Left   = QTUtility.ValidateMinMax(p.Left,   0, 99);
                 p.Top    = QTUtility.ValidateMinMax(p.Top,    0, 99);

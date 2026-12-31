@@ -1082,6 +1082,10 @@
         <Label
             Content="{qt:Resx Key=Options_FluentGlass, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>
+        <TextBlock x:Name="txtTransparency"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,0,0,4"
+            TextWrapping="Wrap"/>
         <CheckBox x:Name="chkFluentGlass"
             Content="{qt:Resx Key=Options_FluentGlass, Index=1}"
             IsChecked="{Binding Path=UseFluentExplorerGlass}"
@@ -1143,31 +1147,88 @@
                     </qt:Spinner.Style>
                 </qt:Spinner>
             </Grid>
-            <CheckBox
-                Content="{qt:Resx Key=Options_FluentGlass, Index=7}"
-                IsChecked="{Binding Path=FluentGlassApplyCaptionColor}"
-                IsEnabled="{x:Static qt:Options06_Appearance.IsWindows11}"
-                Style="{StaticResource CheckStyle}"/>
-            <CheckBox
-                Content="{qt:Resx Key=Options_FluentGlass, Index=8}"
-                IsChecked="{Binding Path=FluentGlassApplyBorderColor}"
-                IsEnabled="{x:Static qt:Options06_Appearance.IsWindows11}"
-                Style="{StaticResource CheckStyle}"/>
-            <WrapPanel IsEnabled="{x:Static qt:Options06_Appearance.IsWindows11}" Margin="13,0,0,0">
-                <Label
-                    Content="{qt:Resx Key=Options_FluentGlass, Index=9}"
-                    Margin="0,0,12,0"/>
+            <Grid IsEnabled="{x:Static qt:Options06_Appearance.IsWindows11}" Margin="13,1,0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Label Content="{qt:Resx Key=Options_Appearance, Index=23}" Grid.Column="1" Margin="0,3,24,3"/>
+                <Label Content="{qt:Resx Key=Options_Appearance, Index=24}" Grid.Column="2" Margin="0,3,24,3"/>
+                <CheckBox
+                    Content="{qt:Resx Key=Options_FluentGlass, Index=7}"
+                    Grid.Row="1"
+                    IsChecked="{Binding Path=FluentGlassApplyCaptionColor}"
+                    Margin="0,3,16,3"/>
                 <Button
                     Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
                     Click="btnColorChoose_Click"
+                    Grid.Column="1" Grid.Row="1"
+                    Margin="0,3,24,3"
+                    Style="{StaticResource ColorButtonStyle}"
+                    Tag="{Binding Path=FluentGlassCaptionColor, Mode=TwoWay}">
+                    <Button.IsEnabled>
+                        <MultiBinding Converter="{StaticResource LogicalAndMultiConverter}" Mode="OneWay">
+                            <Binding Path="FluentGlassApplyCaptionColor"/>
+                            <Binding Path="FluentGlassCaptionAccentColor" Converter="{StaticResource BoolInverterConverter}"/>
+                        </MultiBinding>
+                    </Button.IsEnabled>
+                </Button>
+                <Button
+                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                    Click="btnColorChoose_Click"
+                    Grid.Column="2" Grid.Row="1"
+                    IsEnabled="{Binding Path=FluentGlassApplyCaptionColor}"
+                    Margin="0,3,24,3"
                     Style="{StaticResource ColorButtonStyle}"
                     Tag="{Binding Path=FluentGlassInactiveColor, Mode=TwoWay}"/>
-            </WrapPanel>
+                <CheckBox
+                    Content="{qt:Resx Key=Options_Accent, Index=1}"
+                    Grid.Column="3" Grid.Row="1"
+                    IsChecked="{Binding Path=FluentGlassCaptionAccentColor}"
+                    IsEnabled="{Binding Path=FluentGlassApplyCaptionColor}"
+                    Margin="0,3"/>
+                <CheckBox
+                    Content="{qt:Resx Key=Options_FluentGlass, Index=8}"
+                    Grid.Row="2"
+                    IsChecked="{Binding Path=FluentGlassApplyBorderColor}"
+                    Margin="0,3,16,3"/>
+                <Button
+                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                    Click="btnColorChoose_Click"
+                    Grid.Column="1" Grid.Row="2"
+                    Margin="0,3,24,3"
+                    Style="{StaticResource ColorButtonStyle}"
+                    Tag="{Binding Path=FluentGlassBorderColor, Mode=TwoWay}">
+                    <Button.IsEnabled>
+                        <MultiBinding Converter="{StaticResource LogicalAndMultiConverter}" Mode="OneWay">
+                            <Binding Path="FluentGlassApplyBorderColor"/>
+                            <Binding Path="FluentGlassBorderAccentColor" Converter="{StaticResource BoolInverterConverter}"/>
+                        </MultiBinding>
+                    </Button.IsEnabled>
+                </Button>
+                <Button
+                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                    Click="btnColorChoose_Click"
+                    Grid.Column="2" Grid.Row="2"
+                    IsEnabled="{Binding Path=FluentGlassApplyBorderColor}"
+                    Margin="0,3,24,3"
+                    Style="{StaticResource ColorButtonStyle}"
+                    Tag="{Binding Path=FluentGlassBorderInactiveColor, Mode=TwoWay}"/>
+                <CheckBox
+                    Content="{qt:Resx Key=Options_Accent, Index=1}"
+                    Grid.Column="3" Grid.Row="2"
+                    IsChecked="{Binding Path=FluentGlassBorderAccentColor}"
+                    IsEnabled="{Binding Path=FluentGlassApplyBorderColor}"
+                    Margin="0,3"/>
+            </Grid>
         </StackPanel>
-        <TextBlock x:Name="txtTransparency"
-            Foreground="{DynamicResource OptDim}"
-            Margin="13,6,0,0"
-            TextWrapping="Wrap"/>
         <StackPanel x:Name="pnlBackgroundPicture">
             <Label
                 Content="{qt:Resx Key=Options_BackgroundPicture, Index=0}"

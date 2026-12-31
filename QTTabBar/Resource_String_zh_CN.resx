@@ -259,7 +259,8 @@
     <value>标签外观;方框;圆角顶部;胶囊;跟随浅色和深色模式;轮廓样式：;粗细：;延伸活动标签的底部;圆角方框;轮廓;下划线;短线;改为显示在顶部;左上角;顶部两角;所有角</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
-    <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:;Down to the lowest bar;有几种方法可以让资源管理器透明。最好的方法是使用 {0}，并搭配 {1} 或 {2}。</value>
+    <value>标题栏延伸;将标题栏背景向下延伸到标签;延伸范围：;仅标签栏;直到地址栏;自定义高度;标签下方的额外高度（像素）：;为标题栏着色（仅限 Windows 11）;为窗口边框着色（仅限 Windows 11）;如果想要透明效果，在 Windows 10 的文件资源管理器中有几种方法。最好的方法是使用 ExplorerBlurMica。
+如果想在文件资源管理器之外也有透明效果，请使用 {1} 或 {2}。;直到最下面的栏;如果文件资源管理器的标题栏看起来与其他部分不同，例如使用了透明效果，此选项会将其背景向下延伸。如果您使用的是 {0} 之类已让整个资源管理器窗口透明的工具，它就没什么用处。</value>
   </data>
   <data name="Options_DragTabs" xml:space="preserve">
     <value>Dragging a tab out;Tabs can be dragged out of the tab bar;Drop it on the tabs of another window, or open it in a new one;Drag its folder on the disk (move, copy or shortcut);Hold Alt while dragging to do the other one.;When a tab opens in a new window;It leaves this window;It stays in both windows;Dragging a tab along the tab bar;Dragging changes the order of the tabs;Ctrl + drag copies the tab, also to another window;Dropping files or folders onto a tab;They can be dropped onto a tab, into its folder;What a drop does:;Same as in Explorer;Copy;Move;Create a shortcut;Hovering over a tab while dragging:;Does nothing;Switches to the tab;Shows its subfolder menu;Hover time, in milliseconds:;Also accept folders dragged from this tab bar</value>

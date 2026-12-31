@@ -18,6 +18,7 @@ namespace QTTabBarLib {
         private static readonly HashSet<IntPtr> appliedWindows = new HashSet<IntPtr>();
         // the windows whose frame was changed and not given back yet.
         private static readonly HashSet<IntPtr> changedWindows = new HashSet<IntPtr>();
+        private static readonly HashSet<KeyValuePair<IntPtr, int>> coloredParts = new HashSet<KeyValuePair<IntPtr, int>>();
         private static readonly Dictionary<IntPtr, GlassSettings> appliedSettings = new Dictionary<IntPtr, GlassSettings>();
         private static readonly Dictionary<IntPtr, IntPtr> tabBarWindows = new Dictionary<IntPtr, IntPtr>();
         private static readonly Dictionary<IntPtr, SideBarInfo> sideBarWindows = new Dictionary<IntPtr, SideBarInfo>();
@@ -42,19 +43,22 @@ namespace QTTabBarLib {
             bool suppressQtChildErase);
 
         private struct GlassSettings {
-            internal int Mode, ExtraPixels, InactiveColor;
-            internal bool CaptionColor, BorderColor;
+            internal int Mode, ExtraPixels;
+            internal int? CaptionColor, CaptionInactiveColor, BorderColor, BorderInactiveColor;
 
             internal static GlassSettings CurrentFor(IntPtr explorerWindow) {
                 int mode = Config.Skin.FluentGlassAddressMode;
+                Config._Skin skin = Config.Skin;
+                Func<bool, Color, int?> shown = (on, color) => on ? ColorTranslator.ToWin32(color) : (int?)null;
                 return new GlassSettings {
                     // the library only knows one bar, so it gets the height of the others as a custom one.
                     Mode = mode == AddressModeAllBars ? AddressModeCustom : mode < 0 || mode > AddressModeAllBars ? AddressModeAuto : mode,
                     ExtraPixels = mode == AddressModeAllBars ? HeightOfOtherBars(explorerWindow)
                             : Math.Max(0, Math.Min(400, Config.Skin.FluentGlassAddressExtraPixels)),
-                    InactiveColor = Config.Skin.FluentGlassInactiveColor.ToArgb(),
-                    CaptionColor = Config.Skin.FluentGlassApplyCaptionColor,
-                    BorderColor = Config.Skin.FluentGlassApplyBorderColor
+                    CaptionColor = shown(skin.FluentGlassApplyCaptionColor, skin.FluentGlassCaptionAccentColor ? AccentColor.OfWindows : skin.FluentGlassCaptionColor),
+                    CaptionInactiveColor = shown(skin.FluentGlassApplyCaptionColor, skin.FluentGlassInactiveColor),
+                    BorderColor = shown(skin.FluentGlassApplyBorderColor, skin.FluentGlassBorderAccentColor ? AccentColor.OfWindows : skin.FluentGlassBorderColor),
+                    BorderInactiveColor = shown(skin.FluentGlassApplyBorderColor, skin.FluentGlassBorderInactiveColor)
                 };
             }
         }
@@ -180,16 +184,6 @@ namespace QTTabBarLib {
                     return;
                 }
 
-                GlassSettings before;
-                bool uncolor;
-                lock(appliedWindowsLock) {
-                    uncolor = appliedSettings.TryGetValue(explorerWindow, out before) &&
-                            (before.CaptionColor && !Config.Skin.FluentGlassApplyCaptionColor ||
-                             before.BorderColor && !Config.Skin.FluentGlassApplyBorderColor);
-                }
-                // only switching the glass off gives the title bar and the border their own color back.
-                if(uncolor) QTTabBarNative_DisableFluentGlass(explorerWindow);
-
                 GlassSettings settings = GlassSettings.CurrentFor(explorerWindow);
                 lock(appliedWindowsLock) {
                     changedWindows.Add(explorerWindow);
@@ -201,14 +195,15 @@ namespace QTTabBarLib {
                     sideBar == null ? IntPtr.Zero : sideBar.RebarWindow,
                     settings.Mode,
                     settings.ExtraPixels,
-                    ToArgb(Config.Skin.FluentGlassInactiveColor),
-                    Config.Skin.FluentGlassApplyCaptionColor,
-                    Config.Skin.FluentGlassApplyBorderColor,
+                    0,      // the library mixes up red and blue, so the colors are set by ShowColors.
+                    false,
+                    false,
                     Config.Skin.FluentGlassSuppressQtChildErase);
                 // S_FALSE only means that Explorer's child geometry is temporarily
                 // unavailable while it is laying out a newly selected tab.  The
                 // previously extended DWM frame remains valid during that interval.
                 SetApplied(explorerWindow, result >= 0);
+                ShowColors(explorerWindow, PInvoke.GetForegroundWindow() == explorerWindow);
                 QTUtility2.log(String.Format(
                     "FluentGlass Apply explorer=0x{0:X} tab=0x{1:X} result=0x{2:X8}",
                     explorerWindow.ToInt64(), tabBarWindow.ToInt64(), result));
@@ -294,6 +289,7 @@ namespace QTTabBarLib {
         // hides the buttons of the window, so it's only done when there was glass, and the owner draws it again.
         private static void GiveFrameBack(IntPtr explorerWindow) {
             lock(appliedWindowsLock) {
+                coloredParts.RemoveWhere(part => part.Key == explorerWindow);
                 if(!changedWindows.Remove(explorerWindow)) return;
             }
             QTTabBarNative_DisableFluentGlass(explorerWindow);
@@ -314,11 +310,24 @@ namespace QTTabBarLib {
             }
         }
 
-        private static uint ToArgb(Color color) {
-            return ((uint)color.A << 24) |
-                   ((uint)color.R << 16) |
-                   ((uint)color.G << 8) |
-                   color.B;
+        // the title bar and the border of the window. windows 10 has no such colors and ignores them.
+        internal static void ShowColors(IntPtr explorerWindow, bool active) {
+            if(!IsAppliedTo(explorerWindow)) return;
+            GlassSettings settings = GlassSettings.CurrentFor(explorerWindow);
+            const int DWMWA_BORDER_COLOR = 34, DWMWA_CAPTION_COLOR = 35;
+            ShowColor(explorerWindow, DWMWA_CAPTION_COLOR, active ? settings.CaptionColor : settings.CaptionInactiveColor);
+            ShowColor(explorerWindow, DWMWA_BORDER_COLOR, active ? settings.BorderColor : settings.BorderInactiveColor);
+        }
+
+        private static void ShowColor(IntPtr explorerWindow, int attribute, int? color) {
+            KeyValuePair<IntPtr, int> part = new KeyValuePair<IntPtr, int>(explorerWindow, attribute);
+            lock(appliedWindowsLock) {
+                if(color != null) coloredParts.Add(part);
+                else if(!coloredParts.Remove(part)) return;     // there is nothing to take back.
+            }
+            const int DWMWA_COLOR_DEFAULT = -1;
+            int value = color ?? DWMWA_COLOR_DEFAULT;
+            PInvoke.DwmSetWindowAttribute(explorerWindow, attribute, ref value, sizeof(int));
         }
 
         internal static bool EnsureNativeModuleLoaded() {
