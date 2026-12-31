@@ -214,7 +214,7 @@
     <value>https://github.com/indiff/qttabbar/blob/master/QTTabBar/Resources/wechat_pay.jpg</value>
   </data>
   <data name="ShortcutKeys_ActionNames" xml:space="preserve">
-    <value>上一页 ( Alt + Left );下一页 ( Alt + Right );首页;尾页;选择下一个标签;选择上一个标签;选择第一个标签;选择最后一个标签;切换到最后一个标签;新标签;新窗口;从其他窗口合并标签;关闭当前标签;关闭其他;关闭左标签;关闭右标签;关闭窗口;恢复关闭的标签;复制当前标签;以新窗口开启当前文件夹;锁定/解除锁定当前标签;锁定/解除锁定全部标签;浏览文件夹;建立新标签组;开启选项对话框;显示工具栏菜单;显示当前标签菜单;显示标签组菜单 ( 按钮栏 );显示最近文件夹菜单 ( 按钮栏 );显示使用者应用程序菜单 ( 按钮栏 );显示最近文件菜单 ( 按钮栏 );创建空文件;创建文件夹;复制所选文件路径;复制所选文件名称;复制当前文件夹路径;复制当前文件夹名称;检查所选文件的MD5;将窗口移至最上层;增加透明度;减少透明度;焦点移到文件列表;焦点移到搜索列 (Vista/Win7);焦点移到搜索框 ( 按钮栏 );显示所选文件夹的子目录提示菜单;将窗口缩小到系统托盘;焦点移到标签栏;按标签名称排序;按标签路径排序;按标签最后访问排序;无;上一级;刷新;粘贴;最大化;最小化;在新标签（激活标签）;在新标签（不激活标签）;在新窗口打开;剪切;复制;删除;属性;复制路径;复制名称;查看校验和;关闭标签;关左标签;关右标签;上一级;锁定;显示上下文菜单;在新窗口打开;复制;复制路径;属性;显示子目录提示;关闭其他;打开命令提示符;选中的文件夹到新标签（不激活标签）;添加到标签组</value>
+    <value>上一页 ( Alt + Left );下一页 ( Alt + Right );首页;尾页;选择下一个标签;选择上一个标签;选择第一个标签;选择最后一个标签;切换到最后一个标签;新标签;新窗口;从其他窗口合并标签;关闭当前标签;关闭其他;关闭左标签;关闭右标签;关闭窗口;恢复关闭的标签;复制当前标签;以新窗口开启当前文件夹;锁定/解除锁定当前标签;锁定/解除锁定全部标签;浏览文件夹;建立新标签组;开启选项对话框;显示标签栏菜单;显示当前标签菜单;显示标签组菜单 ( 按钮栏 );显示最近文件夹菜单 ( 按钮栏 );显示使用者应用程序菜单 ( 按钮栏 );显示最近文件菜单 ( 按钮栏 );创建空文件;创建文件夹;复制所选文件路径;复制所选文件名称;复制当前文件夹路径;复制当前文件夹名称;检查所选文件的MD5;将窗口移至最上层;增加透明度;减少透明度;焦点移到文件列表;焦点移到搜索列 (Vista/Win7);焦点移到搜索框 ( 按钮栏 );显示所选文件夹的子目录提示菜单;将窗口缩小到系统托盘;焦点移到标签栏;按标签名称排序;按标签路径排序;按标签最后访问排序;无;上一级;刷新;粘贴;最大化;最小化;在新标签（激活标签）;在新标签（不激活标签）;在新窗口打开;剪切;复制;删除;属性;复制路径;复制名称;查看校验和;关闭标签;关左标签;关右标签;上一级;锁定;显示上下文菜单;在新窗口打开;复制;复制路径;属性;显示子目录提示;关闭其他;打开命令提示符;选中的文件夹到新标签（不激活标签）;添加到标签组</value>
   </data>
   <data name="ShortcutKeys_Groups" xml:space="preserve">
     <value>QTTabBar-X;外挂插件;用户指令</value>
@@ -262,7 +262,7 @@
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Tab look;Redesigned;Original;If a custom tab image is used, it will override the chosen option here.</value>
+    <value>标签外观;新设计;原始;如果使用自定义标签图片，将覆盖此处的选择。</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:</value>
@@ -304,16 +304,13 @@
     <value>Show what is in zip files</value>
   </data>
   <data name="TabBar_TabColor" xml:space="preserve">
-    <value>Tab color;Remove color;Custom...;Move tab;Move to first;Move to last</value>
+    <value>标签颜色;移除颜色;自定义...;移动标签;移到最前;移到最后</value>
   </data>
   <data name="ColorPicker" xml:space="preserve">
-    <value>Choose a color;Hex:;Red:;Green:;Blue:</value>
+    <value>选择颜色;十六进制：;红：;绿：;蓝：;不透明度：</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Colors of single tabs;Right-click a tab to give it a color. The color is remembered for the folder.;Style:;Whole tab;Fades up from the bottom;Circle next to the folder icon;Colors in the menu:;Add color;Remove;New color</value>
-  </data>
-  <data name="Options_ToolbarColorStyle" xml:space="preserve">
-    <value>Whole toolbar;Fades up from the bottom</value>
+    <value>“标签颜色”菜单的颜色;右键点击标签即可设置颜色。;拖动以更改顺序;添加颜色;删除;新颜色;颜色：;为文件夹记住颜色;关闭时，颜色属于标签，标签关闭后颜色随之消失。;所有标签的颜色;为没有自己颜色的标签着色;活动标签上颜色的额外强度（百分比）：</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>
@@ -326,5 +323,8 @@
   </data>
   <data name="BatchRename" xml:space="preserve">
     <value>Batch rename;Find:;Replace with:;Match case;Regular expression;Also change the file extension;New name:;First number:;Leave it empty to keep the names. # becomes a number, ### a number with 3 digits. "Trip ###" makes Trip 001, Trip 002...;Letters:;Keep as they are;lowercase;UPPERCASE;First Letters Big;Rename:;Only the {0} selected;Files;Folders;Also in subfolders;Undo;Rename;This regular expression isn't valid.;{0} of {1} will be renamed.;{0} can't be renamed.;Only the first {0} are shown.;Not a valid name;Name is too long;Name is already used;Didn't work;Rename {0} items now?;{0} renamed.;{0} got their old name back.;This only works in a normal folder.</value>
+  </data>
+  <data name="Options_Appearance" xml:space="preserve">
+    <value>整体外观;文字颜色随浅色和深色模式变化;此文件中没有 QTTabBar 皮肤。;颜色：;样式：;向上渐隐;向下渐隐;向左渐隐;向右渐隐;文件夹图标旁的圆点;背景：;自动，适应浅色和深色模式;无;颜色;图片;整个栏;图片：;不透明度（百分比）：;填充方式：;不拉伸的边缘：;宽度：;适应名称，介于最小和最大宽度之间;始终为最大宽度;活动;非活动;鼠标悬停;文字阴影;整个标签;图标和名称周围的间距：;与下一个标签的重叠（像素）：;只能点击图片的可见部分;鼠标悬停颜色：;导入的皮肤在点击“应用”或“确定”后生效。;标签图片;标签栏背景;按钮栏背景;按钮栏文字</value>
   </data>
 </root>

@@ -909,15 +909,6 @@ namespace QTTabBarLib {
             }
         }
 
-        // Simple overloaded ColorDialog to start with the color picker active
-        protected sealed class ColorDialogEx : System.Windows.Forms.ColorDialog {
-            protected override int Options {
-                get {
-                    return (base.Options | 2);
-                }
-            }
-        }
-
         #endregion
 
         // keeps the first column as wide as the room next to the others, also when the window is resized.
@@ -926,6 +917,17 @@ namespace QTTabBarLib {
                 double others = columns.Skip(1).Sum(column => column.ActualWidth > 0 ? column.ActualWidth : column.Width);
                 columns[0].Width = Math.Max(160, e.NewSize.Width - others - 36);
             };
+        }
+
+        // the color is in the tag of the button, which is bound to the setting.
+        protected void btnColorChoose_Click(object sender, RoutedEventArgs e) {
+            PickColor((Button)sender, false);
+        }
+
+        protected static void PickColor(Button button, bool withOpacity) {
+            System.Drawing.Color color = ColorPickerWindow.Pick((System.Drawing.Color)button.Tag,
+                    new System.Windows.Interop.WindowInteropHelper(Window.GetWindow(button)).Handle, withOpacity);
+            if(!color.IsEmpty) button.Tag = color;
         }
 
         // Common Font Chooser button click handler.

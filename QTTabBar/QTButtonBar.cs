@@ -77,7 +77,7 @@ namespace QTTabBarLib {
         private static readonly ImageStrip imageStrip_Large = new ImageStrip(sizeLargeButton);
         private static readonly ImageStrip imageStrip_Small = new ImageStrip(sizeSmallButton);
 
-        private VisualStyleRenderer BackgroundRenderer;
+        private readonly BarBackground.Painter background = new BarBackground.Painter();
         private const int BARHEIGHT_LARGE = 34;
         private const int BARHEIGHT_SMALL = 26;
         private const int BARHEIGHT_LARGE_LARGE = 48;
@@ -270,11 +270,6 @@ namespace QTTabBarLib {
 
         private ToolStripDropDownButton CreateDropDownButton(int index) {
             ToolStripDropDownButton button = new ToolStripDropDownButton();
-            if (RebarController.UseSolidColor)  // 判断是否填充颜色？
-            {
-                button.BackColor = Config.Skin.RebarColor;
-                // button.ForeColor = Color.White;
-            }
 
             /*if (QTUtility.InNightMode)
             {
@@ -356,6 +351,9 @@ namespace QTTabBarLib {
             // 工具栏按钮标签文字
             string[] ButtonItemsDisplayName = QTUtility.TextResourcesDic["ButtonBar_BtnName"];
             ManageImageList();
+            background.Refresh();
+            Invalidate(true);
+            toolStrip.Font = Config.Skin.ToolBarTextFont;
             toolStrip.SuspendLayout();
             if(iSearchResultCount != -1) {
                 Explorer.Refresh();
@@ -431,10 +429,8 @@ namespace QTTabBarLib {
                             bar.ForeColor = Color.Black;
                         }*/
                         bar.ForeColor = Config.Skin.ToolBarTextColor; // 适配半透明文本颜色
-                        if (RebarController.UseSolidColor)
-                        {
-                            bar.BackColor = Config.Skin.RebarColor; // 适配填充颜色
-                        }
+                        Color back = Config.Skin.ButtonBarBackground.ControlColor;
+                        if(!back.IsEmpty) bar.BackColor = back;
 
                         int crKey, dwFlg;
                         byte bAlpha;
@@ -479,10 +475,6 @@ namespace QTTabBarLib {
                         : ToolStripItemDisplayStyle.Image;
                 // 工具栏颜色  by indiff dark mode
                 item.ForeColor = Config.Skin.ToolBarTextColor; // 适配颜色文本颜色
-                if (RebarController.UseSolidColor)
-                {
-                    item.BackColor = Config.Skin.RebarColor; // 适配填充颜色
-                }
                 
                 /*
                 if (QTUtility.InNightMode)
@@ -641,10 +633,6 @@ namespace QTTabBarLib {
                     // item.BackColor = Config.Skin.TabShadActiveColor;
                     // itemToAdd.BackColor = Config.Skin.TabShadActiveColor;
 
-                    if (RebarController.UseSolidColor)
-                    {
-                        itemToAdd.BackColor = Config.Skin.RebarColor; // 适配插件填充颜色
-                    }
 
                     itemToAdd.Tag = buttonIndex;
                     toolStrip.Items.Add(itemToAdd);
@@ -677,6 +665,7 @@ namespace QTTabBarLib {
         }
 
         protected override void Dispose(bool disposing) {
+            if(disposing) background.Dispose();
             if(disposing && everything != null) everything.Dispose();
             if(disposing && (components != null)) {
                 components.Dispose();
@@ -1049,22 +1038,7 @@ namespace QTTabBarLib {
         }
 
         protected override void OnPaintBackground(PaintEventArgs e) {
-            if(VisualStyleRenderer.IsSupported) {
-                if(BackgroundRenderer == null) {
-                    BackgroundRenderer = new VisualStyleRenderer(VisualStyleElement.Rebar.Band.Normal);
-                }
-                BackgroundRenderer.DrawParentBackground(e.Graphics, e.ClipRectangle, this);
-            }
-            else {
-                if(ReBarHandle != IntPtr.Zero) {
-                    int colorref = (int)PInvoke.SendMessage(ReBarHandle, 0x414, IntPtr.Zero, IntPtr.Zero);
-                    using(SolidBrush brush = new SolidBrush(QTUtility2.MakeColor(colorref))) {
-                        e.Graphics.FillRectangle(brush, e.ClipRectangle);
-                        return;
-                    }
-                }
-                base.OnPaintBackground(e);
-            }
+            background.PaintBar(e, this, ReBarHandle, FluentGlassManager.SuppressManagedBackgroundFor(ExplorerHandle), Config.Skin.ButtonBarBackground);
         }
 
         private void pluginButton_ButtonClick(object sender, EventArgs e) {

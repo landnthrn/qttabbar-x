@@ -58,7 +58,7 @@ namespace QTTabBarLib {
     public partial class QTTabBarClass : TabBarBase
     {
        
-        private VisualStyleRenderer bgRenderer;
+        private readonly BarBackground.Painter background = new BarBackground.Painter();
         private BreadcrumbBar breadcrumbBar;
         
         
@@ -1752,6 +1752,7 @@ namespace QTTabBarLib {
 
         protected override void Dispose(bool disposing) {
             if(disposing) {
+                background.Dispose();
                 DisposeFluentGlassRefreshTimer();
                 DisposeTaskbarSnapshotTimer();
                 FluentGlassManager.Disable(ExplorerHandle);
@@ -2306,7 +2307,7 @@ namespace QTTabBarLib {
             }
             using(IDLWrapper wrapper = new IDLWrapper(tabs[0].CurrentIDL)) {
                 StaticReg.MovedTabs = MovedTabs.Write(tabs.Select((tab, i) =>
-                        new KeyValuePair<string, bool>(i == 0 ? wrapper.Path : tab.CurrentPath, tab.TabLocked)));
+                        new MovedTab { Path = i == 0 ? wrapper.Path : tab.CurrentPath, Locked = tab.TabLocked, Color = OwnColor(tab) }));
                 if(!OpenNewWindow(wrapper)) {
                     StaticReg.MovedTabs = new string[0];
                     return;
@@ -2338,18 +2339,19 @@ namespace QTTabBarLib {
             string[] saved = StaticReg.MovedTabs;
             if(saved.Length == 0) return;
             StaticReg.MovedTabs = new string[0];
-            List<KeyValuePair<string, bool>> tabs = MovedTabs.Read(saved, path);
+            List<MovedTab> tabs = MovedTabs.Read(saved, path);
             for(int i = 0; i < tabs.Count; i++) {
                 QTabItem tab = CurrentTab;
                 if(i > 0) {
-                    using(IDLWrapper wrapper = new IDLWrapper(tabs[i].Key)) {
+                    using(IDLWrapper wrapper = new IDLWrapper(tabs[i].Path)) {
                         if(!wrapper.Available) continue;
                         tab = CreateNewTab(wrapper);
                     }
                     int index = tabControl1.TabPages.IndexOf(tab);
                     if(index < tabControl1.TabCount - 1) tabControl1.TabPages.Relocate(index, tabControl1.TabCount - 1);
                 }
-                if(tabs[i].Value) tab.TabLocked = true;
+                if(tabs[i].Locked) tab.TabLocked = true;
+                if(!Config.Skin.RememberTabColors) tab.SetColor(tabs[i].Color);
             }
         }
 
@@ -3122,6 +3124,7 @@ namespace QTTabBarLib {
                     QTabItem item = CloneTabButton(CurrentTab, null, false, pos);
                     item.TabLocked = true;
                     CurrentTab.TabLocked = false;
+                    if(!Config.Skin.RememberTabColors) CurrentTab.SetColor(Color.Empty);
                     pos++;
                     int max = tabControl1.TabPages.Count - 1;
 
@@ -4124,6 +4127,8 @@ namespace QTTabBarLib {
             bool flag = Config.Window.CloseBtnClosesSingleTab;
             bool flag2 = Config.Window.CloseBtnClosesUnlocked;
             List<string> closingPaths = new List<string>();
+            string[] colors = SavedTabColors.Write(tabControl1.TabPages
+                    .Select(tab => new KeyValuePair<string, Color>(tab.CurrentPath, OwnColor(tab))));
             int num = (int)lParam;
             switch(num) {
                 case 1:
@@ -4150,7 +4155,7 @@ namespace QTTabBarLib {
                             if(tabControl1.TabCount > 0) {
                                 return true;
                             }
-                            QTUtility.SaveClosing(closingPaths);
+                            QTUtility.SaveClosing(closingPaths, colors);
                             return false;
                         }
                         Keys modifierKeys = ModifierKeys;
@@ -4159,7 +4164,7 @@ namespace QTTabBarLib {
                                 closingPaths.Add(item2.CurrentPath);
                                 AddToHistory(item2);
                             }
-                            QTUtility.SaveClosing(closingPaths);
+                            QTUtility.SaveClosing(closingPaths, colors);
                             return false;
                         }
                         if(modifierKeys == Keys.Control) {
@@ -4172,11 +4177,11 @@ namespace QTTabBarLib {
                         if(tabControl1.TabCount > 0) {
                             return true;
                         }
-                        QTUtility.SaveClosing(closingPaths);
+                        QTUtility.SaveClosing(closingPaths, colors);
                         return false;
                     }
             }
-            QTUtility.SaveClosing(closingPaths);
+            QTUtility.SaveClosing(closingPaths, colors);
             return false;
         }
 
@@ -4796,7 +4801,7 @@ namespace QTTabBarLib {
             toolStrip.TabStop = false;
             
             // dark mode ?  by indiff ����ı���ɫ
-            toolStrip.BackColor = QTUtility.InNightMode ? Color.Black : Color.WhiteSmoke;
+            toolStrip.BackColor = Color.Transparent;
             /*if (QTUtility.InNightMode)
             {
                 toolStrip.BackColor = Color.Black;
@@ -5514,7 +5519,7 @@ namespace QTTabBarLib {
             // the window comes after the menu is gone.
             BeginInvoke(new Action(() => {
                 try {
-                    Color color = ColorPickerWindow.Pick(tab.TabColor, ExplorerHandle);
+                    Color color = ColorPickerWindow.Pick(tab.TabColor, ExplorerHandle, true);
                     if(!color.IsEmpty) SetTabColor(tab, color);
                 }
                 catch(Exception ex) {
@@ -5523,7 +5528,16 @@ namespace QTTabBarLib {
             }));
         }
 
+        // the color to hand over with a tab. a remembered one is found by its folder.
+        private static Color OwnColor(QTabItem tab) {
+            return Config.Skin.RememberTabColors ? Color.Empty : tab.TabColor;
+        }
+
         private static void SetTabColor(QTabItem tab, Color color) {
+            if(!Config.Skin.RememberTabColors) {
+                tab.SetColor(color);
+                return;
+            }
             TabColors.Set(tab.CurrentPath, color);
             // other tabs and windows can have the same folder.
             InstanceManager.TabBarBroadcast(tabBar => tabBar.RefreshTabColors(), true);
@@ -5914,26 +5928,7 @@ namespace QTTabBarLib {
         }
 
         protected override void OnPaintBackground(PaintEventArgs e) {
-            if(FluentGlassManager.SuppressManagedBackground) {
-                return;
-            }
-
-            if(VisualStyleRenderer.IsSupported) {
-                if(bgRenderer == null) {
-                    bgRenderer = new VisualStyleRenderer(VisualStyleElement.Rebar.Band.Normal);
-                }
-                bgRenderer.DrawParentBackground(e.Graphics, e.ClipRectangle, this);
-            }
-            else {
-                if(ReBarHandle != IntPtr.Zero) {
-                    int colorref = (int)PInvoke.SendMessage(ReBarHandle, 0x414, IntPtr.Zero, IntPtr.Zero);
-                    using(SolidBrush brush = new SolidBrush(QTUtility2.MakeColor(colorref))) {
-                        e.Graphics.FillRectangle(brush, e.ClipRectangle);
-                        return;
-                    }
-                }
-                base.OnPaintBackground(e);
-            }
+            background.PaintBar(e, this, ReBarHandle, FluentGlassManager.SuppressManagedBackground, Config.Skin.TabBarBackground);
         }
 
         private void OpenDroppedFolder(IList<string> listDroppedPaths) {
@@ -6473,7 +6468,6 @@ namespace QTTabBarLib {
                 else {
                     toolStrip.SuspendLayout();
                 }
-                toolStrip.BackColor = QTUtility.InNightMode ? Color.Black : Color.WhiteSmoke;
                 toolStrip.Dock = Config.Tabs.NavButtonsOnRight ? DockStyle.Right : DockStyle.Left;
                 toolStrip.ResumeLayout(false);
                 toolStrip.PerformLayout();
@@ -6486,6 +6480,7 @@ namespace QTTabBarLib {
                 iType = Config.Tabs.ActiveTabOnBottomRow ? 1 : 2;
             }
             SetBarRows(tabControl1.SetTabRowType(iType));
+            background.Refresh();
             if(rebarController != null) rebarController.RefreshBG();
             // Reapplying an already active DWM frame during every options commit
             // briefly exposes Explorer's black/solid fallback background. Only
@@ -6500,6 +6495,7 @@ namespace QTTabBarLib {
                 Invalidate(true);
             }
             foreach(QTabItem item in tabControl1.TabPages) {
+                item.RefreshColor();
                 item.RefreshRectangle();
             }
             ShellBrowser.SetUsingListView(Config.Tweaks.ForceSysListView);
@@ -6885,10 +6881,13 @@ namespace QTTabBarLib {
                     string value = iIndex == 1 ? "TabsLocked2" : "TabsOnLastClosedWindow";
                     string[] saved = ((string)key.GetValue(value, string.Empty)).Split(QTUtility.SEPARATOR_CHAR);
                     if(saved[0].Length == 0) return;
+                    List<KeyValuePair<string, Color>> colors = Config.Skin.RememberTabColors
+                            ? new List<KeyValuePair<string, Color>>() : SavedTabColors.Read(key);
                     foreach(RestoredTabs.Entry entry in RestoredTabs.Choose(saved,
                             iIndex == 1 ? saved : StaticReg.LockedTabsToRestoreList.ToArray(),
                             tabControl1.TabPages.Select(tab => tab.CurrentPath), openingPath, Config.Window.MergeDuplicateTabs)) {
                         if(entry.IsStart) {
+                            tabControl1.TabPages[0].SetColor(SavedTabColors.Take(colors, entry.Path, tabControl1.TabPages[0].TabColor));
                             tabControl1.TabPages.Relocate(0, tabControl1.TabCount - 1);
                             continue;
                         }
@@ -6896,6 +6895,7 @@ namespace QTTabBarLib {
                             if(!wrapper.Available) continue;
                             QTabItem tab = CreateNewTab(wrapper);
                             if(entry.Locked) tab.TabLocked = true;
+                            tab.SetColor(SavedTabColors.Take(colors, entry.Path, tab.TabColor));
                         }
                     }
                     fNowRestoring = true;
@@ -8187,13 +8187,6 @@ namespace QTTabBarLib {
                     case WM.APP + 1: // todo: what sends this?
                         NowModalDialogShown = m.WParam != IntPtr.Zero;
                         return;
-
-                    case WM.ERASEBKGND:
-                        if(FluentGlassManager.SuppressManagedBackground) {
-                            m.Result = (IntPtr)1;
-                            return;
-                        }
-                        break;
 
                     case WM.SIZE:
                     case WM.WINDOWPOSCHANGED:

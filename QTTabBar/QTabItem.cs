@@ -147,7 +147,11 @@ namespace QTTabBarLib {
         }
 
         internal void RefreshColor() {
-            Color color = TabColors.Get(currentPath);
+            // otherwise it belongs to this tab and stays.
+            if(Config.Skin.RememberTabColors) SetColor(TabColors.Get(currentPath));
+        }
+
+        internal void SetColor(Color color) {
             if(color == TabColor) return;
             TabColor = color;
             // there is no title yet while the tab is being made.
@@ -292,6 +296,7 @@ namespace QTTabBarLib {
             QTabItem item = new QTabItem(Text, currentPath, Owner) {
                 TabBounds = TabBounds,
                 Comment = Comment,
+                TabColor = TabColor,
                 CurrentIDL = CurrentIDL,
                 ToolTipText = ToolTipText,
                 shellToolTip = shellToolTip,

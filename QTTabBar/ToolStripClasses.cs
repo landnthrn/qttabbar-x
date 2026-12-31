@@ -289,6 +289,19 @@ namespace QTTabBarLib {
     }
 
     internal sealed class ToolbarRenderer : ToolStripSystemRenderer {
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+            ToolStripItem item = e.Item;
+            if(item.Enabled) {
+                if(item.Selected || item.Pressed) e.TextColor = Config.Skin.ToolBarTextHotColor;
+                if(Config.Skin.ToolBarTextShadow && !string.IsNullOrEmpty(e.Text)) {
+                    Rectangle shadow = e.TextRectangle;
+                    shadow.Offset(1, 1);
+                    TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, shadow, Config.Skin.ToolBarTextShadowColor, e.TextFormat);
+                }
+            }
+            base.OnRenderItemText(e);
+        }
+
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) {
         }
 

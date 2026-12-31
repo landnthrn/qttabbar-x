@@ -27,6 +27,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Runtime.Serialization.Json;
+using System.Reflection;
 using System.Text;
 using System.Linq;
 using System.Windows.Forms;
@@ -635,6 +636,10 @@ namespace QTTabBarLib {
             public bool FixedWidthTabs           { get; set; }
             public Font TabTextFont              { get; set; }
             public Color ToolBarTextColor        { get; set; }
+            public Color ToolBarTextHotColor     { get; set; }
+            public bool ToolBarTextShadow        { get; set; }
+            public Color ToolBarTextShadowColor  { get; set; }
+            public Font ToolBarTextFont          { get; set; }
             public Color TabTextActiveColor      { get; set; }
             public Color TabTextInactiveColor    { get; set; }
             public Color TabTextHotColor         { get; set; }
@@ -646,17 +651,16 @@ namespace QTTabBarLib {
             public bool TabInactiveTitleShadow   { get; set; }
             public bool TabHotTitleShadow        { get; set; }
             public bool TabTextCentered          { get; set; }
-            public bool UseRebarBGColor          { get; set; }
-            public Color RebarColor              { get; set; }
-            public bool UseRebarImage            { get; set; }
-            public StretchMode RebarStretchMode  { get; set; }
-            public string RebarImageFile         { get; set; }
-            public bool RebarImageSeperateBars   { get; set; }
-            public Padding RebarSizeMargin       { get; set; }
+            public BarBackground TabBarBackground    { get; set; }
+            public BarBackground ButtonBarBackground { get; set; }
             public bool OriginalTabLook          { get; set; }
             public bool ScaleTabsForHighDpi      { get; set; }
-            public int RebarColorStyle           { get; set; }  // 0: whole toolbar, 1: fades up from the bottom
-            public int TabColorStyle             { get; set; }  // 0: whole tab, 1: fades up from the bottom, 2: circle
+            public int TabColorStyle             { get; set; }  // see TabColors
+            public bool RememberTabColors        { get; set; }  // for the folder. otherwise a color belongs to its tab.
+            public bool UseAllTabsColor          { get; set; }  // for tabs without a color of their own
+            public Color AllTabsColor            { get; set; }
+            public int AllTabsColorStyle         { get; set; }
+            public int ActiveTabColorStrength    { get; set; }  // 0: like on the other tabs, 100: strongest
             public List<TabColor> TabColors      { get; set; }
             public int ColorMode                 { get; set; }  // 0: same as windows, 1: light, 2: dark
             public int ButtonLook                { get; set; }  // 0: rounded, 1: boxy
@@ -736,7 +740,6 @@ namespace QTTabBarLib {
                 TabShadActiveColor = Color.WhiteSmoke;
                 TabShadInactiveColor = Color.WhiteSmoke;
                 TabShadHotColor = Color.WhiteSmoke;
-                RebarColor = Color.WhiteSmoke;
                 // RebarColor = Color.FromArgb(230,230,230);
                 // ���ñ�ǩ����ɫ
                 // RebarColor = Color.FromArgb(245, 246, 247);
@@ -745,14 +748,14 @@ namespace QTTabBarLib {
                 TabInactiveTitleShadow = true;
                 TabHotTitleShadow = true;
                 TabTextCentered = true; // ��ǩ�ı��Ƿ����
-                UseRebarBGColor = true;  // �Ƿ��������ñ�����ɫ
-                UseRebarImage = false;  // �Ƿ񹤾����Զ���ͼƬ,�����Զ���ͼƬ
-                RebarStretchMode = StretchMode.Tile;  // ���ַ�ʽ
-                RebarImageFile = "";  // �������Զ���ͼƬ
-                RebarImageSeperateBars = false;
-                RebarSizeMargin = Padding.Empty;
                 ScaleTabsForHighDpi = true;
+                TabBarBackground = new BarBackground();
+                ButtonBarBackground = new BarBackground();
                 TabColors = QTTabBarLib.TabColors.MakeDefault();
+                RememberTabColors = true;
+                AllTabsColor = Color.FromArgb(175, 47, 112, 209);
+                ActiveTabColorStrength = 75;
+                ToolBarTextFont = SystemFonts.MenuFont;
                 UseFluentExplorerGlass = false;
                 CustomAccentColor = AccentColor.Fallback;
                 FluentGlassAddressMode = 1;
@@ -778,18 +781,16 @@ namespace QTTabBarLib {
                     before.SwitchNighMode(!dark);
                     if(!TabBarColors.SequenceEqual(before.TabBarColors)) return;
                 }
-                bool useRebarColor = UseRebarBGColor;
                 SkinAutoColorChangeClose = false;
                 SwitchNighMode(dark);
                 SkinAutoColorChangeClose = keep;
-                if(keep) UseRebarBGColor = useRebarColor;
             }
 
             private IEnumerable<int> TabBarColors {
                 get {
                     return new[] {
-                        ToolBarTextColor, TabTextActiveColor, TabTextInactiveColor, TabTextHotColor,
-                        TabShadActiveColor, TabShadInactiveColor, TabShadHotColor, RebarColor
+                        ToolBarTextColor, ToolBarTextHotColor, ToolBarTextShadowColor, TabTextActiveColor, TabTextInactiveColor, TabTextHotColor,
+                        TabShadActiveColor, TabShadInactiveColor, TabShadHotColor
                     }.Select(color => color.ToArgb());
                 }
             }
@@ -815,15 +816,14 @@ namespace QTTabBarLib {
                     // TabMaxWidth = 200;
                     // FixedWidthTabs = false;
                     // TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
-                    ToolBarTextColor = Color.White;
+                    ToolBarTextColor = ToolBarTextHotColor = Color.White;
+                    ToolBarTextShadowColor = Color.Black;
                     TabTextActiveColor = Color.White;
                     TabTextInactiveColor = Color.White;
                     TabTextHotColor = Color.White;
                     TabShadActiveColor = Color.Black;
                     TabShadInactiveColor = Color.Black;
                     TabShadHotColor = Color.Black;
-                    RebarColor = Color.Black;
-                    UseRebarBGColor = true;
                     // TabTitleShadows = false;
                     // TabTextCentered = false;
                     // UseRebarBGColor = false;
@@ -851,7 +851,8 @@ namespace QTTabBarLib {
                     // FixedWidthTabs = false;
                     // TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
                     QTUtility2.log("change nightMode black skinChanged " + this.SkinAutoColorChangeClose);
-                    ToolBarTextColor = Color.Black;
+                    ToolBarTextColor = ToolBarTextHotColor = Color.Black;
+                    ToolBarTextShadowColor = Color.White;
                     TabTextActiveColor = Color.Black;
                     TabTextInactiveColor = Color.Black;
                     TabTextHotColor = Color.Black;
@@ -860,10 +861,8 @@ namespace QTTabBarLib {
                     TabShadInactiveColor = Color.White;
                     TabShadHotColor = Color.White;
                     // RebarColor = Color.FromArgb(245, 246, 247);
-                    RebarColor = Color.White;
                     // TabTitleShadows = false;
                     // TabTextCentered = false;
-                    UseRebarBGColor = true;
                     // // RebarColor = Color.FromArgb(230,230,230);
                     // // ���ñ�ǩ����ɫ
                     // UseRebarImage = false;  // �Ƿ񹤾����Զ���ͼƬ,�����Զ���ͼƬ
@@ -1239,6 +1238,114 @@ namespace QTTabBarLib {
             }
         }
 
+        // turns a value of the registry into the type of its setting.
+        private static object FromSaved(Type t, object value) {
+            if(t == typeof(bool)) return (int)value != 0;
+            if(t.IsEnum) return Enum.Parse(t, value.ToString());
+            if(t == typeof(int) || t == typeof(string)) return value;
+            using(MemoryStream stream = new MemoryStream(Encoding.UTF8.GetBytes(value.ToString()))) {
+                if(t == typeof(Font)) {
+                    XmlSerializableFont font = new DataContractJsonSerializer(typeof(XmlSerializableFont)).ReadObject(stream) as XmlSerializableFont;
+                    return font == null ? null : font.ToFont();
+                }
+                return new DataContractJsonSerializer(t).ReadObject(stream);
+            }
+        }
+
+        // brings over what older versions saved in another way.
+        private static void ReadOldSkin(Config._Skin skin, Func<string, object> read) {
+            Func<string, Type, object, object> old = (name, type, missing) => {
+                object value = read(name);
+                return value == null ? missing : FromSaved(type, value);
+            };
+            if(read("UseRebarBGColor") != null) {
+                Func<BarBackground> make = () => BarBackground.FromOldSettings(
+                        (bool)old("UseRebarBGColor", typeof(bool), true),
+                        (Color)old("RebarColor", typeof(Color), Color.Empty),
+                        (int)old("RebarColorStyle", typeof(int), 0),
+                        (bool)old("UseRebarImage", typeof(bool), false),
+                        (string)old("RebarImageFile", typeof(string), ""),
+                        (StretchMode)old("RebarStretchMode", typeof(StretchMode), StretchMode.Tile),
+                        (Padding)old("RebarSizeMargin", typeof(Padding), Padding.Empty),
+                        skin.UseFluentExplorerGlass);
+                if(read("TabBarBackground") == null) skin.TabBarBackground = make();
+                if(read("ButtonBarBackground") == null) skin.ButtonBarBackground = make();
+            }
+            if(read("ToolBarTextColor") != null && read("ToolBarTextHotColor") == null) {
+                skin.ToolBarTextHotColor = skin.ToolBarTextColor;
+            }
+            foreach(TabColor color in (skin.TabColors ?? new List<TabColor>()).Where(color => color != null && !color.HasOpacity)) {
+                color.Color = TabColors.WithOldOpacity(color.Color, skin.TabColorStyle);
+                color.HasOpacity = true;
+            }
+        }
+
+        // the look from the values of an exported file.
+        internal static Config._Skin MakeSkin(IDictionary<string, object> values) {
+            Config._Skin skin = new Config._Skin();
+            Func<string, object> read = name => {
+                object value;
+                return values.TryGetValue(name, out value) ? value : null;
+            };
+            foreach(PropertyInfo property in typeof(Config._Skin).GetProperties()) {
+                object value = read(property.Name);
+                if(value != null) property.SetValue(skin, FromSaved(property.PropertyType, value), null);
+            }
+            ReadOldSkin(skin, read);
+            CheckSkin(skin);
+            return skin;
+        }
+
+        private static void CheckSkin(Config._Skin skin) {
+            skin.TabHeight = QTUtility.ValidateMinMax(skin.TabHeight, 10, 50);
+            // ������ǩ��С����
+				skin.TabMinWidth = QTUtility.ValidateMinMax(skin.TabMinWidth, 10, 999);
+            skin.TabMaxWidth = QTUtility.ValidateMinMax(skin.TabMaxWidth, 50, 999);
+            skin.OverlapPixels = QTUtility.ValidateMinMax(skin.OverlapPixels, 0, 20);
+            skin.TabTextFont = skin.TabTextFont ?? Control.DefaultFont;
+            skin.ColorMode = QTUtility.ValidateMinMax(skin.ColorMode, 0, 2);
+            skin.TabColorStyle = QTUtility.ValidateMinMax(skin.TabColorStyle, TabColors.StyleFull, TabColors.StyleFadeRight);
+            skin.AllTabsColorStyle = QTUtility.ValidateMinMax(skin.AllTabsColorStyle, TabColors.StyleFull, TabColors.StyleFadeRight);
+            if(skin.AllTabsColorStyle == TabColors.StyleCircle) skin.AllTabsColorStyle = TabColors.StyleFull;
+            skin.ActiveTabColorStrength = QTUtility.ValidateMinMax(skin.ActiveTabColorStrength, 0, 100);
+            skin.TabBarBackground = (skin.TabBarBackground ?? new BarBackground()).Checked();
+            skin.ButtonBarBackground = (skin.ButtonBarBackground ?? new BarBackground()).Checked();
+            skin.ToolBarTextFont = skin.ToolBarTextFont ?? SystemFonts.MenuFont;
+            skin.TabColors = skin.TabColors ?? TabColors.MakeDefault();
+            skin.TabColors.RemoveAll(color => color == null);
+            skin.ButtonLook = QTUtility.ValidateMinMax(skin.ButtonLook, 0, 1);
+            skin.FluentGlassAddressMode = QTUtility.ValidateMinMax(skin.FluentGlassAddressMode, 0, 2);
+            skin.FluentGlassAddressExtraPixels = QTUtility.ValidateMinMax(skin.FluentGlassAddressExtraPixels, 0, 400);
+            if(skin.FluentGlassInactiveColor == Color.Empty) {
+                skin.FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
+            }
+            Func<Padding, Padding> validatePadding = p => {
+                p.Left   = QTUtility.ValidateMinMax(p.Left,   0, 99);
+                p.Top    = QTUtility.ValidateMinMax(p.Top,    0, 99);
+                p.Right  = QTUtility.ValidateMinMax(p.Right,  0, 99);
+                p.Bottom = QTUtility.ValidateMinMax(p.Bottom, 0, 99);
+                return p;
+            };
+            skin.TabContentMargin = validatePadding(skin.TabContentMargin);
+            skin.TabSizeMargin = validatePadding(skin.TabSizeMargin);
+            using(IDLWrapper wrapper = new IDLWrapper(skin.TabImageFile)) {
+                if(!wrapper.Available) skin.TabImageFile = "";
+            }
+            if(string.IsNullOrEmpty(skin.PlusButtonImageFile) || !File.Exists(skin.PlusButtonImageFile)) {
+                skin.PlusButtonImageFile = "";
+            }
+            if(string.IsNullOrEmpty(skin.CloseButtonImageFile) || !File.Exists(skin.CloseButtonImageFile)) {
+                skin.CloseButtonImageFile = "";
+            }
+            if(string.IsNullOrEmpty(skin.LockIconImageFile) || !File.Exists(skin.LockIconImageFile)) {
+                skin.LockIconImageFile = "";
+            }
+            skin.CloseButtonImageOffsetX = QTUtility.ValidateMinMax(skin.CloseButtonImageOffsetX, -50, 50);
+            skin.CloseButtonImageOffsetY = QTUtility.ValidateMinMax(skin.CloseButtonImageOffsetY, -50, 50);
+            skin.LockIconImageOffsetX = QTUtility.ValidateMinMax(skin.LockIconImageOffsetX, -50, 50);
+            skin.LockIconImageOffsetY = QTUtility.ValidateMinMax(skin.LockIconImageOffsetY, -50, 50);
+        }
+
         public static void ReadConfig() {
             try
             {
@@ -1274,40 +1381,11 @@ namespace QTTabBarLib {
                                 object value = key.GetValue(setting.name);
                                 if (value == null) { continue;}
 
-                                Type t = setting.type;
-
-                                if (t == typeof(bool))
-                                {
-                                    value = (int)value != 0;
-                                }
-                                else if (t.IsEnum)
-                                {
-                                    value = Enum.Parse(t, value.ToString());
-                                }
-                                else if (t != typeof(int) && t != typeof(string))
-                                {
-                                    using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(value.ToString())))
-                                    {
-                                        if (t == typeof(Font))
-                                        {
-                                            var ser = new DataContractJsonSerializer(typeof(XmlSerializableFont));
-                                            var xsf = ser.ReadObject(stream) as XmlSerializableFont;
-                                            value = xsf == null ? null : xsf.ToFont();
-                                        }
-                                        else
-                                        {
-                                            var ser = new DataContractJsonSerializer(t);
-                                            value = ser.ReadObject(stream);
-                                        }
-
-                                        QTUtility2.Close(stream);
-                                    }
-                                }
-
-                                setting.property.SetValue(category.categoryObject, value, null);
+                                setting.property.SetValue(category.categoryObject, FromSaved(setting.type, value), null);
                             
                            
                         }
+                        if(savedSkin != null) ReadOldSkin(savedSkin, key.GetValue);
                         Config._Tips savedTips = category.categoryObject as Config._Tips;
                         if(savedTips != null && savedTips.ImageExt != null
                                 && key.GetValue("ImageExt") != null && key.GetValue("VideoExt") == null) {
@@ -1343,52 +1421,8 @@ namespace QTTabBarLib {
                 Config.Misc.TabHistoryCount = QTUtility.ValidateMinMax(Config.Misc.TabHistoryCount, 1, 30);
                 Config.Misc.FileHistoryCount = QTUtility.ValidateMinMax(Config.Misc.FileHistoryCount, 1, 30);
                 Config.Misc.NetworkTimeout = QTUtility.ValidateMinMax(Config.Misc.NetworkTimeout, 0, 120);
-                Config.Skin.TabHeight = QTUtility.ValidateMinMax(Config.Skin.TabHeight, 10, 50);
-                // ������ǩ��С����
-				Config.Skin.TabMinWidth = QTUtility.ValidateMinMax(Config.Skin.TabMinWidth, 10, 999);
-                Config.Skin.TabMaxWidth = QTUtility.ValidateMinMax(Config.Skin.TabMaxWidth, 50, 999);
-                Config.Skin.OverlapPixels = QTUtility.ValidateMinMax(Config.Skin.OverlapPixels, 0, 20);
-                Config.Skin.TabTextFont = Config.Skin.TabTextFont ?? Control.DefaultFont;
-                Config.Skin.ColorMode = QTUtility.ValidateMinMax(Config.Skin.ColorMode, 0, 2);
-                Config.Skin.RebarColorStyle = QTUtility.ValidateMinMax(Config.Skin.RebarColorStyle, 0, 1);
-                Config.Skin.TabColorStyle = QTUtility.ValidateMinMax(Config.Skin.TabColorStyle, 0, 2);
-                Config.Skin.TabColors = Config.Skin.TabColors ?? TabColors.MakeDefault();
-                Config.Skin.ButtonLook = QTUtility.ValidateMinMax(Config.Skin.ButtonLook, 0, 1);
-                Config.Skin.FluentGlassAddressMode = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressMode, 0, 2);
-                Config.Skin.FluentGlassAddressExtraPixels = QTUtility.ValidateMinMax(Config.Skin.FluentGlassAddressExtraPixels, 0, 400);
-                if(Config.Skin.FluentGlassInactiveColor == Color.Empty) {
-                    Config.Skin.FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
-                }
-                Func<Padding, Padding> validatePadding = p => {
-                    p.Left   = QTUtility.ValidateMinMax(p.Left,   0, 99);
-                    p.Top    = QTUtility.ValidateMinMax(p.Top,    0, 99);
-                    p.Right  = QTUtility.ValidateMinMax(p.Right,  0, 99);
-                    p.Bottom = QTUtility.ValidateMinMax(p.Bottom, 0, 99);
-                    return p;
-                };
-                Config.Skin.RebarSizeMargin = validatePadding(Config.Skin.RebarSizeMargin);
-                Config.Skin.TabContentMargin = validatePadding(Config.Skin.TabContentMargin);
-                Config.Skin.TabSizeMargin = validatePadding(Config.Skin.TabSizeMargin);
-                using(IDLWrapper wrapper = new IDLWrapper(Config.Skin.TabImageFile)) {
-                    if(!wrapper.Available) Config.Skin.TabImageFile = "";
-                }
-                if(string.IsNullOrEmpty(Config.Skin.PlusButtonImageFile) || !File.Exists(Config.Skin.PlusButtonImageFile)) {
-                    Config.Skin.PlusButtonImageFile = "";
-                }
-                if(string.IsNullOrEmpty(Config.Skin.CloseButtonImageFile) || !File.Exists(Config.Skin.CloseButtonImageFile)) {
-                    Config.Skin.CloseButtonImageFile = "";
-                }
-                if(string.IsNullOrEmpty(Config.Skin.LockIconImageFile) || !File.Exists(Config.Skin.LockIconImageFile)) {
-                    Config.Skin.LockIconImageFile = "";
-                }
-                Config.Skin.CloseButtonImageOffsetX = QTUtility.ValidateMinMax(Config.Skin.CloseButtonImageOffsetX, -50, 50);
-                Config.Skin.CloseButtonImageOffsetY = QTUtility.ValidateMinMax(Config.Skin.CloseButtonImageOffsetY, -50, 50);
-                Config.Skin.LockIconImageOffsetX = QTUtility.ValidateMinMax(Config.Skin.LockIconImageOffsetX, -50, 50);
-                Config.Skin.LockIconImageOffsetY = QTUtility.ValidateMinMax(Config.Skin.LockIconImageOffsetY, -50, 50);
+                CheckSkin(Config.Skin);
                 Config.DragDrop.TabDropHoverTime = QTUtility.ValidateMinMax(Config.DragDrop.TabDropHoverTime, 100, 5000);
-                using(IDLWrapper wrapper = new IDLWrapper(Config.Skin.RebarImageFile)) {
-                    if(!wrapper.Available) Config.Skin.RebarImageFile = "";
-                }
                 if(Config.BBar.ButtonIndexes == null) {
                     Config.BBar.ButtonIndexes = new int[0];
                 }

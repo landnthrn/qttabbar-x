@@ -225,7 +225,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
     <value>https://github.com/indiff/qttabbar/blob/master/QTTabBar/Resources/wechat_pay.jpg</value>
   </data>
   <data name="ShortcutKeys_ActionNames" xml:space="preserve">
-    <value>Retour;Avant;Aller en arrière pour commencer;Aller en avant pour finir;Sélectionnez l'onglet suivant;Sélectionner l'onglet précédent;Sélectionnez le premier onglet;Select last tab;Sélectionner le dernier onglet;Ouvrir un nouvel onglet;Ouvrir une nouvelle fenêtre;Fusionner les onglets d'autres fenêtres;Fermer l'onglet actuel;Fermer tout sauf courant;Fermer à gauche;Fermer à droite;Fermer la fenêtre;Annuler fermeture;Cloner l'onglet actuel;Ouvrir le dossier actuel dans une nouvelle fenêtre;Verrouiller / déverrouiller courant;Tout verrouiller / déverrouiller;Parcourir le dossier;Créer un nouveau groupe;Ouvrir la boîte de dialogue des options;Afficher le menu de la barre d'outils;Afficher le menu de l'onglet actuel;Afficher le menu du groupe (barre de boutons);Afficher le menu des dossiers récents (barre de boutons);Afficher le menu de l'application utilisateur (barre de boutons);Afficher le menu des fichiers récents (barre de boutons);Créer un nouveau fichier vide;Créer un nouveau dossier;Copier le chemin des fichiers sélectionnés;Copier le nom des fichiers sélectionnés;Copier le chemin du dossier actuel;Copier le nom du dossier actuel;Vérifier MD5 des fichiers sélectionnés;Amenez la fenêtre au plus haut;Transparence +;Transparence -;Liste des fichiers ciblés;Barre de recherche ciblée (Explorateur);Zone de recherche ciblée (barre de boutons);Afficher le sous-dossier du menu astuces;Envoyer la fenêtre vers la barre des tâches;Concentrez la barre d'onglets;Trier les onglets par nom;Trier les onglets par chemin;Trier les onglets par dernière activation;Rien;Augmenter d'un niveau;Rafraîchir;Coller;Maximiser;Minimiser;Ouvrir dans un nouvel onglet;Ouvrir dans un nouvel onglet sans activer;Ouvrir dans une nouvelle fenêtre;Couper;Copie;Effacer;Propriétés;Copier le chemin;Copier le nom;Afficher la somme de contrôle;Fermer l'onglet;Fermer les onglets à gauche;Fermer les onglets à droite;Augmenter d'un niveau;Verrouiller;Afficher le menu contextuel;Ouvrir dans une nouvelle fenêtre;Cloner;Copier le chemin;Propriétés;Afficher le sous-répertoire du menu Astuce;Fermer tout sauf ça;Ouvrir CMD;Ouvrir les dossiers sélectionnés dans un nouvel onglet sans activer;Add to group</value>
+    <value>Retour;Avant;Aller en arrière pour commencer;Aller en avant pour finir;Sélectionnez l'onglet suivant;Sélectionner l'onglet précédent;Sélectionnez le premier onglet;Select last tab;Sélectionner le dernier onglet;Ouvrir un nouvel onglet;Ouvrir une nouvelle fenêtre;Fusionner les onglets d'autres fenêtres;Fermer l'onglet actuel;Fermer tout sauf courant;Fermer à gauche;Fermer à droite;Fermer la fenêtre;Annuler fermeture;Cloner l'onglet actuel;Ouvrir le dossier actuel dans une nouvelle fenêtre;Verrouiller / déverrouiller courant;Tout verrouiller / déverrouiller;Parcourir le dossier;Créer un nouveau groupe;Ouvrir la boîte de dialogue des options;Afficher le menu de la barre d'onglets;Afficher le menu de l'onglet actuel;Afficher le menu du groupe (barre de boutons);Afficher le menu des dossiers récents (barre de boutons);Afficher le menu de l'application utilisateur (barre de boutons);Afficher le menu des fichiers récents (barre de boutons);Créer un nouveau fichier vide;Créer un nouveau dossier;Copier le chemin des fichiers sélectionnés;Copier le nom des fichiers sélectionnés;Copier le chemin du dossier actuel;Copier le nom du dossier actuel;Vérifier MD5 des fichiers sélectionnés;Amenez la fenêtre au plus haut;Transparence +;Transparence -;Liste des fichiers ciblés;Barre de recherche ciblée (Explorateur);Zone de recherche ciblée (barre de boutons);Afficher le sous-dossier du menu astuces;Envoyer la fenêtre vers la barre des tâches;Concentrez la barre d'onglets;Trier les onglets par nom;Trier les onglets par chemin;Trier les onglets par dernière activation;Rien;Augmenter d'un niveau;Rafraîchir;Coller;Maximiser;Minimiser;Ouvrir dans un nouvel onglet;Ouvrir dans un nouvel onglet sans activer;Ouvrir dans une nouvelle fenêtre;Couper;Copie;Effacer;Propriétés;Copier le chemin;Copier le nom;Afficher la somme de contrôle;Fermer l'onglet;Fermer les onglets à gauche;Fermer les onglets à droite;Augmenter d'un niveau;Verrouiller;Afficher le menu contextuel;Ouvrir dans une nouvelle fenêtre;Cloner;Copier le chemin;Propriétés;Afficher le sous-répertoire du menu Astuce;Fermer tout sauf ça;Ouvrir CMD;Ouvrir les dossiers sélectionnés dans un nouvel onglet sans activer;Add to group</value>
   </data>
   <data name="ShortcutKeys_Groups" xml:space="preserve">
     <value>QTTabBar-X;{0} (Plugin)</value>
@@ -272,7 +272,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Tab look;Redesigned;Original;If a custom tab image is used, it will override the chosen option here.</value>
+    <value>Apparence des onglets;Repensée;Originale;Une image d'onglet personnalisée remplace le choix fait ici.</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:</value>
@@ -314,16 +314,13 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
     <value>Show what is in zip files</value>
   </data>
   <data name="TabBar_TabColor" xml:space="preserve">
-    <value>Tab color;Remove color;Custom...;Move tab;Move to first;Move to last</value>
+    <value>Couleur de l'onglet;Supprimer la couleur;Personnalisée...;Déplacer l'onglet;Placer en premier;Placer en dernier</value>
   </data>
   <data name="ColorPicker" xml:space="preserve">
-    <value>Choose a color;Hex:;Red:;Green:;Blue:</value>
+    <value>Choisir une couleur;Hex :;Rouge :;Vert :;Bleu :;Opacité :</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Colors of single tabs;Right-click a tab to give it a color. The color is remembered for the folder.;Style:;Whole tab;Fades up from the bottom;Circle next to the folder icon;Colors in the menu:;Add color;Remove;New color</value>
-  </data>
-  <data name="Options_ToolbarColorStyle" xml:space="preserve">
-    <value>Whole toolbar;Fades up from the bottom</value>
+    <value>Couleurs du menu « Couleur de l'onglet »;Faites un clic droit sur un onglet pour lui donner une couleur.;Faites glisser pour changer l'ordre;Ajouter une couleur;Supprimer;Nouvelle couleur;Couleurs :;Mémoriser la couleur pour le dossier;Si cette option est désactivée, la couleur appartient à l'onglet et disparaît quand il est fermé.;Couleur pour tous les onglets;Colorer les onglets qui n'ont pas leur propre couleur;Intensité supplémentaire des couleurs sur l'onglet actif, en pourcentage :</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>
@@ -336,5 +333,8 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
   </data>
   <data name="BatchRename" xml:space="preserve">
     <value>Batch rename;Find:;Replace with:;Match case;Regular expression;Also change the file extension;New name:;First number:;Leave it empty to keep the names. # becomes a number, ### a number with 3 digits. "Trip ###" makes Trip 001, Trip 002...;Letters:;Keep as they are;lowercase;UPPERCASE;First Letters Big;Rename:;Only the {0} selected;Files;Folders;Also in subfolders;Undo;Rename;This regular expression isn't valid.;{0} of {1} will be renamed.;{0} can't be renamed.;Only the first {0} are shown.;Not a valid name;Name is too long;Name is already used;Didn't work;Rename {0} items now?;{0} renamed.;{0} got their old name back.;This only works in a normal folder.</value>
+  </data>
+  <data name="Options_Appearance" xml:space="preserve">
+    <value>Apparence générale;Adapter les couleurs du texte au mode clair ou sombre;Ce fichier ne contient aucun thème QTTabBar.;Couleur :;Style :;S'estompe vers le haut;S'estompe vers le bas;S'estompe vers la gauche;S'estompe vers la droite;Cercle à côté de l'icône du dossier;Arrière-plan :;Automatique, selon le mode clair ou sombre;Aucun;Couleur;Image;Toute la barre;Image :;Opacité en pourcentage :;Ajustement :;Bords qui ne s'étirent pas :;Largeur :;Selon le nom, entre le minimum et le maximum;Toujours le maximum;Actif;Inactif;Au survol;Ombre du texte;Tout l'onglet;Espace autour de l'icône et du nom :;Chevauchement avec l'onglet suivant, en pixels :;Seules les parties visibles de l'image sont cliquables;Couleur au survol :;Un thème importé est utilisé après Appliquer ou OK.;Images des onglets;Arrière-plan de la barre d'onglets;Arrière-plan de la barre de boutons;Texte de la barre de boutons</value>
   </data>
 </root>

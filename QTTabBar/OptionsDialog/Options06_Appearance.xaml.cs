@@ -16,15 +16,10 @@
 //    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
 
 
+using System.Collections.Generic;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using Color = System.Drawing.Color;
-using Image = System.Windows.Controls.Image;
-using Point = System.Windows.Point;
-using Rectangle = System.Windows.Shapes.Rectangle;
 
 namespace QTTabBarLib {
     internal partial class Options06_Appearance : OptionsDialogTab {
@@ -42,10 +37,13 @@ namespace QTTabBarLib {
         public Options06_Appearance() {
             WpfResourceLoader.LoadComponent(this, "optionsdialog/options06_appearance.xaml");
 
-            // Took me forever to figure out that this was necessary.  Why isn't this the default?!!
-            // Bindings in context menus won't work without this.
-            NameScope.SetNameScope(ctxTabTextColor, NameScope.GetNameScope(this));
-            NameScope.SetNameScope(ctxShadowTextColor, NameScope.GetNameScope(this));
+            ListBoxRows rows = new ListBoxRows(lstTabColors);
+            rows.Drop = (landing, moving, copy) => {
+                List<TabColor> colors = WorkingConfig.skin.TabColors;
+                RowMoves.Move(moving, row => colors, colors, landing.Index);
+                lstTabColors.Items.Refresh();
+                rows.MarkOnly(moving);
+            };
         }
 
         private BackgroundPicture savedPicture;
@@ -62,12 +60,6 @@ namespace QTTabBarLib {
             pnlBackgroundPicture.DataContext = new BackgroundPicture();
         }
 
-        public static Color GetMenuItemColor(MenuItem item)
-        {
-            var rect = (Rectangle)item.Tag;
-            ColorDialogEx cd = new ColorDialogEx { Color = (System.Drawing.Color)rect.Tag };
-            return cd.Color;
-        }
         public override void CommitConfig()
         {
             BackgroundPicture picture = (BackgroundPicture)pnlBackgroundPicture.DataContext;
@@ -80,79 +72,43 @@ namespace QTTabBarLib {
                 }
             }
 
-            /*var oldSkin = new Config._Skin();
-            var activeColor = GetMenuItemColor(miTabTextActiveColor);
-            var inactiveColor = GetMenuItemColor(miTabTextInactiveColor);
-            var hotColor = GetMenuItemColor(miTabTextHotColor);
-            var barColor = GetMenuItemColor(miToolBarTextColor);
-            if (
-                !activeColor.Equals(oldSkin.TabTextActiveColor) ||
-                !inactiveColor.Equals(oldSkin.TabShadInactiveColor) ||
-                !hotColor.Equals(oldSkin.TabTextHotColor) ||
-                !barColor.Equals(oldSkin.ToolBarTextColor) 
-                )
-            {
-                Config.Skin.SkinAutoColorChangeClose = true;
-                WorkingConfig.skin.SkinAutoColorChangeClose = true;
-            }*/
-            // Not needed; everything is done through bindings
         }
 
-        private void btnShadTextColor_OnChecked(object sender, RoutedEventArgs e) {
-            var button = ((ToggleButton)sender);
-            ContextMenu menu = button.ContextMenu;
-            foreach(MenuItem mi in menu.Items) {
-                mi.Icon = new Image { Source = ConvertToBitmapSource((Rectangle)mi.Tag) };
-            }
-            // Yeah, this is necessary even with the IsChecked <=> IsOpen binding.
-            // Not sure why.
-            menu.PlacementTarget = button;
-            menu.Placement = PlacementMode.Bottom;
-            menu.IsOpen = true;
-        }
-
-        private void miColorMenuEntry_OnClick(object sender, RoutedEventArgs e) {
-            var mi = (MenuItem)sender;
-            var rect = (Rectangle)mi.Tag;
-            ColorDialogEx cd = new ColorDialogEx { Color = (System.Drawing.Color)rect.Tag };
-            if(System.Windows.Forms.DialogResult.OK == cd.ShowDialog()) {
-                rect.Tag = cd.Color;
-            }
-        }
-
-        private void btnColorChoose_Click(object sender, RoutedEventArgs e) {
-            Button button = (Button)sender;
-            ColorDialogEx cd = new ColorDialogEx { Color = (System.Drawing.Color)button.Tag };
-            if(System.Windows.Forms.DialogResult.OK == cd.ShowDialog()) {
-                button.Tag = cd.Color;
-            }
-        }
-		
-
-        private void btnTabColor_Click(object sender, RoutedEventArgs e) {
-            Button button = (Button)sender;
-            System.Drawing.Color color = ColorPickerWindow.Pick((System.Drawing.Color)button.Tag,
-                    new System.Windows.Interop.WindowInteropHelper(Window.GetWindow(this)).Handle);
-            if(!color.IsEmpty) button.Tag = color;
+        // the color is in the tag of the button, which is bound to the setting.
+        private void btnColorWithOpacity_Click(object sender, RoutedEventArgs e) {
+            PickColor((Button)sender, true);
         }
 
         private void btnAddTabColor_Click(object sender, RoutedEventArgs e) {
-            WorkingConfig.skin.TabColors.Add(new TabColor {
-                Name = QTUtility.TextResourcesDic["Options_TabColors"][9],
-                Color = System.Drawing.Color.Gray
-            });
-            itcTabColors.Items.Refresh();
+            WorkingConfig.skin.TabColors.Add(new TabColor(QTUtility.TextResourcesDic["Options_TabColors"][5],
+                    System.Drawing.Color.FromArgb(175, 128, 128, 128)));
+            lstTabColors.Items.Refresh();
         }
 
         private void btnRemoveTabColor_Click(object sender, RoutedEventArgs e) {
             WorkingConfig.skin.TabColors.Remove((TabColor)((Button)sender).DataContext);
-            itcTabColors.Items.Refresh();
+            lstTabColors.Items.Refresh();
         }
 
-        private void btnImportSkin_Click(object sender, RoutedEventArgs e)
-        {
-            // 导入皮肤.
-            System.Windows.MessageBox.Show("双击注册表可以直接导入");
+        private void btnImportSkin_Click(object sender, RoutedEventArgs e) {
+            using(System.Windows.Forms.OpenFileDialog dialog = new System.Windows.Forms.OpenFileDialog()) {
+                dialog.Filter = "Registry file (*.reg)|*.reg";
+                dialog.RestoreDirectory = true;
+                if(System.Windows.Forms.DialogResult.OK != dialog.ShowDialog()) return;
+                try {
+                    IDictionary<string, object> values = RegFileReader.Read(File.ReadAllText(dialog.FileName), RegConst.Root_Config_Skin);
+                    if(values.Count > 0) {
+                        WorkingConfig.skin = ConfigManager.MakeSkin(values);
+                        DataContext = WorkingConfig.skin;
+                        return;
+                    }
+                }
+                catch(System.Exception ex) {
+                    QTUtility2.MakeErrorLog(ex, "importing a skin");
+                }
+                MessageBox.Show(QTUtility.TextResourcesDic["Options_Appearance"][2],
+                        QTUtility.TextResourcesDic["OptionsDialog"][3], MessageBoxButton.OK, MessageBoxImage.Hand);
+            }
         }
 
         private void btnExportSkin_Click(object sender, RoutedEventArgs e)
@@ -169,23 +125,6 @@ namespace QTTabBarLib {
                     RegFileWriter.Export(RegConst.Root_Config_Skin, sf.FileName);
                 }
             }
-        }
-
-
-
-
-        // Draws a control to a bitmap
-        private static BitmapSource ConvertToBitmapSource(UIElement element) {
-            var target = new RenderTargetBitmap((int)(element.RenderSize.Width), (int)(element.RenderSize.Height), 96, 96, PixelFormats.Pbgra32);
-            var brush = new VisualBrush(element);
-            var visual = new DrawingVisual();
-            var drawingContext = visual.RenderOpen();
-
-            drawingContext.DrawRectangle(brush, null, new Rect(new Point(0, 0),
-                new Point(element.RenderSize.Width, element.RenderSize.Height)));
-            drawingContext.Close();
-            target.Render(visual);
-            return target;
         }
     }
 }

@@ -752,8 +752,19 @@ namespace QTTabBarLib {
             }
         }
 
-        private void DrawColoredBackground(Graphics g, Color color, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
-            if(color.IsEmpty || Config.Skin.TabColorStyle == TabColors.StyleCircle || rctItem.Width <= 2 || rctItem.Height <= 2) {
+        // a color of the tab itself goes before the one for all tabs. the circle leaves the tab as it is.
+        private static Color GetTabColor(QTabItem tab, bool selected, out int style) {
+            Color color = tab.TabColor;
+            style = Config.Skin.TabColorStyle;
+            if(color.IsEmpty || style == TabColors.StyleCircle) {
+                color = Config.Skin.UseAllTabsColor ? Config.Skin.AllTabsColor : Color.Empty;
+                style = Config.Skin.AllTabsColorStyle;
+            }
+            return color.IsEmpty || !selected ? color : TabColors.Strengthen(color, Config.Skin.ActiveTabColorStrength);
+        }
+
+        private void DrawColoredBackground(Graphics g, Color color, int style, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
+            if(color.IsEmpty || rctItem.Width <= 2 || rctItem.Height <= 2) {
                 DrawBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index);
             }
             else if(!fVisualStyle && tabImages != null) {
@@ -761,19 +772,18 @@ namespace QTTabBarLib {
                     using(Graphics tabGraphics = Graphics.FromImage(tab)) {
                         DrawBackground(tabGraphics, bSelected, fHot, new Rectangle(Point.Empty, rctItem.Size), edges, fVisualStyle, index);
                     }
-                    TabColors.Tint(tab, color, bSelected);
+                    TabColors.Tint(tab, color, style);
                     g.DrawImage(tab, rctItem);
                 }
             }
-            else if(!Config.Skin.UseTabSkin && !Config.Skin.OriginalTabLook) {
-                // the outline stays on top.
-                TabColors.Paint(g, rctItem, color, bSelected);
-                DrawBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index);
-            }
             else {
-                // inside of the edges.
-                DrawBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index);
-                TabColors.Paint(g, Rectangle.Inflate(rctItem, -1, -1), color, bSelected);
+                // where a color fades out, the active tab looks like the others. otherwise there would be white in it.
+                bool lookSelected = bSelected && !TabColors.IsFade(style);
+                bool onlyOutline = !Config.Skin.UseTabSkin && !Config.Skin.OriginalTabLook;
+                // the outline stays on top, other looks have the color inside of their edges.
+                if(onlyOutline) TabColors.Fill(g, rctItem, color, style);
+                DrawBackground(g, lookSelected, fHot, rctItem, edges, fVisualStyle, index);
+                if(!onlyOutline) TabColors.Fill(g, Rectangle.Inflate(rctItem, -1, -1), color, style);
             }
         }
 
@@ -1077,7 +1087,9 @@ namespace QTTabBarLib {
                 }
                 Rectangle contentRect = ApplyContentMargins(rctItem);
                 textRect = ApplyContentMargins(textRect);
-                DrawColoredBackground(g, baseTabItem.TabColor, bSelected, fHot, rctItem, baseTabItem.Edge, fVisualStyle, index);
+                int colorStyle;
+                Color tabColor = GetTabColor(baseTabItem, bSelected, out colorStyle);
+                DrawColoredBackground(g, tabColor, colorStyle, bSelected, fHot, rctItem, baseTabItem.Edge, fVisualStyle, index);
                 int tabPosYHalfTabHeight = (rctItem.Height - ScaleDpi(0x10)) / 2; // ��ǩY����� 10 ���ص�һ��
                 tabPosYHalfTabHeight = (contentRect.Height - ScaleDpi(0x10)) / 2;
                 // QTUtility2.log("draw folder image " + fDrawFolderImg +  " baseTabItem.ImageKey " + baseTabItem.ImageKey );
@@ -1193,7 +1205,7 @@ namespace QTTabBarLib {
                 Font titleFont = (bSelected && fActiveTxtBold)
                         ? (baseTabItem.Underline ? fntBold_Underline : fntBold)
                         : (baseTabItem.Underline ? fnt_Underline : Font);
-                Color titleColor = TabColors.TextOn(baseTabItem.TabColor, GetTabTextColor(bSelected, fHot), bSelected);
+                Color titleColor = TabColors.TextOn(tabColor, colorStyle, GetTabTextColor(bSelected, fHot));
                 if(ShouldDrawTextShadow(bSelected, fHot)) {
                     DrawTextWithShadow(g,
                         baseTabItem.Text,
@@ -1913,7 +1925,8 @@ namespace QTTabBarLib {
         }
 
         protected override void OnPaintBackground(PaintEventArgs e) {
-            if(FluentGlassManager.SuppressManagedBackground) {
+            // the tab bar paints what is behind the tabs, also on glass.
+            if(FluentGlassManager.SuppressManagedBackground && !(Parent is QTTabBarClass)) {
                 return;
             }
 

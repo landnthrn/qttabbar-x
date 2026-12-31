@@ -15,7 +15,7 @@
 //    You should have received a copy of the GNU General Public License
 //    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
 
-using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using QTTabBarLib;
@@ -23,14 +23,14 @@ using QTTabBarLib;
 namespace QTTabBar.Tests {
     [TestClass]
     public class MovedTabsTests {
-        private static readonly KeyValuePair<string, bool>[] Tabs = {
-            new KeyValuePair<string, bool>(@"C:\A", true),
-            new KeyValuePair<string, bool>(@"C:\B", false),
-            new KeyValuePair<string, bool>(@"C:\A", false)
+        private static readonly MovedTab[] Tabs = {
+            new MovedTab { Path = @"C:\A", Locked = true, Color = Color.FromArgb(175, 1, 2, 3) },
+            new MovedTab { Path = @"C:\B" },
+            new MovedTab { Path = @"C:\A" }
         };
 
         [TestMethod]
-        public void OrderLocksAndDuplicatesAreKept() {
+        public void OrderLocksColorsAndDuplicatesAreKept() {
             CollectionAssert.AreEqual(Tabs, MovedTabs.Read(MovedTabs.Write(Tabs), @"c:\a\"));
         }
 

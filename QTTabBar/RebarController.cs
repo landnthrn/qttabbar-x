@@ -16,13 +16,9 @@
 //    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
 
 using System;
-using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using System.Windows.Forms.VisualStyles;
 using BandObjectLib;
 using Microsoft.Win32;
 using QTTabBarLib.Interop;
@@ -41,11 +37,10 @@ namespace QTTabBarLib {
         private QTTabBarClass tabbar;
         private IOleCommandTarget bandObjectSite;
         private IntPtr ExplorerHandle;
-        private TextureBrush textureBrushRebar; 
-        private Bitmap bmpRebar;
+        private readonly BarBackground.Painter tabBarBackground = new BarBackground.Painter();
+        private readonly BarBackground.Painter buttonBarBackground = new BarBackground.Painter();
         private NativeWindowController rebarController;
         private NativeWindowController menuController;
-        private int DefaultRebarCOLORREF = -1;
         private bool MenuHasFocus;
         private bool? defaultRebarBandBorders;
         private bool? defaultTabBandChildEdge;
@@ -107,22 +102,9 @@ namespace QTTabBarLib {
                 }
             }
 
-            if(UseSolidColor && !FluentGlassManager.Enabled) {
-                if(DefaultRebarCOLORREF == -1) {
-                    DefaultRebarCOLORREF = (int)PInvoke.SendMessage(Handle, RB.GETBKCOLOR, IntPtr.Zero, IntPtr.Zero);
-                }
-                int num2 = QTUtility2.MakeCOLORREF(Config.Skin.RebarColor);
-                PInvoke.SendMessage(Handle, RB.SETBKCOLOR, IntPtr.Zero, (IntPtr)num2);
-            }
-
             EnsureMenuBarIsCorrect();
             RefreshFluentRebarLayout();
             BeginFluentGlassAttachRetry();
-        }
-
-        // false when the color fades out towards the top.
-        internal static bool UseSolidColor {
-            get { return Config.Skin.UseRebarBGColor && Config.Skin.RebarColorStyle == 0; }
         }
 
         private void BeginFluentGlassAttachRetry() {
@@ -264,40 +246,6 @@ namespace QTTabBarLib {
             }
         }
 
-        private void CreateRebarImage() {
-            if(bmpRebar != null) {
-                bmpRebar.Dispose();
-                bmpRebar = null;
-            }
-            if(textureBrushRebar != null) {
-                textureBrushRebar.Dispose();
-                textureBrushRebar = null;
-            }
-            if (!File.Exists(Config.Skin.RebarImageFile)) {
-                // 加载默认的背景图
-                bmpRebar = Resources_Image.imgRebar;
-                textureBrushRebar = new TextureBrush(bmpRebar);
-            } else
-            {
-                try
-                {
-                    using (Bitmap bitmap = new Bitmap(Config.Skin.RebarImageFile))
-                    {
-                        bmpRebar = new Bitmap(bitmap, bitmap.Size);
-                        textureBrushRebar = new TextureBrush(bmpRebar);
-                        if (Path.GetExtension(Config.Skin.RebarImageFile).PathEquals(".bmp"))
-                        {
-                            bmpRebar.MakeTransparent(Color.Magenta);
-                        }
-                    }
-                }
-                catch(Exception ex)
-                {
-                    QTUtility2.MakeErrorLog(ex, "RebarController CreateRebarImage");
-                }
-            }
-            
-        }
         /**
          * 确认按钮栏是否正确
          */
@@ -422,34 +370,13 @@ namespace QTTabBarLib {
         /// </summary>
         public void RefreshBG() {
             RefreshFluentRebarLayout();
-            if(FluentGlassManager.Enabled) {
-                if(DefaultRebarCOLORREF != -1) {
-                    PInvoke.SendMessage(Handle, RB.SETBKCOLOR, IntPtr.Zero, (IntPtr)DefaultRebarCOLORREF);
-                    DefaultRebarCOLORREF = -1;
-                }
-            }
-            else if(UseSolidColor) {
-                // Save the default color and set the new one
-                if(DefaultRebarCOLORREF == -1) {
-                    DefaultRebarCOLORREF = (int)PInvoke.SendMessage(Handle, RB.GETBKCOLOR, IntPtr.Zero, IntPtr.Zero);
-                }
-                int c = QTUtility2.MakeCOLORREF(Config.Skin.RebarColor);
-                PInvoke.SendMessage(Handle, RB.SETBKCOLOR, IntPtr.Zero, (IntPtr)c);
-            }
-            else if(DefaultRebarCOLORREF != -1) {
-                // Restore the default BG color
-                PInvoke.SendMessage(Handle, RB.SETBKCOLOR, IntPtr.Zero, (IntPtr)DefaultRebarCOLORREF);
-                DefaultRebarCOLORREF = -1;
-            }
+            tabBarBackground.Refresh();
+            buttonBarBackground.Refresh();
 
             // Refresh the rebar
             IntPtr hWnd = PInvoke.GetWindowLongPtr(Handle, -8);
             if(hWnd != IntPtr.Zero) {
                 PInvoke.RedrawWindow(hWnd, IntPtr.Zero, IntPtr.Zero, 0x289);
-            }
-            // 修复刷新图片空图片情况报错
-            if(Config.Skin.UseRebarImage && Config.Skin.RebarImageFile.Length > 0 && File.Exists( Config.Skin.RebarImageFile ) ) {
-                CreateRebarImage();
             }
         }
 
@@ -509,137 +436,40 @@ namespace QTTabBarLib {
                 return true;
             }
 
-            if(m.Msg == WM.ERASEBKGND && (Config.Skin.UseRebarBGColor || Config.Skin.UseRebarImage)) {
-                bool fFilled = false;
-                using(Graphics graphics = Graphics.FromHdc(m.WParam)) {
-                    RECT rect;
-                    PInvoke.GetWindowRect(Handle, out rect);
-                    Rectangle rectRebar = new Rectangle(0, 0, rect.Width, rect.Height);
-
-                    // Fill the Rebar background color
-                    if(Config.Skin.UseRebarBGColor && !UseSolidColor) {
-                        rebarController.DefWndProc(ref m);
-                        TabColors.PaintFade(graphics, rectRebar, Config.Skin.RebarColor);
-                        fFilled = true;
-                    }
-                    else if(Config.Skin.UseRebarBGColor) {
-                        using(SolidBrush brush = new SolidBrush(Config.Skin.RebarColor)) {
-                            graphics.FillRectangle(brush, rectRebar);
-                            fFilled = true;
-                        }
-                    }
-                    else if(Config.Skin.RebarStretchMode == StretchMode.Real) {
-                        rebarController.DefWndProc(ref m);
-                    }
-
-                    // Draw the Rebar image
-                    if(VisualStyleRenderer.IsSupported && Config.Skin.UseRebarImage && Config.Skin.RebarImageFile.Length > 0) {
-                        if(bmpRebar == null) {
-                            CreateRebarImage();
-                        }
-                        if(bmpRebar != null) {
-                            List<Rectangle> rectTargets = new List<Rectangle>();
-                            if(Config.Skin.RebarImageSeperateBars) {
-                                int bandCount = (int)PInvoke.SendMessage(rebarController.Handle, RB.GETBANDCOUNT, IntPtr.Zero, IntPtr.Zero);
-                                graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                                RECT rectBand = new RECT();
-                                RECT rectMargin = new RECT();
-                                for(int i = 0; i < bandCount; i++) {
-                                    if(PInvoke.SendMessage(rebarController.Handle, RB.GETRECT, (IntPtr)i, ref rectBand) == IntPtr.Zero) {
-                                        continue;
-                                    }
-                                    PInvoke.SendMessage(rebarController.Handle, RB.GETBANDBORDERS, (IntPtr)i, ref rectMargin);
-                                    rectBand.left -= !QTUtility.IsXP ? 4 : rectMargin.left;
-                                    rectBand.top -= rectMargin.top;
-                                    rectBand.right += rectMargin.right;
-                                    rectBand.bottom += rectMargin.bottom;
-                                    rectTargets.Add(rectBand.ToRectangle());
-                                }
-                            }
-                            else {
-                                rectTargets.Add(rectRebar);
-                            }
-
-                            foreach(Rectangle destRect in rectTargets) {
-                                switch(Config.Skin.RebarStretchMode) {
-                                    case StretchMode.Real:
-                                        Rectangle rectDest2 = new Rectangle(new Point(0, 0), destRect.Size);
-                                        Rectangle rectBmp = new Rectangle(new Point(0, 0), bmpRebar.Size);
-                                        rectBmp.Intersect(rectDest2);
-                                        rectDest2.Intersect(rectBmp);
-                                        rectDest2.Offset(destRect.Location);
-                                        graphics.DrawImage(bmpRebar, rectDest2, rectBmp, GraphicsUnit.Pixel);
-                                        break;
-                                        
-                                    case StretchMode.Tile:
-                                        textureBrushRebar = textureBrushRebar ?? new TextureBrush(bmpRebar);
-                                        textureBrushRebar.TranslateTransform(destRect.X, destRect.Y);
-                                        graphics.FillRectangle(textureBrushRebar, destRect);
-                                        textureBrushRebar.ResetTransform();
-                                        break;
-
-                                    default: // Full
-                                        // todo: make this a function
-                                        graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                                        Padding margin = Config.Skin.RebarSizeMargin;
-                                        int left = margin.Left;
-                                        int top = margin.Top;
-                                        int right = margin.Right;
-                                        int bottom = margin.Bottom;
-                                        int vertical = margin.Vertical;
-                                        int horizontal = margin.Horizontal;
-                                        int width = bmpRebar.Width;
-                                        int height = bmpRebar.Height;
-                                        Rectangle[] dstRects = new Rectangle[] {
-                                            new Rectangle(destRect.X, destRect.Y, left, top),
-                                            new Rectangle(destRect.X + left, destRect.Y, destRect.Width - horizontal, top), 
-                                            new Rectangle(destRect.Right - right, destRect.Y, right, top), 
-                                            new Rectangle(destRect.X, destRect.Y + top, left, destRect.Height - vertical), 
-                                            new Rectangle(destRect.X + left, destRect.Y + top, destRect.Width - horizontal, destRect.Height - vertical), 
-                                            new Rectangle(destRect.Right - right, destRect.Y + top, right, destRect.Height - vertical),
-                                            new Rectangle(destRect.X, destRect.Bottom - bottom, left, bottom), 
-                                            new Rectangle(destRect.X + left, destRect.Bottom - bottom, destRect.Width - horizontal, bottom),
-                                            new Rectangle(destRect.Right - right, destRect.Bottom - bottom, right, bottom)
-                                        };
-                                        Rectangle[] srcRects = new Rectangle[] {
-                                            new Rectangle(0, 0, left, top),
-                                            new Rectangle(left, 0, width - horizontal, top),
-                                            new Rectangle(width - right, 0, right, top),
-                                            new Rectangle(0, top, left, height - vertical),
-                                            new Rectangle(left, top, width - horizontal, height - vertical),
-                                            new Rectangle(width - right, top, right, height - vertical),
-                                            new Rectangle(0, height - bottom, left, bottom),
-                                            new Rectangle(left, height - bottom, width - horizontal, bottom),
-                                            new Rectangle(width - right, height - bottom, right, bottom),                                
-                                        };
-                                        for(int i = 0; i < 9; i++) {
-                                            graphics.DrawImage(bmpRebar, dstRects[i], srcRects[i], GraphicsUnit.Pixel);
-                                        }
-                                        break;
-                                }   
-                            }
-                            fFilled = true;
-                        }
-                    }
-                }
-                if(fFilled) {
-                    m.Result = (IntPtr)1;
-                    return true;
-                }
+            if(m.Msg == WM.ERASEBKGND && !BarBackground.IsAskingRebar) {
+                rebarController.DefWndProc(ref m);
+                PaintAroundBars(m.WParam);
+                m.Result = (IntPtr)1;
+                return true;
             }
             return false;
         }
 
+        // every bar paints its own background. this is for the menu bar, and for the few pixels around the bars.
+        private void PaintAroundBars(IntPtr dc) {
+            const int border = 4;
+            using(Graphics g = Graphics.FromHdc(dc)) {
+                int count = (int)PInvoke.SendMessage(Handle, RB.GETBANDCOUNT, IntPtr.Zero, IntPtr.Zero);
+                for(int i = 0; i < count; i++) {
+                    RECT rect = new RECT();
+                    if(PInvoke.SendMessage(Handle, RB.GETRECT, (IntPtr)i, ref rect) == IntPtr.Zero) continue;
+                    Rectangle band = rect.ToRectangle();
+                    if(band.Width <= 0 || band.Height <= 0) continue;
+                    REBARBANDINFO info = new REBARBANDINFO();
+                    info.cbSize = Marshal.SizeOf(info);
+                    info.fMask = RBBIM.CHILD;
+                    PInvoke.SendMessage(Handle, RB.GETBANDINFO, (IntPtr)i, ref info);
+                    Rectangle area = Rectangle.FromLTRB(band.Left - border, band.Top, band.Right, band.Bottom);
+                    if(info.hwndChild == tabbar.Handle) tabBarBackground.Paint(g, area, Config.Skin.TabBarBackground);
+                    else buttonBarBackground.Paint(g, area, Config.Skin.ButtonBarBackground);
+                }
+            }
+        }
+
         public void Dispose() {
             StopFluentApplyTimer();
-            if(bmpRebar != null) {
-                bmpRebar.Dispose();
-                bmpRebar = null;
-            }
-            if(textureBrushRebar != null) {
-                textureBrushRebar.Dispose();
-                textureBrushRebar = null;
-            }
+            tabBarBackground.Dispose();
+            buttonBarBackground.Dispose();
         }
     }
 }

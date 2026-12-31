@@ -17,21 +17,32 @@
 
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Globalization;
 using System.Linq;
 
 namespace QTTabBarLib {
-    // the tabs that go to a new window that is about to open, with their locks. the first one is the folder
-    // the window opens with. windows can be separate processes, so they are handed over as plain texts.
+    internal struct MovedTab {
+        public string Path;
+        public bool Locked;
+        public Color Color;     // empty when colors are remembered for the folder
+    }
+
+    // the tabs that go to a new window that is about to open. the first one is the folder the window opens with.
+    // windows can be separate processes, so they are handed over as plain texts.
     internal static class MovedTabs {
-        internal static string[] Write(IEnumerable<KeyValuePair<string, bool>> tabs) {
-            return tabs.Select(tab => (tab.Value ? "1" : "0") + tab.Key).ToArray();
+        internal static string[] Write(IEnumerable<MovedTab> tabs) {
+            return tabs.Select(tab => (tab.Locked ? "1" : "0") + tab.Color.ToArgb().ToString("X8") + tab.Path).ToArray();
         }
 
         // none if they were meant for another window.
-        internal static List<KeyValuePair<string, bool>> Read(string[] saved, string openedWith) {
-            List<KeyValuePair<string, bool>> tabs = (saved ?? new string[0]).Where(text => text.Length > 1)
-                    .Select(text => new KeyValuePair<string, bool>(text.Substring(1), text[0] == '1')).ToList();
-            if(tabs.Count > 0 && !Same(tabs[0].Key, openedWith)) tabs.Clear();
+        internal static List<MovedTab> Read(string[] saved, string openedWith) {
+            List<MovedTab> tabs = (saved ?? new string[0]).Where(text => text.Length > 9).Select(text => {
+                int color;
+                int.TryParse(text.Substring(1, 8), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out color);
+                return new MovedTab { Path = text.Substring(9), Locked = text[0] == '1', Color = color == 0 ? Color.Empty : Color.FromArgb(color) };
+            }).ToList();
+            if(tabs.Count > 0 && !Same(tabs[0].Path, openedWith)) tabs.Clear();
             return tabs;
         }
 

@@ -12,14 +12,15 @@ namespace QTTabBarLib {
         // hue is 0-360, the other two 0-1.
         private double hue, saturation, brightness;
         private Color color;
+        private byte opacity = 255;
         private bool updating;
 
-        private ColorPickerWindow(System.Drawing.Color start, IntPtr owner) {
+        private ColorPickerWindow(System.Drawing.Color start, IntPtr owner, bool withOpacity) {
             WpfResourceLoader.LoadComponent(this, "colorpickerwindow.xaml");
             OptionsDialog.ApplyColors(this, QTUtility.InNightMode);
             new WindowInteropHelper(this).Owner = owner;
             DependencyPropertyDescriptor value = DependencyPropertyDescriptor.FromProperty(Spinner.ValueProperty, typeof(Spinner));
-            Spinner[] spinners = { spnRed, spnGreen, spnBlue };
+            Spinner[] spinners = { spnRed, spnGreen, spnBlue, spnOpacity };
             foreach(Spinner spinner in spinners) {
                 value.AddValueChanged(spinner, spinner_ValueChanged);
             }
@@ -34,14 +35,17 @@ namespace QTTabBarLib {
                 txtHex.Focus();
                 txtHex.SelectAll();
             };
+            if(withOpacity) opacity = Math.Max((byte)3, start.A);
+            else opacityFrame.Visibility = lblOpacity.Visibility = spnOpacity.Visibility = Visibility.Collapsed;
             SetColor(Color.FromRgb(start.R, start.G, start.B), null);
         }
 
         // the chosen color, or the empty one after cancel.
-        public static System.Drawing.Color Pick(System.Drawing.Color start, IntPtr owner) {
-            ColorPickerWindow window = new ColorPickerWindow(start.IsEmpty ? AccentColor.Current : start, owner);
+        public static System.Drawing.Color Pick(System.Drawing.Color start, IntPtr owner, bool withOpacity) {
+            if(start.IsEmpty) start = System.Drawing.Color.FromArgb(withOpacity ? 175 : 255, AccentColor.Current);
+            ColorPickerWindow window = new ColorPickerWindow(start, owner, withOpacity);
             if(window.ShowDialog() != true) return System.Drawing.Color.Empty;
-            return System.Drawing.Color.FromArgb(window.color.R, window.color.G, window.color.B);
+            return System.Drawing.Color.FromArgb(window.opacity, window.color.R, window.color.G, window.color.B);
         }
 
         private void SetColor(Color newColor, object source) {
@@ -58,7 +62,10 @@ namespace QTTabBarLib {
             updating = true;
             color = newColor;
             fullColor.Fill = new SolidColorBrush(FromHsv(hue, 1, 1));
-            preview.Background = new SolidColorBrush(color);
+            preview.Background = new SolidColorBrush(Color.FromArgb(opacity, color.R, color.G, color.B));
+            opaqueEnd.Color = color;
+            clearEnd.Color = Color.FromArgb(0, color.R, color.G, color.B);
+            Canvas.SetTop(opacityMark, (1 - opacity / 255.0) * opacities.Height);
             Canvas.SetLeft(shadeMark, saturation * shades.Width);
             Canvas.SetTop(shadeMark, (1 - brightness) * shades.Height);
             Canvas.SetTop(hueMark, hue / 360 * hues.Height);
@@ -67,6 +74,7 @@ namespace QTTabBarLib {
                 spnRed.Value = color.R;
                 spnGreen.Value = color.G;
                 spnBlue.Value = color.B;
+                spnOpacity.Value = (int)Math.Round(opacity / 2.55);
             }
             updating = false;
         }
@@ -89,6 +97,11 @@ namespace QTTabBarLib {
             if(!area.IsMouseCaptured) return;
             Point point = e.GetPosition(area);
             double x = Math.Max(0, Math.Min(1, point.X / area.Width)), y = Math.Max(0, Math.Min(1, point.Y / area.Height));
+            if(area == opacities) {
+                opacity = (byte)Math.Max(3, Math.Round(255 * (1 - y)));
+                Show(color, area);
+                return;
+            }
             if(area == hues) {
                 hue = y * 360;
             }
@@ -111,7 +124,13 @@ namespace QTTabBarLib {
         }
 
         private void spinner_ValueChanged(object sender, EventArgs e) {
-            if(!updating) SetColor(Color.FromRgb((byte)spnRed.Value, (byte)spnGreen.Value, (byte)spnBlue.Value), sender);
+            if(updating) return;
+            if(sender == spnOpacity) {
+                opacity = (byte)Math.Round(spnOpacity.Value * 2.55);
+                Show(color, sender);
+                return;
+            }
+            SetColor(Color.FromRgb((byte)spnRed.Value, (byte)spnGreen.Value, (byte)spnBlue.Value), sender);
         }
 
         private void btnOK_Click(object sender, RoutedEventArgs e) {

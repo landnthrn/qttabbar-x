@@ -118,7 +118,7 @@ namespace QTTabBarLib {
         }
 
         private static string szToString(RegistryKey rk, string valName) {
-            return "\"" + sanitizeValName(valName) + "\"=\"" + ((string)rk.GetValue(valName)).Replace(@"\", @"\\") + "\"" + NEWLINE;
+            return "\"" + sanitizeValName(valName) + "\"=\"" + ((string)rk.GetValue(valName)).Replace(@"\", @"\\").Replace("\"", "\\\"") + "\"" + NEWLINE;
         }
 
         private static string expandSzToString(RegistryKey rk, string valName) {

@@ -39,14 +39,5 @@ namespace QTTabBarLib {
         public override void CommitConfig() {
             // Not needed; everything is done through bindings
         }
-
-        private void btnAltRowColor_Click(object sender, RoutedEventArgs e) {
-            // Works for both buttons.  Each button's Tag is bound to the corresponding property.
-            var button = (Button)sender;
-            ColorDialogEx cd = new ColorDialogEx { Color = (System.Drawing.Color)button.Tag };
-            if(System.Windows.Forms.DialogResult.OK == cd.ShowDialog()) {
-                button.Tag = cd.Color;
-            }
-        }
     }
 }

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Globalization;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using Microsoft.Win32;
@@ -16,32 +18,69 @@ namespace QTTabBarLib {
         public string Name { get; set; }
         [DataMember]
         public Color Color { get; set; }
+        // false for colors that were saved before they had an opacity.
+        [DataMember]
+        public bool HasOpacity { get; set; }
+
+        public TabColor() {
+        }
+
+        public TabColor(string name, Color color) {
+            Name = name;
+            Color = color;
+            HasOpacity = true;
+        }
     }
 
-    // colors of single tabs. they are remembered for the folder.
-    internal static class TabColors {
+    // colors of single tabs. they are remembered for the folder, or belong to the tab, depending on the setting.
+    public static class TabColors {
         public const int StyleFull = 0;
-        public const int StyleFade = 1;
+        public const int StyleFadeUp = 1;
         public const int StyleCircle = 2;
-        public const int CircleSpace = 18;
-        private const int CircleSize = 14;
+        public const int StyleFadeDown = 3;
+        public const int StyleFadeLeft = 4;
+        public const int StyleFadeRight = 5;
+        public const int CircleSpace = 14;
+        private const int CircleSize = 10;
         private const string KeyPath = RegConst.Root + "TabColors";
 
         public static List<TabColor> MakeDefault() {
             return new List<TabColor> {
-                new TabColor { Name = "Yellow", Color = Color.FromArgb(255, 193, 7) },
-                new TabColor { Name = "Green", Color = Color.FromArgb(139, 195, 74) },
-                new TabColor { Name = "Blue", Color = Color.FromArgb(3, 169, 244) },
-                new TabColor { Name = "Red", Color = Color.FromArgb(244, 67, 54) },
-                new TabColor { Name = "Purple", Color = Color.FromArgb(156, 39, 176) }
+                new TabColor("Green", Color.FromArgb(175, 97, 198, 56)),
+                new TabColor("Blue", Color.FromArgb(175, 47, 112, 209)),
+                new TabColor("Red", Color.FromArgb(175, 244, 67, 54)),
+                new TabColor("Purple", Color.FromArgb(175, 98, 57, 217)),
+                new TabColor("Pink", Color.FromArgb(175, 190, 46, 203))
             };
+        }
+
+        public static bool IsFade(int style) {
+            return style == StyleFadeUp || style >= StyleFadeDown && style <= StyleFadeRight;
+        }
+
+        // what a color looked like before colors had an opacity.
+        public static Color WithOldOpacity(Color color, int style) {
+            return Color.FromArgb(style == StyleFull ? 125 : 175, color);
+        }
+
+        // text for the registry. numbers in there are from before colors had an opacity.
+        public static string Write(Color color) {
+            return "#" + color.ToArgb().ToString("X8");
+        }
+
+        public static Color Read(object saved, int style) {
+            if(saved is int) return WithOldOpacity(Color.FromArgb((int)saved), style);
+            string text = saved as string;
+            int argb;
+            return text != null && text.Length == 9 && text[0] == '#' &&
+                    int.TryParse(text.Substring(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out argb)
+                    ? Color.FromArgb(argb) : Color.Empty;
         }
 
         public static Color Get(string path) {
             if(string.IsNullOrEmpty(path)) return Color.Empty;
             using(RegistryKey key = Registry.CurrentUser.OpenSubKey(KeyPath)) {
-                object value = key == null ? null : key.GetValue(path);
-                return value is int ? Color.FromArgb((int)value) : Color.Empty;
+                return key == null ? Color.Empty : Read(key.GetValue(path), Config.Skin.TabColorStyle);
             }
         }
 
@@ -52,47 +91,57 @@ namespace QTTabBarLib {
                     key.DeleteValue(path, false);
                 }
                 else {
-                    key.SetValue(path, color.ToArgb(), RegistryValueKind.DWord);
+                    key.SetValue(path, Write(color), RegistryValueKind.String);
                 }
             }
         }
 
-        private static int Alpha(bool selected, bool fade) {
-            return selected ? 235 : fade ? 175 : 125;
+        // the color on the active tab. it gets less see-through, and brighter if there is not much left of that.
+        public static Color Strengthen(Color color, int percent) {
+            double part = percent / 100.0, opacity = color.A / 255.0;
+            Color bright = AccentColor.Mix(color, Color.White, 0.35 * part * Math.Pow(opacity, 4));
+            return Color.FromArgb(color.A + (int)Math.Round((255 - color.A) * part), bright);
         }
 
-        public static void Paint(Graphics g, Rectangle rect, Color color, bool selected) {
-            if(rect.Width <= 0 || rect.Height <= 0) return;
-            bool fade = Config.Skin.TabColorStyle == StyleFade;
-            color = Color.FromArgb(Alpha(selected, fade), color);
-            if(fade) {
-                PaintFade(g, rect, color);
+        public static void Fill(Graphics g, Rectangle rect, Color color, int style) {
+            if(rect.Width <= 0 || rect.Height <= 0 || color.A == 0) return;
+            if(!IsFade(style)) {
+                using(SolidBrush brush = new SolidBrush(color)) {
+                    g.FillRectangle(brush, rect);
+                }
                 return;
             }
-            using(SolidBrush brush = new SolidBrush(color)) {
+            bool vertical = style == StyleFadeUp || style == StyleFadeDown;
+            bool colorLast = style == StyleFadeUp || style == StyleFadeLeft;
+            // one pixel bigger on both sides, or the brush starts over in the first or last line.
+            Rectangle area = vertical ? Rectangle.Inflate(rect, 0, 1) : Rectangle.Inflate(rect, 1, 0);
+            Color clear = Color.FromArgb(0, color);
+            using(LinearGradientBrush brush = new LinearGradientBrush(area, colorLast ? clear : color, colorLast ? color : clear,
+                    vertical ? LinearGradientMode.Vertical : LinearGradientMode.Horizontal)) {
                 g.FillRectangle(brush, rect);
             }
         }
 
-        // the color at the bottom, more and more see-through towards the top.
-        public static void PaintFade(Graphics g, Rectangle rect, Color color) {
-            // one pixel taller, or the brush starts over in the first line.
-            Rectangle area = new Rectangle(rect.X, rect.Y - 1, rect.Width, rect.Height + 1);
-            using(LinearGradientBrush brush = new LinearGradientBrush(area, Color.FromArgb(0, color), color, LinearGradientMode.Vertical)) {
-                g.FillRectangle(brush, rect);
+        // how much of the color is at a place, from 0 to 1.
+        public static double PartAt(int style, int x, int y, int width, int height) {
+            switch(style) {
+                case StyleFadeUp: return (y + 1.0) / height;
+                case StyleFadeDown: return (height - y) / (double)height;
+                case StyleFadeLeft: return (x + 1.0) / width;
+                case StyleFadeRight: return (width - x) / (double)width;
+                default: return 1;
             }
         }
 
         // colors a picture of a tab, and leaves its see-through parts as they are.
-        public static void Tint(Bitmap bitmap, Color color, bool selected) {
-            bool fade = Config.Skin.TabColorStyle == StyleFade;
-            int width = bitmap.Width, height = bitmap.Height, alpha = Alpha(selected, fade);
+        public static void Tint(Bitmap bitmap, Color color, int style) {
+            int width = bitmap.Width, height = bitmap.Height;
             BitmapData data = bitmap.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
             int[] pixels = new int[width * height];
             Marshal.Copy(data.Scan0, pixels, 0, pixels.Length);
             for(int y = 0; y < height; y++) {
-                double part = alpha / 255.0 * (fade ? (y + 1.0) / height : 1);
                 for(int x = 0; x < width; x++) {
+                    double part = color.A / 255.0 * PartAt(style, x, y, width, height);
                     Color pixel = Color.FromArgb(pixels[y * width + x]);
                     pixels[y * width + x] = Color.FromArgb(pixel.A, AccentColor.Mix(pixel, color, part)).ToArgb();
                 }
@@ -106,7 +155,7 @@ namespace QTTabBarLib {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             int size = CircleSize * space.Width / CircleSpace;
             RectangleF circle = new RectangleF(space.X + (space.Width - size) / 2f, space.Y + (space.Height - size) / 2f, size, size);
-            using(SolidBrush brush = new SolidBrush(Color.FromArgb(255, color)))
+            using(SolidBrush brush = new SolidBrush(color))
             using(Pen border = new Pen(Color.FromArgb(70, QTUtility.InNightMode ? Color.White : Color.Black))) {
                 g.FillEllipse(brush, circle);
                 g.DrawEllipse(border, circle);
@@ -115,10 +164,10 @@ namespace QTTabBarLib {
         }
 
         // the text keeps its color as long as it can be read on a tab that is colored as a whole.
-        public static Color TextOn(Color color, Color text, bool selected) {
-            if(color.IsEmpty || Config.Skin.TabColorStyle != StyleFull) return text;
+        public static Color TextOn(Color color, int style, Color text) {
+            if(color.IsEmpty || style != StyleFull) return text;
             Color behind = QTUtility.InNightMode ? Color.FromArgb(32, 32, 32) : Color.White;
-            Color back = AccentColor.Mix(behind, color, Alpha(selected, false) / 255.0);
+            Color back = AccentColor.Mix(behind, color, color.A / 255.0);
             if(AccentColor.Contrast(back, text) >= 3) return text;
             return AccentColor.Contrast(back, Color.White) >= AccentColor.Contrast(back, Color.Black) ? Color.White : Color.Black;
         }
@@ -136,6 +185,33 @@ namespace QTTabBarLib {
                 if(ticked) g.DrawLines(tick, new Point[] { new Point(4, 8), new Point(7, 11), new Point(12, 5) });
             }
             return bitmap;
+        }
+    }
+
+    // the colors of the tabs in the window that was closed last, for tabs that keep their color themselves.
+    public static class SavedTabColors {
+        public const string ValueName = "TabColorsOnLastClosedWindow";
+
+        public static string[] Write(IEnumerable<KeyValuePair<string, Color>> tabs) {
+            return tabs.Where(tab => !tab.Value.IsEmpty).Select(tab => TabColors.Write(tab.Value) + tab.Key).ToArray();
+        }
+
+        public static List<KeyValuePair<string, Color>> Read(RegistryKey key) {
+            return Read(key.GetValue(ValueName) as string[]);
+        }
+
+        public static List<KeyValuePair<string, Color>> Read(string[] saved) {
+            return (saved ?? new string[0]).Where(text => text.Length > 9)
+                    .Select(text => new KeyValuePair<string, Color>(text.Substring(9), TabColors.Read(text.Substring(0, 9), 0))).ToList();
+        }
+
+        // a folder can be open in several tabs, so every color is only used once.
+        public static Color Take(List<KeyValuePair<string, Color>> colors, string path, Color otherwise) {
+            int index = colors.FindIndex(color => string.Equals(color.Key, path, StringComparison.OrdinalIgnoreCase));
+            if(index < 0) return otherwise;
+            Color found = colors[index].Value;
+            colors.RemoveAt(index);
+            return found;
         }
     }
 }

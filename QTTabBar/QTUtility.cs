@@ -977,7 +977,7 @@ namespace QTTabBarLib {
         /**
          * �ǲ��� path ���Ե�
          */
-        public static void SaveClosing(List<string> closingPaths) {
+        public static void SaveClosing(List<string> closingPaths, string[] colors = null) {
             if (null == closingPaths || closingPaths.Count == 0)
             {
                 return;
@@ -989,6 +989,7 @@ namespace QTTabBarLib {
                         string.Join(";", closingPaths.Where(p => !IsNoCapturePaths(p)).ToArray())
                         ;
                     key.SetValue("TabsOnLastClosedWindow", newCloseList);
+                    key.SetValue(SavedTabColors.ValueName, colors ?? new string[0]);
                 }
             }
         }
