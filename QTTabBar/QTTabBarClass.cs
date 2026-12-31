@@ -5928,7 +5928,7 @@ namespace QTTabBarLib {
         }
 
         protected override void OnPaintBackground(PaintEventArgs e) {
-            background.PaintBar(e, this, ReBarHandle, FluentGlassManager.SuppressManagedBackground, Config.Skin.TabBarBackground);
+            background.PaintBar(e, this, ReBarHandle, FluentGlassManager.SuppressManagedBackgroundFor(ExplorerHandle), Config.Skin.TabBarBackground);
         }
 
         private void OpenDroppedFolder(IList<string> listDroppedPaths) {
