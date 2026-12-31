@@ -749,6 +749,10 @@
                     Tag="{Binding Path=FluentGlassInactiveColor, Mode=TwoWay}"/>
             </WrapPanel>
         </StackPanel>
+        <TextBlock x:Name="txtTransparency"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,6,0,0"
+            TextWrapping="Wrap"/>
         <StackPanel x:Name="pnlBackgroundPicture">
             <Label
                 Content="{qt:Resx Key=Options_BackgroundPicture, Index=0}"

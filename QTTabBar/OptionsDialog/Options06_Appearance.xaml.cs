@@ -17,9 +17,12 @@
 
 
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 
 namespace QTTabBarLib {
     internal partial class Options06_Appearance : OptionsDialogTab {
@@ -46,10 +49,28 @@ namespace QTTabBarLib {
             };
         }
 
+        // how to get a see-through explorer. the programs for it are named in the text as {0}, {1} and {2}.
+        private void ShowTransparencyTip() {
+            txtTransparency.Visibility = IsWindows11 ? Visibility.Collapsed : Visibility.Visible;
+            txtTransparency.Inlines.Clear();
+            string[] projects = { "Maplespe/ExplorerBlurMica", "Maplespe/DWMBlurGlass", "ALTaleX531/OpenGlass" };
+            foreach(string part in Regex.Split(QTUtility.TextResourcesDic["Options_FluentGlass"][11], @"(\{[0-2]\})")) {
+                if(part.Length != 3 || part[0] != '{') {
+                    txtTransparency.Inlines.Add(new Run(part));
+                    continue;
+                }
+                string project = projects[part[1] - '0'];
+                Hyperlink link = new Hyperlink(new Run(project.Substring(project.IndexOf('/') + 1))) { NavigateUri = new System.Uri("https://github.com/" + project) };
+                link.RequestNavigate += (sender, e) => Process.Start(e.Uri.AbsoluteUri);
+                txtTransparency.Inlines.Add(link);
+            }
+        }
+
         private BackgroundPicture savedPicture;
 
         public override void InitializeConfig() {
             // the rest is done through bindings
+            ShowTransparencyTip();
             savedPicture = BackgroundPicture.Load(BackgroundPicture.ConfigFile);
             pnlBackgroundPicture.DataContext = BackgroundPicture.Load(BackgroundPicture.ConfigFile);
         }

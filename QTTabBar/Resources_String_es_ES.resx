@@ -266,10 +266,10 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Aspecto de las pestañas;Rediseñado;Original;Una imagen de fondo de pestaña en tres partes se muestra en lugar de esto.</value>
+    <value>Aspecto de las pestañas;Cajas;Parte superior redondeada;Píldoras;Subrayado;Borde claro arriba y a la izquierda;Líneas entre las pestañas;La pestaña activa se abre abajo;Extremos totalmente redondos;Contorno;Línea arriba en su lugar;Línea corta</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
-    <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:;Down to the lowest bar</value>
+    <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:;Down to the lowest bar;Hay varias formas de tener un Explorador transparente. La mejor es {0} junto con {1} o {2}.</value>
   </data>
   <data name="Options_DragTabs" xml:space="preserve">
     <value>Dragging a tab out;Tabs can be dragged out of the tab bar;Drop it on the tabs of another window, or open it in a new one;Drag its folder on the disk (move, copy or shortcut);Hold Alt while dragging to do the other one.;When a tab opens in a new window;It leaves this window;It stays in both windows;Dragging a tab along the tab bar;Dragging changes the order of the tabs;Ctrl + drag copies the tab, also to another window;Dropping files or folders onto a tab;They can be dropped onto a tab, into its folder;What a drop does:;Same as in Explorer;Copy;Move;Create a shortcut;Hovering over a tab while dragging:;Does nothing;Switches to the tab;Shows its subfolder menu;Hover time, in milliseconds:;Also accept folders dragged from this tab bar</value>
