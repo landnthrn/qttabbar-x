@@ -12,6 +12,8 @@ using QTTabBarLib.Interop;
 namespace QTTabBarLib {
     internal static class FluentGlassManager {
         private const int AddressModeAuto = 1;
+        private const int AddressModeCustom = 2;
+        private const int AddressModeAllBars = 3;
         private static readonly object appliedWindowsLock = new object();
         private static readonly HashSet<IntPtr> appliedWindows = new HashSet<IntPtr>();
         // the windows whose frame was changed and not given back yet.
@@ -43,16 +45,17 @@ namespace QTTabBarLib {
             internal int Mode, ExtraPixels, InactiveColor;
             internal bool CaptionColor, BorderColor;
 
-            internal static GlassSettings Current {
-                get {
-                    return new GlassSettings {
-                        Mode = Config.Skin.FluentGlassAddressMode,
-                        ExtraPixels = Config.Skin.FluentGlassAddressExtraPixels,
-                        InactiveColor = Config.Skin.FluentGlassInactiveColor.ToArgb(),
-                        CaptionColor = Config.Skin.FluentGlassApplyCaptionColor,
-                        BorderColor = Config.Skin.FluentGlassApplyBorderColor
-                    };
-                }
+            internal static GlassSettings CurrentFor(IntPtr explorerWindow) {
+                int mode = Config.Skin.FluentGlassAddressMode;
+                return new GlassSettings {
+                    // the library only knows one bar, so it gets the height of the others as a custom one.
+                    Mode = mode == AddressModeAllBars ? AddressModeCustom : mode < 0 || mode > AddressModeAllBars ? AddressModeAuto : mode,
+                    ExtraPixels = mode == AddressModeAllBars ? HeightOfOtherBars(explorerWindow)
+                            : Math.Max(0, Math.Min(400, Config.Skin.FluentGlassAddressExtraPixels)),
+                    InactiveColor = Config.Skin.FluentGlassInactiveColor.ToArgb(),
+                    CaptionColor = Config.Skin.FluentGlassApplyCaptionColor,
+                    BorderColor = Config.Skin.FluentGlassApplyBorderColor
+                };
             }
         }
 
@@ -106,8 +109,47 @@ namespace QTTabBarLib {
                 GlassSettings settings;
                 return appliedWindows.Contains(explorerWindow) &&
                         appliedSettings.TryGetValue(explorerWindow, out settings) &&
-                        settings.Equals(GlassSettings.Current);
+                        settings.Equals(GlassSettings.CurrentFor(explorerWindow));
             }
+        }
+
+        // a bar was moved, shown or hidden.
+        internal static void BarsChanged(IntPtr explorerWindow) {
+            if(Enabled && IsAppliedTo(explorerWindow) && !IsUpToDate(explorerWindow)) Apply(explorerWindow, IntPtr.Zero);
+        }
+
+        // from the bottom of the highest bar down to the lowest one, or to the address bar if that comes right below.
+        private static int HeightOfOtherBars(IntPtr explorerWindow) {
+            List<KeyValuePair<IntPtr, RECT>> bars = new List<KeyValuePair<IntPtr, RECT>>();
+            int addressBottom = 0;
+            PInvoke.EnumChildWindows(explorerWindow, (window, param) => {
+                if(!PInvoke.IsWindowVisible(window)) return true;
+                string name = PInvoke.GetClassName(window);
+                RECT rect;
+                if(name.StartsWith("WindowsForms10.", StringComparison.Ordinal)) {
+                    IntPtr parent = PInvoke.GetParent(window);
+                    if(PInvoke.GetClassName(parent) == "ReBarWindow32" && PInvoke.GetWindowRect(window, out rect) &&
+                            rect.right > rect.left && rect.bottom > rect.top) {
+                        bars.Add(new KeyValuePair<IntPtr, RECT>(parent, rect));
+                    }
+                }
+                else if((name == "Breadcrumb Parent" || name == "Address Band Root") && PInvoke.GetWindowRect(window, out rect)) {
+                    addressBottom = Math.Max(addressBottom, rect.bottom);
+                }
+                return true;
+            }, IntPtr.Zero);
+            if(bars.Count == 0) return 0;
+            KeyValuePair<IntPtr, RECT> highest = bars[0];
+            foreach(KeyValuePair<IntPtr, RECT> bar in bars) {
+                if(bar.Value.top < highest.Value.top) highest = bar;
+            }
+            // bars at other places, like at the bottom of the window, don't count.
+            int lowest = highest.Value.bottom;
+            foreach(KeyValuePair<IntPtr, RECT> bar in bars) {
+                if(bar.Key == highest.Key) lowest = Math.Max(lowest, bar.Value.bottom);
+            }
+            if(addressBottom > lowest && addressBottom <= lowest + 48 * WindowUtils.GetWindowDpi(explorerWindow) / 96) lowest = addressBottom;
+            return Math.Min(400, lowest - highest.Value.bottom);
         }
 
         internal static void Apply(IntPtr explorerWindow, IntPtr tabBarWindow) {
@@ -148,22 +190,17 @@ namespace QTTabBarLib {
                 // only switching the glass off gives the title bar and the border their own color back.
                 if(uncolor) QTTabBarNative_DisableFluentGlass(explorerWindow);
 
-                int mode = Config.Skin.FluentGlassAddressMode;
-                if(mode < 0 || mode > 2) {
-                    mode = AddressModeAuto;
-                }
-
+                GlassSettings settings = GlassSettings.CurrentFor(explorerWindow);
                 lock(appliedWindowsLock) {
                     changedWindows.Add(explorerWindow);
                 }
-                int extraPixels = Math.Max(0, Math.Min(400, Config.Skin.FluentGlassAddressExtraPixels));
                 int result = QTTabBarNative_ApplyFluentGlass(
                     explorerWindow,
                     tabBarWindow,
                     sideBar == null ? IntPtr.Zero : sideBar.Window,
                     sideBar == null ? IntPtr.Zero : sideBar.RebarWindow,
-                    mode,
-                    extraPixels,
+                    settings.Mode,
+                    settings.ExtraPixels,
                     ToArgb(Config.Skin.FluentGlassInactiveColor),
                     Config.Skin.FluentGlassApplyCaptionColor,
                     Config.Skin.FluentGlassApplyBorderColor,
@@ -268,7 +305,7 @@ namespace QTTabBarLib {
             lock(appliedWindowsLock) {
                 if(applied) {
                     appliedWindows.Add(explorerWindow);
-                    appliedSettings[explorerWindow] = GlassSettings.Current;
+                    appliedSettings[explorerWindow] = GlassSettings.CurrentFor(explorerWindow);
                 }
                 else {
                     appliedWindows.Remove(explorerWindow);

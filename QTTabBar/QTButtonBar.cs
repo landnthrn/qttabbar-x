@@ -1910,6 +1910,11 @@ namespace QTTabBarLib {
                         InstanceManager.GetThreadTabBar().ShowContextMenu(false);
                     }
                     return;
+
+                case WM.WINDOWPOSCHANGED:
+                    base.WndProc(ref m);
+                    FluentGlassManager.BarsChanged(ExplorerHandle);
+                    return;
             }
             base.WndProc(ref m);
         }

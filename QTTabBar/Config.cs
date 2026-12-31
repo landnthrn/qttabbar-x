@@ -667,7 +667,7 @@ namespace QTTabBarLib {
             public bool UseCustomAccentColor     { get; set; }
             public Color CustomAccentColor       { get; set; }
             public bool UseFluentExplorerGlass   { get; set; }
-            public int FluentGlassAddressMode    { get; set; }
+            public int FluentGlassAddressMode    { get; set; }  // 0: tab bar, 1: address bar, 2: custom height, 3: lowest bar
             public int FluentGlassAddressExtraPixels { get; set; }
             public Color FluentGlassInactiveColor { get; set; }
             public bool FluentGlassApplyCaptionColor { get; set; }
@@ -758,7 +758,7 @@ namespace QTTabBarLib {
                 ToolBarTextFont = SystemFonts.MenuFont;
                 UseFluentExplorerGlass = false;
                 CustomAccentColor = AccentColor.Fallback;
-                FluentGlassAddressMode = 1;
+                FluentGlassAddressMode = 3;
                 FluentGlassAddressExtraPixels = 40;
                 FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
                 FluentGlassApplyCaptionColor = false;
@@ -1314,7 +1314,7 @@ namespace QTTabBarLib {
             skin.TabColors = skin.TabColors ?? TabColors.MakeDefault();
             skin.TabColors.RemoveAll(color => color == null);
             skin.ButtonLook = QTUtility.ValidateMinMax(skin.ButtonLook, 0, 1);
-            skin.FluentGlassAddressMode = QTUtility.ValidateMinMax(skin.FluentGlassAddressMode, 0, 2);
+            skin.FluentGlassAddressMode = QTUtility.ValidateMinMax(skin.FluentGlassAddressMode, 0, 3);
             skin.FluentGlassAddressExtraPixels = QTUtility.ValidateMinMax(skin.FluentGlassAddressExtraPixels, 0, 400);
             if(skin.FluentGlassInactiveColor == Color.Empty) {
                 skin.FluentGlassInactiveColor = Color.FromArgb(255, 32, 32, 32);
