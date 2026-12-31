@@ -52,7 +52,7 @@ namespace QTTabBarLib {
         // what the section is for, and how to get a transparent explorer on windows 10. the programs for it are named as {0}, {1} and {2}.
         private void ShowTransparencyTip() {
             string[] texts = QTUtility.TextResourcesDic["Options_FluentGlass"];
-            string text = IsWindows11 ? texts[11] : texts[11] + "\n" + texts[9];
+            string text = IsWindows11 ? texts[11] : texts[11] + "\n\n" + texts[9];
             txtTransparency.Inlines.Clear();
             string[] projects = { "Maplespe/ExplorerBlurMica", "Maplespe/DWMBlurGlass", "ALTaleX531/OpenGlass" };
             foreach(string part in Regex.Split(text, @"(\{[0-2]\})")) {
