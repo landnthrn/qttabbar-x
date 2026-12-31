@@ -1084,6 +1084,66 @@
                 Tag="{Binding Path=ToolBarTextFont, Mode=TwoWay}"/>
         </Grid>
         <Label
+            Content="{qt:Resx Key=Options_Appearance, Index=37}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <CheckBox
+            Content="{qt:Resx Key=Options_Appearance, Index=10}"
+            IsChecked="{Binding Path=ButtonBackground.UseColor}"
+            Style="{StaticResource CheckStyle}"/>
+        <Grid Margin="37,1,0,1" Visibility="{Binding Path=ButtonBackground.UseColor, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Label Content="{qt:Resx Key=Options_Appearance, Index=31}" Grid.Column="1" Margin="0,3,24,3"/>
+            <Label Content="{qt:Resx Key=Options_Appearance, Index=25}" Grid.Column="2" Margin="0,3,24,3"/>
+            <Label Content="{qt:Resx Key=Options_Appearance, Index=3}" Grid.Row="1" Margin="0,3,16,3"/>
+            <Button
+                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                Click="btnColorWithOpacity_Click"
+                Grid.Column="1" Grid.Row="1"
+                Margin="0,3,24,3"
+                Style="{StaticResource ColorButtonStyle}"
+                Tag="{Binding Path=ButtonBackground.Color, Mode=TwoWay}"/>
+            <Button
+                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                Click="btnColorWithOpacity_Click"
+                Grid.Column="2" Grid.Row="1"
+                Margin="0,3,24,3"
+                Style="{StaticResource ColorButtonStyle}"
+                Tag="{Binding Path=ButtonHotColor, Mode=TwoWay}"/>
+            <Label Content="{qt:Resx Key=Options_Appearance, Index=4}" Grid.Row="2" Margin="0,3,16,3"/>
+            <ContentControl
+                Content="{Binding Path=ButtonBackground}"
+                ContentTemplate="{StaticResource FadeTemplate}"
+                Focusable="False"
+                Grid.Column="1" Grid.ColumnSpan="3" Grid.Row="2"/>
+        </Grid>
+        <ContentControl
+            Content="{Binding Path=ButtonBackground}"
+            ContentTemplate="{StaticResource PictureTemplate}"
+            Focusable="False"/>
+        <Grid Margin="37,1,0,1" Visibility="{Binding Path=ButtonBackground.UsePicture, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Label Content="{qt:Resx Key=Options_Appearance, Index=30}" Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                Margin="0,3"
+                SelectedPath="{Binding Path=ButtonHotImageFile}"/>
+        </Grid>
+        <Label
             Content="{qt:Resx Key=Options_Appearance, Index=35}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <ContentControl

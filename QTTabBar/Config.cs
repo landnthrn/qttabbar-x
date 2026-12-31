@@ -674,6 +674,9 @@ namespace QTTabBarLib {
             public bool IconAndTextAsUnit        { get; set; }  // otherwise only the text is in the middle
             public AreaBackground TabBarBackground    { get; set; }
             public AreaBackground ButtonBarBackground { get; set; }
+            public AreaBackground ButtonBackground    { get; set; }  // for every button on the button bar
+            public Color ButtonHotColor          { get; set; }
+            public string ButtonHotImageFile     { get; set; }
             public int TabStyle                  { get; set; }  // see TabStyles
             public TabLine TabOutline            { get; set; }
             public int OutlineStyle              { get; set; }  // see TabStyles
@@ -785,6 +788,9 @@ namespace QTTabBarLib {
                 ScaleTabsForHighDpi = true;
                 TabBarBackground = new AreaBackground();
                 ButtonBarBackground = new AreaBackground();
+                ButtonBackground = new AreaBackground();
+                ButtonHotColor = QTTabBarLib.TabColors.ForHovered(ButtonBackground.Color);
+                ButtonHotImageFile = "";
                 TabColors = QTTabBarLib.TabColors.MakeDefault();
                 RememberTabColors = true;
                 TabColorStyle = QTTabBarLib.TabColors.StyleFadeUp;
@@ -1372,6 +1378,8 @@ namespace QTTabBarLib {
             skin.ActiveTabBrightness = QTUtility.ValidateMinMax(skin.ActiveTabBrightness, 0, 100);
             skin.TabBarBackground = (skin.TabBarBackground ?? new AreaBackground()).Checked();
             skin.ButtonBarBackground = (skin.ButtonBarBackground ?? new AreaBackground()).Checked();
+            skin.ButtonBackground = (skin.ButtonBackground ?? new AreaBackground()).Checked();
+            skin.ButtonHotImageFile = skin.ButtonHotImageFile ?? "";
             skin.ToolBarTextFont = skin.ToolBarTextFont ?? SystemFonts.MenuFont;
             skin.TabColors = skin.TabColors ?? TabColors.MakeDefault();
             skin.TabColors.RemoveAll(color => color == null);

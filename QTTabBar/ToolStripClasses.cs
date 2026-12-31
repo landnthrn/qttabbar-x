@@ -289,7 +289,43 @@ namespace QTTabBarLib {
         }
     }
 
-    internal sealed class ToolbarRenderer : ToolStripSystemRenderer {
+    internal sealed class ToolbarRenderer : ToolStripSystemRenderer, IDisposable {
+        // only the buttons on the button bar have a background.
+        private readonly bool hasBackgrounds;
+        private readonly AreaBackground.Painter background = new AreaBackground.Painter();
+        private readonly AreaBackground.Painter hotBackground = new AreaBackground.Painter();
+
+        public ToolbarRenderer(bool hasBackgrounds = false) {
+            this.hasBackgrounds = hasBackgrounds;
+        }
+
+        public void RefreshBackgrounds() {
+            background.Refresh();
+            hotBackground.Refresh();
+        }
+
+        public void Dispose() {
+            RefreshBackgrounds();
+        }
+
+        private void PaintBackground(ToolStripItemRenderEventArgs e) {
+            if(!hasBackgrounds) return;
+            bool hot = e.Item.Enabled && (e.Item.Selected || e.Item.Pressed);
+            AreaBackground settings = Config.Skin.ButtonBackground;
+            Rectangle area = new Rectangle(Point.Empty, e.Item.Size);
+            if(hot && hotBackground.HasPicture(settings, Config.Skin.ButtonHotImageFile)) {
+                hotBackground.PaintPicture(e.Graphics, area, settings, Config.Skin.ButtonHotImageFile);
+            }
+            else {
+                background.PaintPicture(e.Graphics, area, settings, settings.PictureFile);
+            }
+            if(settings.UseColor) TabColors.Fill(e.Graphics, area, ColorOf(hot), settings.Style);
+        }
+
+        private static Color ColorOf(bool hot) {
+            return hot ? Config.Skin.ButtonHotColor : Config.Skin.ButtonBackground.Color;
+        }
+
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
             ToolStripItem item = e.Item;
             if(item.Enabled && !string.IsNullOrEmpty(e.Text)) {
@@ -297,7 +333,10 @@ namespace QTTabBarLib {
                 Rectangle shadow = e.TextRectangle;
                 shadow.Offset(1, 1);
                 DrawText(e, shadow, Config.Skin.ButtonShadowColor(hot));
-                DrawText(e, e.TextRectangle, Config.Skin.ButtonTextColor(hot));
+                Color color = Config.Skin.ButtonTextColor(hot);
+                AreaBackground settings = Config.Skin.ButtonBackground;
+                if(hasBackgrounds && settings.UseColor) color = TabColors.TextOn(ColorOf(hot), settings.Style, color);
+                DrawText(e, e.TextRectangle, color);
                 return;
             }
             base.OnRenderItemText(e);
@@ -348,6 +387,7 @@ namespace QTTabBarLib {
         }
 
         protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e) {
+            PaintBackground(e);
             ToolStripButton button = e.Item as ToolStripButton;
             if(button == null || !button.Checked) return;
             using(SolidBrush brush = new SolidBrush(Color.FromArgb(50, QTUtility.InNightMode ? Color.White : Color.Black))) {
@@ -356,9 +396,11 @@ namespace QTTabBarLib {
         }
 
         protected override void OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs e) {
+            PaintBackground(e);
         }
 
         protected override void OnRenderSplitButtonBackground(ToolStripItemRenderEventArgs e) {
+            PaintBackground(e);
             ToolStripSplitButton button = e.Item as ToolStripSplitButton;
             if(button == null || !button.Selected && !button.Pressed || !VisualStyleRenderer.IsSupported) {
                 base.OnRenderSplitButtonBackground(e);

@@ -78,6 +78,7 @@ namespace QTTabBarLib {
         private static readonly ImageStrip imageStrip_Small = new ImageStrip(sizeSmallButton);
 
         private readonly AreaBackground.Painter background = new AreaBackground.Painter();
+        private readonly ToolbarRenderer renderer = new ToolbarRenderer(true);
         private const int BARHEIGHT_LARGE = 34;
         private const int BARHEIGHT_SMALL = 26;
         private const int BARHEIGHT_LARGE_LARGE = 48;
@@ -352,6 +353,7 @@ namespace QTTabBarLib {
             string[] ButtonItemsDisplayName = QTUtility.TextResourcesDic["ButtonBar_BtnName"];
             ManageImageList();
             background.Refresh();
+            renderer.RefreshBackgrounds();
             Invalidate(true);
             toolStrip.Font = Config.Skin.ToolBarTextFont;
             toolStrip.SuspendLayout();
@@ -665,7 +667,10 @@ namespace QTTabBarLib {
         }
 
         protected override void Dispose(bool disposing) {
-            if(disposing) background.Dispose();
+            if(disposing) {
+                background.Dispose();
+                renderer.Dispose();
+            }
             if(disposing && everything != null) everything.Dispose();
             if(disposing && (components != null)) {
                 components.Dispose();
@@ -817,7 +822,7 @@ namespace QTTabBarLib {
             toolStrip.Dock = DockStyle.Fill;
             toolStrip.GripStyle = ToolStripGripStyle.Hidden;
             toolStrip.ImeMode = ImeMode.Disable;
-            toolStrip.Renderer = new ToolbarRenderer();
+            toolStrip.Renderer = renderer;
             toolStrip.BackColor = Color.Transparent;
             /*if (QTUtility.InNightMode)
             {

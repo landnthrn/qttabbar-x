@@ -224,13 +224,12 @@ namespace QTTabBarLib {
 
             public void Paint(Graphics g, Rectangle rect, AreaBackground background) {
                 if(rect.Width <= 0 || rect.Height <= 0) return;
-                PaintPicture(g, rect, background, 1);
+                PaintPicture(g, rect, background, background.PictureFile);
                 if(background.UseColor) TabColors.Fill(g, rect, background.Color, background.Style);
             }
 
-            // scale is for the edges that keep their size.
-            public void PaintPicture(Graphics g, Rectangle rect, AreaBackground background, float scale) {
-                Bitmap bitmap = Fitted(rect.Size, background, background.PictureFile, scale);
+            public void PaintPicture(Graphics g, Rectangle rect, AreaBackground background, string file) {
+                Bitmap bitmap = Fitted(rect.Size, background, file, 1);
                 if(bitmap == null) return;
                 GraphicsState state = g.Save();
                 g.InterpolationMode = InterpolationMode.NearestNeighbor;
@@ -239,7 +238,7 @@ namespace QTTabBarLib {
                 g.Restore(state);
             }
 
-            // the picture for an area of this size, or null. it belongs to the painter.
+            // the picture for an area of this size, or null. it belongs to the painter. scale is for the edges that keep their size.
             public Bitmap Fitted(Size size, AreaBackground background, string file, float scale) {
                 if(size.Width <= 0 || size.Height <= 0 || !HasPicture(background, file)) return null;
                 if(scale != fittedScale) ClearFitted();
