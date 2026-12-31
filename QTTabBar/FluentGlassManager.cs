@@ -7,12 +7,15 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using QTTabBarLib.Interop;
 
 namespace QTTabBarLib {
     internal static class FluentGlassManager {
         private const int AddressModeAuto = 1;
         private static readonly object appliedWindowsLock = new object();
         private static readonly HashSet<IntPtr> appliedWindows = new HashSet<IntPtr>();
+        // the windows whose frame was changed and not given back yet.
+        private static readonly HashSet<IntPtr> changedWindows = new HashSet<IntPtr>();
         private static readonly Dictionary<IntPtr, GlassSettings> appliedSettings = new Dictionary<IntPtr, GlassSettings>();
         private static readonly Dictionary<IntPtr, IntPtr> tabBarWindows = new Dictionary<IntPtr, IntPtr>();
         private static readonly Dictionary<IntPtr, SideBarInfo> sideBarWindows = new Dictionary<IntPtr, SideBarInfo>();
@@ -126,7 +129,7 @@ namespace QTTabBarLib {
 
                 if(!Enabled) {
                     SetApplied(explorerWindow, false);
-                    QTTabBarNative_DisableFluentGlass(explorerWindow);
+                    GiveFrameBack(explorerWindow);
                     return;
                 }
 
@@ -150,6 +153,9 @@ namespace QTTabBarLib {
                     mode = AddressModeAuto;
                 }
 
+                lock(appliedWindowsLock) {
+                    changedWindows.Add(explorerWindow);
+                }
                 int extraPixels = Math.Max(0, Math.Min(400, Config.Skin.FluentGlassAddressExtraPixels));
                 int result = QTTabBarNative_ApplyFluentGlass(
                     explorerWindow,
@@ -236,7 +242,7 @@ namespace QTTabBarLib {
                     tabBarWindows.Remove(explorerWindow);
                     sideBarWindows.Remove(explorerWindow);
                 }
-                QTTabBarNative_DisableFluentGlass(explorerWindow);
+                GiveFrameBack(explorerWindow);
             }
             catch(DllNotFoundException) {
             }
@@ -245,6 +251,17 @@ namespace QTTabBarLib {
             catch(Exception ex) {
                 QTUtility2.MakeErrorLog(ex, "FluentGlassManager.Disable");
             }
+        }
+
+        // explorer and other programs have a frame of their own. switching the glass off takes that away too, which
+        // hides the buttons of the window, so it's only done when there was glass, and the owner draws it again.
+        private static void GiveFrameBack(IntPtr explorerWindow) {
+            lock(appliedWindowsLock) {
+                if(!changedWindows.Remove(explorerWindow)) return;
+            }
+            QTTabBarNative_DisableFluentGlass(explorerWindow);
+            const int WM_DWMCOMPOSITIONCHANGED = 0x031E;
+            PInvoke.PostMessage(explorerWindow, WM_DWMCOMPOSITIONCHANGED, IntPtr.Zero, IntPtr.Zero);
         }
 
         private static void SetApplied(IntPtr explorerWindow, bool applied) {
