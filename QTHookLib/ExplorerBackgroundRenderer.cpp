@@ -15,10 +15,9 @@
 #include <mutex>
 #include <new>
 #include <limits>
-#include <random>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
+#include <utility>
 #include <vector>
 
 #pragma comment(lib, "Msimg32.lib")
@@ -59,14 +58,16 @@ struct ConfigSnapshot {
     std::wstring imageFolder;
     int positionMode = 3;
     BYTE alpha = 255;
-    bool random = false;
+    bool cycle = false;
     bool customByPath = false;
-    std::vector<std::shared_ptr<ImageAsset>> images;
+    std::vector<std::wstring> images;
+    // where the pictures of the folder start. the first one can be a single picture from somewhere else.
+    std::size_t folderStart = 0;
 };
 
 struct WindowState {
     SIZE lastSize{};
-    std::size_t imageIndex = 0;
+    std::shared_ptr<ImageAsset> image;
     std::wstring path;
 };
 
@@ -167,6 +168,7 @@ void EnumerateImages(const std::wstring& directory, std::vector<std::wstring>& p
     if(!DirectoryExists(directory)) {
         return;
     }
+    const auto first = static_cast<std::ptrdiff_t>(paths.size());
     WIN32_FIND_DATAW data{};
     const std::wstring pattern = directory + L"\\*";
     HANDLE find = ::FindFirstFileW(pattern.c_str(), &data);
@@ -179,7 +181,7 @@ void EnumerateImages(const std::wstring& directory, std::vector<std::wstring>& p
         }
     } while(::FindNextFileW(find, &data));
     ::FindClose(find);
-    std::sort(paths.begin(), paths.end(), [](const std::wstring& left, const std::wstring& right) {
+    std::sort(paths.begin() + first, paths.end(), [](const std::wstring& left, const std::wstring& right) {
         return ToLower(left) < ToLower(right);
     });
 }
@@ -284,7 +286,7 @@ FILETIME LastWriteTime(const std::wstring& path) {
 
 class Renderer {
 public:
-    Renderer() noexcept : random_(0x51545442u) {
+    Renderer() noexcept {
     }
 
     HRESULT Initialize(HMODULE module) {
@@ -312,6 +314,8 @@ public:
             std::lock_guard<std::mutex> stateGuard(stateMutex_);
             config_ = std::move(snapshot);
             windows_.clear();
+            topWindows_.clear();
+            nextImage_ = 0;
             dcWindows_.clear();
             configWriteTime_ = LastWriteTime(configPath_);
         }
@@ -322,6 +326,7 @@ public:
     void Shutdown() noexcept {
         std::lock_guard<std::mutex> loadGuard(loadMutex_);
         active_.store(false, std::memory_order_release);
+        std::unordered_map<HWND, WindowState> closed;
         {
             std::lock_guard<std::mutex> stateGuard(stateMutex_);
             for(const auto& entry : windows_) {
@@ -330,7 +335,9 @@ public:
                     ::RemovePropW(entry.first, kRegisteredWindowProperty);
                 }
             }
-            windows_.clear();
+            windows_.swap(closed);
+            topWindows_.clear();
+            loaded_.clear();
             dcWindows_.clear();
             config_.reset();
         }
@@ -352,17 +359,29 @@ public:
         ReloadIfChanged();
 
         const std::wstring currentPath = path == nullptr ? std::wstring() : path;
+        // also takes what is let go below, because deleting a picture calls a hooked function that needs the lock.
+        std::shared_ptr<ImageAsset> image = ImageFor(window, currentPath);
+        std::vector<std::shared_ptr<ImageAsset>> unused;
         std::lock_guard<std::mutex> stateGuard(stateMutex_);
-        if(!config_ || config_->images.empty()) {
+        if(!config_ || !image) {
             return E_FAIL;
         }
         if(!::SetPropW(window, kRegisteredWindowProperty, this)) {
             const DWORD error = ::GetLastError();
             return HRESULT_FROM_WIN32(error == ERROR_SUCCESS ? ERROR_NOT_ENOUGH_MEMORY : error);
         }
+        for(auto entry = windows_.begin(); entry != windows_.end();) {
+            if(::IsWindow(entry->first)) {
+                ++entry;
+            }
+            else {
+                unused.push_back(std::move(entry->second.image));
+                entry = windows_.erase(entry);
+            }
+        }
         WindowState& state = windows_[window];
         state.path = currentPath;
-        state.imageIndex = SelectImageIndex(*config_, currentPath);
+        state.image.swap(image);
         state.lastSize = {};
         ::InvalidateRect(window, nullptr, TRUE);
         return S_OK;
@@ -377,13 +396,14 @@ public:
         }
         ReloadIfChanged();
         const std::wstring currentPath = path == nullptr ? std::wstring() : path;
+        std::shared_ptr<ImageAsset> image = ImageFor(window, currentPath);
         std::lock_guard<std::mutex> stateGuard(stateMutex_);
         auto found = windows_.find(window);
-        if(found == windows_.end() || !config_ || config_->images.empty()) {
+        if(found == windows_.end() || !config_ || !image) {
             return E_FAIL;
         }
         found->second.path = currentPath;
-        found->second.imageIndex = SelectImageIndex(*config_, currentPath);
+        found->second.image.swap(image);
         ::InvalidateRect(window, nullptr, TRUE);
         return S_OK;
     }
@@ -441,10 +461,7 @@ public:
                 const WindowState& state = found->second;
                 previousSize = state.lastSize;
                 config = config_;
-                if(config && !config->images.empty()) {
-                    const std::size_t index = state.imageIndex < config->images.size() ? state.imageIndex : 0;
-                    image = config->images[index];
-                }
+                image = state.image;
             }
         }
         if(window == nullptr || !image || !config || image->memoryDc == nullptr ||
@@ -524,7 +541,7 @@ private:
         snapshot->configPath = configPath_;
         snapshot->positionMode = ReadInt(configPath_, L"image", L"posType", 3, 0, 6);
         snapshot->alpha = static_cast<BYTE>(ReadInt(configPath_, L"image", L"imgAlpha", 255, 0, 255));
-        snapshot->random = ReadBool(configPath_, L"image", L"random", false);
+        snapshot->cycle = ReadBool(configPath_, L"image", L"random", false);
         snapshot->customByPath = ReadBool(configPath_, L"image", L"custom", false);
 
         const std::wstring configuredFolder = ExpandPath(
@@ -537,19 +554,9 @@ private:
         if(FileExists(defaultImage) && IsSupportedImage(defaultImage)) {
             paths.push_back(defaultImage);
         }
+        snapshot->folderStart = paths.size();
         EnumerateImages(snapshot->imageFolder, paths);
-
-        std::unordered_set<std::wstring> seen;
-        for(const std::wstring& path : paths) {
-            const std::wstring key = ToLower(path);
-            if(!seen.insert(key).second) {
-                continue;
-            }
-            std::shared_ptr<ImageAsset> image = LoadImage(path);
-            if(image) {
-                snapshot->images.push_back(std::move(image));
-            }
-        }
+        snapshot->images = std::move(paths);
         return snapshot;
     }
 
@@ -572,38 +579,96 @@ private:
         if(!replacement || replacement->images.empty()) {
             return;
         }
-        std::vector<HWND> invalidate;
+        std::vector<std::pair<HWND, std::wstring>> changed;
         {
             std::lock_guard<std::mutex> guard(stateMutex_);
             config_ = std::move(replacement);
             configWriteTime_ = currentWriteTime;
+            topWindows_.clear();
+            nextImage_ = 0;
             for(auto& entry : windows_) {
-                entry.second.imageIndex = SelectImageIndex(*config_, entry.second.path);
-                invalidate.push_back(entry.first);
+                changed.emplace_back(entry.first, entry.second.path);
             }
         }
-        for(HWND window : invalidate) {
-            if(::IsWindow(window)) {
-                ::InvalidateRect(window, nullptr, TRUE);
+        for(const auto& entry : changed) {
+            if(!::IsWindow(entry.first)) {
+                continue;
             }
+            std::shared_ptr<ImageAsset> image = ImageFor(entry.first, entry.second);
+            {
+                std::lock_guard<std::mutex> guard(stateMutex_);
+                auto found = windows_.find(entry.first);
+                if(found == windows_.end() || !image) {
+                    continue;
+                }
+                found->second.image.swap(image);
+            }
+            ::InvalidateRect(entry.first, nullptr, TRUE);
         }
     }
 
-    std::size_t SelectImageIndex(const ConfigSnapshot& config, const std::wstring& path) {
+    // loads a picture only when a window shows it. windows with the same one share it.
+    // must be called without stateMutex_, because loading calls functions that are hooked and need it.
+    std::shared_ptr<ImageAsset> ImageFor(HWND window, const std::wstring& path) {
+        std::shared_ptr<const ConfigSnapshot> config;
+        std::size_t index = 0;
+        {
+            std::lock_guard<std::mutex> guard(stateMutex_);
+            if(!config_ || config_->images.empty()) {
+                return {};
+            }
+            config = config_;
+            index = SelectImageIndex(*config, window, path);
+        }
+        // files that can't be read are left out.
+        for(std::size_t tried = 0; tried < config->images.size(); ++tried) {
+            const std::wstring& file = config->images[(index + tried) % config->images.size()];
+            const std::wstring key = ToLower(file);
+            {
+                std::lock_guard<std::mutex> guard(stateMutex_);
+                auto found = loaded_.find(key);
+                if(found != loaded_.end()) {
+                    if(std::shared_ptr<ImageAsset> image = found->second.lock()) {
+                        return image;
+                    }
+                }
+            }
+            if(std::shared_ptr<ImageAsset> image = LoadImage(file)) {
+                std::lock_guard<std::mutex> guard(stateMutex_);
+                loaded_[key] = image;
+                return image;
+            }
+        }
+        return {};
+    }
+
+    // explorer makes a new list for most folders, so the window around it remembers its picture.
+    std::size_t NextImageFor(HWND window, std::size_t count) {
+        for(auto entry = topWindows_.begin(); entry != topWindows_.end();) {
+            entry = ::IsWindow(entry->first) ? std::next(entry) : topWindows_.erase(entry);
+        }
+        const HWND top = ::GetAncestor(window, GA_ROOT);
+        auto found = topWindows_.find(top);
+        if(found == topWindows_.end()) {
+            found = topWindows_.emplace(top, nextImage_++).first;
+        }
+        return found->second % count;
+    }
+
+    std::size_t SelectImageIndex(const ConfigSnapshot& config, HWND window, const std::wstring& path) {
         if(config.customByPath && !path.empty()) {
             const std::wstring requested = ToLower(FileNameOf(
                 ReadIni(config.configPath, path, L"img", L"")));
             if(!requested.empty()) {
                 for(std::size_t i = 0; i < config.images.size(); ++i) {
-                    if(ToLower(config.images[i]->fileName) == requested) {
+                    if(ToLower(FileNameOf(config.images[i])) == requested) {
                         return i;
                     }
                 }
             }
         }
-        if(config.random && config.images.size() > 1) {
-            std::uniform_int_distribution<std::size_t> distribution(0, config.images.size() - 1);
-            return distribution(random_);
+        if(config.cycle && config.images.size() > config.folderStart) {
+            return config.folderStart + NextImageFor(window, config.images.size() - config.folderStart);
         }
         return 0;
     }
@@ -658,7 +723,10 @@ private:
     std::wstring moduleDirectory_;
     std::wstring configPath_;
     FILETIME configWriteTime_{};
-    std::mt19937 random_;
+    std::unordered_map<std::wstring, std::weak_ptr<ImageAsset>> loaded_;
+    // which picture every explorer window has got, and the one for the next window.
+    std::unordered_map<HWND, std::size_t> topWindows_;
+    std::size_t nextImage_ = 0;
 };
 
 Renderer& GetRenderer() {
