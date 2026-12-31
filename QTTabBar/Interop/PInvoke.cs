@@ -409,6 +409,21 @@ namespace QTTabBarLib.Interop {
         public static extern void ReleaseStgMedium(ref STGMEDIUM pmedium);
         [DllImport("ole32.dll")]
         public static extern int RevokeDragDrop(IntPtr hwnd);
+        [DllImport("user32.dll")]
+        private static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, IntPtr pptDst, ref Size psize, IntPtr hdcSrc, ref Point pptSrc, int crKey, ref int pblend, int dwFlags);
+
+        // the picture replaces everything the window shows.
+        public static void ShowLayeredPicture(IntPtr hwnd, Bitmap picture) {
+            IntPtr hdc = CreateCompatibleDC(IntPtr.Zero), bitmap = picture.GetHbitmap(Color.FromArgb(0)), before = SelectObject(hdc, bitmap);
+            Size size = picture.Size;
+            Point start = Point.Empty;
+            int blend = 0x01FF0000;     // with the alpha of each pixel
+            UpdateLayeredWindow(hwnd, IntPtr.Zero, IntPtr.Zero, ref size, hdc, ref start, 0, ref blend, 2);
+            SelectObject(hdc, before);
+            DeleteObject(bitmap);
+            DeleteDC(hdc);
+        }
+
         [DllImport("gdi32.dll")]
         public static extern IntPtr SelectObject(IntPtr hdc, IntPtr hgdiobj);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]

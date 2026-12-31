@@ -32,7 +32,6 @@ namespace QTTabBarLib {
         private Bitmap bmpCloseBtn_ColdAlt;
         private Bitmap bmpCloseBtn_Hot;
         private Bitmap bmpCloseBtn_Pressed;
-        private Bitmap bmpFolIconBG;
         private Bitmap bmpLocked;
         private Bitmap[] customCloseButtonImages;
         private Bitmap customLockIcon;
@@ -564,10 +563,6 @@ namespace QTTabBarLib {
             if(bmpCloseBtn_ColdAlt != null) {
                 bmpCloseBtn_ColdAlt.Dispose();
             }
-            if(bmpFolIconBG != null) {
-                bmpFolIconBG.Dispose();
-                bmpFolIconBG = null;
-            }
             if(fnt_Underline != null) {
                 fnt_Underline.Dispose();
                 fnt_Underline = null;
@@ -888,23 +883,14 @@ namespace QTTabBarLib {
                         ScaleDpi(0x10)); // 16 �߶�  * 16 ����
                     textRect.X += IconReservedWidth;
                     textRect.Width -= IconReservedWidth;
-                    if((fNowMouseIsOnIcon && (iTabMouseOnButtonsIndex == index)) || (iTabIndexOfSubDirShown == index)) {
-                        if(fSubDirShown && (iTabIndexOfSubDirShown == index)) {
-                            imgRect.X++;
-                            imgRect.Y++;
-                        }
-                        if(bmpFolIconBG == null) {
-                            bmpFolIconBG = Resources_Image.imgFolIconBG;
-                        }
-                        g.DrawImage(bmpFolIconBG, Rectangle.Inflate(imgRect, ScaleDpi(2), ScaleDpi(2)));
-                    }
+                    bool iconHot = (fNowMouseIsOnIcon && (iTabMouseOnButtonsIndex == index)) || (iTabIndexOfSubDirShown == index);
 					// ���Ʊ���ͼƬ
-                    if(dpi == 96) {
+                    if(dpi == 96 && !iconHot) {
                         g.DrawImage(QTUtility.ImageListGlobal.Images[baseTabItem.ImageKey], imgRect);
                     }
                     else {
                         using(Bitmap icon = new Bitmap(QTUtility.ImageListGlobal.Images[baseTabItem.ImageKey])) {
-                            DrawCustomImage(g, icon, imgRect);
+                            DrawCustomImage(g, icon, iconHot ? Grow(imgRect) : imgRect);
                         }
                     }
 					// �ж��Ƿ��������ͼ��
@@ -1060,17 +1046,18 @@ namespace QTTabBarLib {
                         DrawCustomCloseButton(g, closeButtonRectangle, index);
                     }
                     else if(fNowMouseIsOnCloseBtn && (iTabMouseOnButtonsIndex == index)) {
+                        closeButtonRectangle = Grow(closeButtonRectangle);
                         if(MouseButtons == MouseButtons.Left) {
                             if(bmpCloseBtn_Pressed == null) {
                                 bmpCloseBtn_Pressed = Resources_Image.imgCloseButton_Press;
                             }
-                            g.DrawImage(bmpCloseBtn_Pressed, closeButtonRectangle);
+                            DrawCustomImage(g, bmpCloseBtn_Pressed, closeButtonRectangle);
                         }
                         else {
                             if(bmpCloseBtn_Hot == null) {
                                 bmpCloseBtn_Hot = Resources_Image.imgCloseButton_Hot;
                             }
-                            g.DrawImage(bmpCloseBtn_Hot, closeButtonRectangle);
+                            DrawCustomImage(g, bmpCloseBtn_Hot, closeButtonRectangle);
                         }
                     }
                     else if(fNowShowCloseBtnAlt || fCloseBtnOnHover) {
@@ -1173,7 +1160,13 @@ namespace QTTabBarLib {
                     ? 0
                     : Math.Min(state, customCloseButtonImages.Length - 1);
             Rectangle imageRect = TabButtonImageGeometry.CenterWithin(buttonBounds, customCloseButtonSize);
+            if(state == 1 || state == 2) imageRect = Grow(imageRect);
             DrawCustomImage(graphics, customCloseButtonImages[imageIndex], imageRect);
+        }
+
+        // a hovered icon is only drawn bigger, everything around it stays in place.
+        private Rectangle Grow(Rectangle icon) {
+            return Rectangle.Inflate(icon, ScaleDpi(2), ScaleDpi(2));
         }
 
         private static void DrawCustomImage(Graphics graphics, Bitmap image, Rectangle destination) {
@@ -1568,7 +1561,7 @@ namespace QTTabBarLib {
                 PointedTabChanged(null, new QTabCancelEventArgs(null, -1, false, TabControlAction.Deselecting));
             }
             hotTab = null;
-            fNowMouseIsOnCloseBtn = fNowMouseIsOnIcon = false;
+            fNowMouseIsOnCloseBtn = fNowMouseIsOnIcon = plusButtonHot = false;
             PInvoke.InvalidateRect(Handle, IntPtr.Zero, true);
             base.OnMouseLeave(e);
         }
@@ -1624,6 +1617,7 @@ namespace QTTabBarLib {
             }
             QTabItem tabMouseOn = GetTabMouseOn(out num);
             InvalidateTabsOnMouseMove(tabMouseOn, num, e.Location);
+            SetPlusButtonHot(fNeedPlusButton && IsPlusButton(e));
             if((PointedTabChanged != null) && (num != iPointedChanged_LastRaisedIndex)) {
                 if(tabMouseOn != null) {
                     iPointedChanged_LastRaisedIndex = num;
@@ -1750,6 +1744,13 @@ namespace QTTabBarLib {
         }
 
         private RectangleF newRect;
+        private bool plusButtonHot;
+
+        private void SetPlusButtonHot(bool hot) {
+            if(hot == plusButtonHot) return;
+            plusButtonHot = hot;
+            PInvoke.InvalidateRect(Handle, IntPtr.Zero, true);
+        }
         /**
          * Draws the new-tab button.
          */
@@ -1848,6 +1849,7 @@ namespace QTTabBarLib {
             int y = drawRect.Y + ActiveTabExtraHeight + Math.Max(0, (drawRect.Height - ActiveTabExtraHeight - buttonSize) / 2);
             Rectangle buttonRect = new Rectangle(x, y, buttonSize, buttonSize);
             newRect = buttonRect;
+            int grow = plusButtonHot ? ScaleDpi(2) : 0;
 
             if(plusButtonImage != null && plusButtonImage.Width > 0 && plusButtonImage.Height > 0) {
                 Size shown = CustomIcons.ShownSize(Config.Skin.PlusButtonImageFile, plusButtonImage);
@@ -1861,6 +1863,7 @@ namespace QTTabBarLib {
                         buttonRect.Y + (buttonRect.Height - height) / 2,
                         width,
                         height);
+                imageRect.Inflate(grow, grow);
                 System.Drawing.Drawing2D.InterpolationMode oldInterpolation = g.InterpolationMode;
                 System.Drawing.Drawing2D.PixelOffsetMode oldPixelOffset = g.PixelOffsetMode;
                 try {
@@ -1878,7 +1881,7 @@ namespace QTTabBarLib {
             Color color = QTUtility.InNightMode ? Color.White : Color.FromArgb(220, Color.Black);
             float centerX = buttonRect.Left + buttonRect.Width / 2f;
             float centerY = buttonRect.Top + buttonRect.Height / 2f;
-            float arm = Math.Max(3f, buttonRect.Width / 5f);
+            float arm = Math.Max(3f, buttonRect.Width / 5f) + grow / 2f;
             System.Drawing.Drawing2D.SmoothingMode oldSmoothing = g.SmoothingMode;
             try {
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;

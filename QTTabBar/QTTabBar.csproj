@@ -803,7 +803,6 @@
     <None Include="Resources\imgCurTabDrag.png" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\imgFolIconBG.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\imgForward.png" />

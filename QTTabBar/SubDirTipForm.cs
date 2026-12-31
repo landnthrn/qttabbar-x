@@ -19,6 +19,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
 using System.Media;
@@ -854,13 +856,12 @@ namespace QTTabBarLib {
             contextMenuSubDir.KeyUp += ddmr_KeyUp;
             contextMenuSubDir.PreviewKeyDown += ddmr_PreviewKeyDown;
             contextMenuSubDir.MenuDragEnter += ddmr_MenuDragEnter;
-            lblSubDirBtn.BackColor = SystemColors.Window;
-            lblSubDirBtn.Location = new Point(0, 0);
-            lblSubDirBtn.Size = new Size(0x10, 0x10);
+            lblSubDirBtn.Location = new Point(LabelEx.Room, LabelEx.Room);
+            lblSubDirBtn.Size = new Size(LabelEx.IconSize, LabelEx.IconSize);
             AutoScaleDimensions = new SizeF(6f, 13f);
             // // AutoScaleMode.Dpi  / by indiff dpi
             // AutoScaleMode = AutoScaleMode.Dpi;
-            ClientSize = new Size(15, 15);
+            ClientSize = new Size(LabelEx.WindowSize, LabelEx.WindowSize);
             Controls.Add(lblSubDirBtn);
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -878,7 +879,7 @@ namespace QTTabBarLib {
                 lblSubDirBtn.UpdateIcon();
             lblSubDirBtn.SetPressed(false);
                 PInvoke.GetWindowRect(Handle, out rect2);
-                PInvoke.SetWindowPos(Handle, (IntPtr)(-1), rect2.left - 1, rect2.top - 1, 15, 15, 0x10);
+                PInvoke.SetWindowPos(Handle, (IntPtr)(-1), rect2.left - 1, rect2.top - 1, 0, 0, 0x11);
                 fClickClose = true;
                 contextMenuSubDir.Close(ToolStripDropDownCloseReason.ItemClicked);
                 return;
@@ -908,7 +909,9 @@ namespace QTTabBarLib {
             if((lstItems != null) && (lstItems.Count > 0)) {
                 RECT rect;
                 PInvoke.GetWindowRect(Handle, out rect);
-                PInvoke.SetWindowPos(Handle, (IntPtr)(-1), rect.left + 1, rect.top + 1, 15, 15, 0x10);
+                PInvoke.SetWindowPos(Handle, (IntPtr)(-1), rect.left + 1, rect.top + 1, 0, 0, 0x11);
+                rect.right -= LabelEx.Room;
+                rect.bottom -= LabelEx.Room;
                 lblSubDirBtn.SetPressed(true);
                 contextMenuSubDir.SuspendLayout();
                 contextMenuSubDir.AddItemsRangeVirtual(lstItems);
@@ -1030,11 +1033,11 @@ namespace QTTabBarLib {
             lblSubDirBtn.UpdateIcon();
             lblSubDirBtn.SetPressed(false);
             IntPtr hwnd = PInvoke.WindowFromPoint(new Point(pnt.X, pnt.Y + 2));
-            if(hwnd == lblSubDirBtn.Handle || hwnd == listView.Handle) {
+            if(hwnd == Handle || hwnd == lblSubDirBtn.Handle || hwnd == listView.Handle) {
                 isShowing = true;
                 currentDir = contextMenuSubDir.Path = path;
                 currentIDL = idl;
-                PInvoke.SetWindowPos(Handle, (IntPtr)(-1), pnt.X, pnt.Y, 15, 15, 0x10);
+                PInvoke.SetWindowPos(Handle, (IntPtr)(-1), pnt.X - LabelEx.Room, pnt.Y - LabelEx.Room, LabelEx.WindowSize, LabelEx.WindowSize, 0x10);
                 PInvoke.ShowWindow(Handle, 4);
             }
         }
@@ -1254,54 +1257,70 @@ namespace QTTabBarLib {
             }
         }
 
+        // the window is layered, so only the icon in it can be seen.
+        protected override CreateParams CreateParams {
+            get {
+                CreateParams createParams = base.CreateParams;
+                createParams.ExStyle |= 0x80000;
+                return createParams;
+            }
+        }
+
+        // in a layered window, the label doesn't get the mouse.
+        protected override void OnMouseEnter(EventArgs e) {
+            base.OnMouseEnter(e);
+            lblSubDirBtn.SetHot(true);
+        }
+
+        protected override void OnMouseLeave(EventArgs e) {
+            base.OnMouseLeave(e);
+            lblSubDirBtn.SetHot(false);
+        }
+
         private sealed class LabelEx : Label {
+            public const int IconSize = 15;
+            public const int Room = 2;      // around the icon, to grow into
+            public const int WindowSize = IconSize + 2 * Room;
             private static Bitmap bmpCold = Resources_Image.imgSubDirBtnCold;
             private static Bitmap bmpPrssed = Resources_Image.imgSubDirBtnPress;
             private bool fPressed;
-            private Bitmap custom;
+            private bool hot;
             private string customFile;
 
-            // the window gets the shape of the icon.
             public void UpdateIcon() {
-                string file = Config.Skin.UseFolderMenuIcon ? Config.Skin.FolderMenuIconFile : null;
-                if(file == customFile) return;
-                customFile = file;
-                if(custom != null) custom.Dispose();
-                custom = CustomIcons.Fitted(file != null, file, 15);
-                Region shape = null;
-                if(custom != null) {
-                    BackColor = QTUtility.InNightMode ? Color.FromArgb(32, 32, 32) : Color.White;
-                    shape = new Region();
-                    shape.MakeEmpty();
-                    for(int y = 0; y < custom.Height; y++) {
-                        for(int x = 0; x < custom.Width; x++) {
-                            if(custom.GetPixel(x, y).A >= 48) shape.Union(new Rectangle(x, y, 1, 1));
-                        }
-                    }
-                }
-                Region before = Parent.Region;
-                Parent.Region = shape;
-                if(before != null) before.Dispose();
-                Invalidate();
-            }
-
-            protected override void Dispose(bool disposing) {
-                if(disposing && custom != null) custom.Dispose();
-                custom = null;
-                base.Dispose(disposing);
-            }
-
-            protected override void OnPaint(PaintEventArgs e) {
-                if(custom != null) {
-                    e.Graphics.DrawImage(custom, new Rectangle(0, 0, 15, 15));
-                    return;
-                }
-                e.Graphics.DrawImage(fPressed ? bmpPrssed : bmpCold, new Rectangle(0, 0, 15, 15), new Rectangle(0, 0, 15, 15), GraphicsUnit.Pixel);
+                customFile = Config.Skin.UseFolderMenuIcon ? Config.Skin.FolderMenuIconFile : null;
             }
 
             public void SetPressed(bool fPressed) {
                 this.fPressed = fPressed;
-                Invalidate();
+                ShowIcon();
+            }
+
+            public void SetHot(bool hot) {
+                this.hot = hot;
+                ShowIcon();
+            }
+
+            private void ShowIcon() {
+                using(Bitmap picture = MakePicture(customFile, hot, fPressed)) {
+                    PInvoke.ShowLayeredPicture(Parent.Handle, picture);
+                }
+            }
+
+            internal static Bitmap MakePicture(string file, bool hot, bool pressed) {
+                Rectangle icon = new Rectangle(Room, Room, IconSize, IconSize);
+                Bitmap picture = new Bitmap(WindowSize, WindowSize, PixelFormat.Format32bppPArgb);
+                using(Graphics g = Graphics.FromImage(picture))
+                using(SolidBrush clickable = new SolidBrush(Color.FromArgb(1, Color.Black)))
+                using(Bitmap custom = CustomIcons.Fitted(file != null, file, hot || pressed ? WindowSize : IconSize)) {
+                    // clicks go through a pixel that has nothing in it.
+                    g.FillRectangle(clickable, icon);
+                    if(hot || pressed) icon.Inflate(Room, Room);
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    g.DrawImage(custom ?? (pressed ? bmpPrssed : bmpCold), icon);
+                }
+                return picture;
             }
         }
 

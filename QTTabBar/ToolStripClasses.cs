@@ -23,6 +23,7 @@ using System.Drawing.Imaging;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
+using System.Windows.Forms.VisualStyles;
 using QTTabBarLib.Interop;
 
 namespace QTTabBarLib {
@@ -330,6 +331,40 @@ namespace QTTabBarLib {
         }
 
         protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) {
+        }
+
+        // a hovered button has no box. its icon is only drawn bigger, everything around it stays in place.
+        protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e) {
+            if(!e.Item.Enabled || e.Image == null || e.ImageRectangle.IsEmpty || !e.Item.Selected && !e.Item.Pressed) {
+                base.OnRenderItemImage(e);
+                return;
+            }
+            int grow = Math.Max(1, e.ImageRectangle.Width / 8);
+            GraphicsState state = e.Graphics.Save();
+            e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            e.Graphics.DrawImage(e.Image, Rectangle.Inflate(e.ImageRectangle, grow, grow));
+            e.Graphics.Restore(state);
+        }
+
+        protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e) {
+            ToolStripButton button = e.Item as ToolStripButton;
+            if(button == null || !button.Checked) return;
+            using(SolidBrush brush = new SolidBrush(Color.FromArgb(50, QTUtility.InNightMode ? Color.White : Color.Black))) {
+                e.Graphics.FillRectangle(brush, new Rectangle(Point.Empty, button.Size));
+            }
+        }
+
+        protected override void OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs e) {
+        }
+
+        protected override void OnRenderSplitButtonBackground(ToolStripItemRenderEventArgs e) {
+            ToolStripSplitButton button = e.Item as ToolStripSplitButton;
+            if(button == null || !button.Selected && !button.Pressed || !VisualStyleRenderer.IsSupported) {
+                base.OnRenderSplitButtonBackground(e);
+                return;
+            }
+            new VisualStyleRenderer(VisualStyleElement.ToolBar.SplitButtonDropDown.Normal).DrawBackground(e.Graphics, button.DropDownButtonBounds);
         }
 
         /*protected override void OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs e)
