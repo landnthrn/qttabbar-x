@@ -18,6 +18,7 @@
 using System;
 using System.ComponentModel;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -283,10 +284,11 @@ namespace QTTabBarLib {
             if(param != null) ret = string.Format(ret, param);
             // Legacy language resources use '&' as an access-key marker. WPF expects '_'
             // for command controls, while plain text (such as "Drag & Drop") must retain '&'.
+            // Before a space it is always text.
             bool usesAccessKeys = targetObject is ButtonBase ||
                     targetObject is Label ||
                     targetObject is MenuItem;
-            return usesAccessKeys ? ret.Replace("&", "_") : ret;
+            return usesAccessKeys ? Regex.Replace(ret, @"&(?=\S)", "_") : ret;
         }
     }
 }

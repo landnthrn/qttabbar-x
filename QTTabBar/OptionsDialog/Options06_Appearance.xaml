@@ -444,6 +444,17 @@
             IsChecked="{Binding Path=AlignIconWithText}"
             IsEnabled="{Binding Path=IsChecked, ElementName=radTextCentered}"
             Style="{StaticResource CheckStyle}"/>
+        <CheckBox
+            Content="{qt:Resx Key=Options_Appearance, Index=38}"
+            IsChecked="{Binding Path=IconAndTextAsUnit}"
+            Margin="37,3,0,3">
+            <CheckBox.IsEnabled>
+                <MultiBinding Converter="{StaticResource LogicalAndMultiConverter}" Mode="OneWay">
+                    <Binding Path="IsChecked" ElementName="radTextCentered"/>
+                    <Binding Path="AlignIconWithText"/>
+                </MultiBinding>
+            </CheckBox.IsEnabled>
+        </CheckBox>
         <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=7}"
             Style="{StaticResource SectionHeaderStyle}"/>

@@ -704,17 +704,34 @@ namespace QTTabBarLib {
             get { return ScaleDpi(0x1a) + IconSpace; }
         }
 
+        private bool IsIconPartOfText {
+            get { return tabTextAlignment == StringAlignment.Center && Config.Skin.AlignIconWithText && Config.Skin.IconAndTextAsUnit; }
+        }
+
         // how far the icon moves to the right to stay next to a centered text.
         private int GetIconShift(QTabItem tab, int tabWidth) {
             if(tabTextAlignment != StringAlignment.Center || !Config.Skin.AlignIconWithText) return 0;
-            int free = tabWidth - contentMargin.Horizontal;
-            if(HasIcon(tab)) free -= IconReservedWidth;
-            else free -= ScaleDpi(4);
-            if(tab.TabLocked && !fDrawFolderImg) free -= customLockIcon != null ? customLockIconSize.Width + 1 : ScaleDpi(10);
-            free -= CircleSpaceOf(tab);
+            int used = HasIcon(tab) ? IconReservedWidth : ScaleDpi(4);
+            if(tab.TabLocked && !fDrawFolderImg) used += customLockIcon != null ? customLockIconSize.Width + 1 : ScaleDpi(10);
+            bool isCircleRight = CirclePositionOf(tab) == TabColors.CircleRightOfText;
+            if(!isCircleRight) used += CircleSpaceOf(tab);
+            int free = tabWidth - contentMargin.Horizontal - used;
+            if(isCircleRight) free -= CircleSpaceOf(tab);
             if(HasCloseButton(tab) && !fCloseBtnOnHover && !fNowShowCloseBtnAlt) free -= CloseButtonReservedWidth - ScaleDpi(2);
             float text = tab.Comment.Length > 0 ? tab.TitleTextSize.Width + tab.SubTitleTextSize.Width + 4 : tab.TitleTextSize.Width + 2;
-            return (int)Math.Max((free - text) / 2, 0);
+            if(!IsIconPartOfText) return (int)Math.Max((free - text) / 2, 0);
+            // both together are in the middle of the whole tab, as long as they don't get into the close button.
+            int start = contentMargin.Left + (HasIcon(tab) ? ScaleDpi(7) + IconSpace : ScaleDpi(6));
+            float end = contentMargin.Left + ScaleDpi(2) + used + (tab.Comment.Length > 0 ? text : GetShownTextWidth(tab));
+            return (int)Math.Max(Math.Min(tabWidth / 2 + ScaleDpi(2) - (start + end) / 2, free - text), 0);
+        }
+
+        // the size in the tab is for bold text, and a little wider than what is drawn.
+        private float GetShownTextWidth(QTabItem tab) {
+            Font font = fActiveTxtBold && tab == SelectedTab ? fntBold : Font;
+            using(Graphics g = CreateGraphics()) {
+                return g.MeasureString(tab.Text, font, PointF.Empty, sfTypoGraphic).Width;
+            }
         }
 
         private static bool HasCircle(QTabItem tab) {
@@ -955,7 +972,7 @@ namespace QTTabBarLib {
                 float textPosY = -(textRect.Height - baseTabItem.TitleTextSize.Height) / 2;
                 // float textPosY = 5f;
                 // �����ǩ�ı�����������ƫ��ֵ
-                float textPosX = (tabTextAlignment == StringAlignment.Center)
+                float textPosX = IsIconPartOfText ? iconShift : (tabTextAlignment == StringAlignment.Center)
                               ? Math.Max(((textRect.Width - textWidth) / 2f), 0f) :
                               0f; 
                 RectangleF textRct = new RectangleF(

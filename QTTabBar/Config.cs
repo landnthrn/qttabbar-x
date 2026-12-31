@@ -671,6 +671,7 @@ namespace QTTabBarLib {
             public bool TabTitleShadows          { get; set; }
             public bool TabTextCentered          { get; set; }
             public bool AlignIconWithText        { get; set; }  // when it's centered
+            public bool IconAndTextAsUnit        { get; set; }  // otherwise only the text is in the middle
             public AreaBackground TabBarBackground    { get; set; }
             public AreaBackground ButtonBarBackground { get; set; }
             public int TabStyle                  { get; set; }  // see TabStyles
@@ -779,8 +780,8 @@ namespace QTTabBarLib {
                 FixedWidthTabs = false;
                 TabTextFont = new Font(Control.DefaultFont.FontFamily, 9f);
                 TabTitleShadows = false;  // ��ǩ�ı���Ӱ�Ƿ�����
-                TabTextCentered = true; // ��ǩ�ı��Ƿ����
-                AlignIconWithText = true;
+                TabTextCentered = false; // ��ǩ�ı��Ƿ����
+                AlignIconWithText = IconAndTextAsUnit = true;
                 ScaleTabsForHighDpi = true;
                 TabBarBackground = new AreaBackground();
                 ButtonBarBackground = new AreaBackground();
