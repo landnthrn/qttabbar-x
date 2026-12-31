@@ -46,7 +46,7 @@ namespace QTTabBarLib {
         public const int CircleLeftOfIcon = 1;
         public const int CircleRightOfText = 2;
         public const int CircleSpace = 15;      // with the gap next to it
-        private const int CircleSize = 10;
+        public const int CircleSize = 10;
         private const string KeyPath = RegConst.Root + "TabColors";
 
         public static List<TabColor> MakeDefault() {

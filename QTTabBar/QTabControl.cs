@@ -757,10 +757,19 @@ namespace QTTabBarLib {
         // with what the edge of the tab, the lock or the close button next to it need.
         internal int CircleSpaceOf(QTabItem tab) {
             if(!HasCircle(tab)) return 0;
-            int position = CirclePositionOf(tab), more = 0;
-            if(position == TabColors.CircleLeftOfText && !HasIcon(tab)) more = 3;
-            if(position == TabColors.CircleRightOfText && HasCloseButton(tab)) more = 4;
-            return ScaleDpi(TabColors.CircleSpace + more);
+            int position = CirclePositionOf(tab);
+            if(position == TabColors.CircleRightOfText) {
+                bool closeHasSpace = HasCloseButton(tab) && !fCloseBtnOnHover && !fNowShowCloseBtnAlt;
+                return CircleFromRight(tab) + ScaleDpi(4) - (closeHasSpace ? CloseButtonReservedWidth - ScaleDpi(2) : 0);
+            }
+            return ScaleDpi(TabColors.CircleSpace + (position == TabColors.CircleLeftOfText && !HasIcon(tab) ? 3 : 0));
+        }
+
+        // left of the close button, or in its place if there is none.
+        private int CircleFromRight(QTabItem tab) {
+            int button = CloseButtonWidth, size = ScaleDpi(TabColors.CircleSize);
+            int start = button + ScaleDpi(2) - (customCloseButtonImages == null ? 0 : Config.Skin.CloseButtonImageOffsetX);
+            return HasCloseButton(tab) ? start + size + ScaleDpi(3) : start - (button - size) / 2;
         }
 
         private void DrawDriveLetter(Graphics g, string str, Font fnt, Rectangle rctFldImg, bool fSelected) {
@@ -992,8 +1001,6 @@ namespace QTTabBarLib {
                         g.DrawString(baseTabItem.Text, titleFont, textBrush, textRct, sfTypoGraphic);
                     }
                 }
-                // the size in the tab is for bold text that isn't cut, so it can be too wide.
-                float textEnd = hasCircle ? textRct.X + g.MeasureString(baseTabItem.Text, titleFont, textRct.Size, sfTypoGraphic).Width : 0;
                 if(iFocusedTabIndex == index) {
                     Rectangle rectangle = rctItem;
                     rectangle.Inflate(-2, -1);
@@ -1020,7 +1027,6 @@ namespace QTTabBarLib {
                         ), 
                         textRect.Height);  // �ı�����
                     string commentText = (fAutoSubText ? "@" : ":") + baseTabItem.Comment;
-                    if(hasCircle) textEnd = drawStrRectF.X + g.MeasureString(commentText, fntSubText, drawStrRectF.Size, sfTypoGraphic).Width;
                     Color commentColor = titleColor;
                     if(shadowColor.A > 0) {
                         DrawTextWithShadow(g,
@@ -1038,7 +1044,7 @@ namespace QTTabBarLib {
                     }
                 }
                 if(hasCircle && circlePosition == TabColors.CircleRightOfText) {
-                    TabColors.PaintCircle(g, (int)Math.Round(textEnd) + ScaleDpi(6), contentRect, baseTabItem.TabColor, ScaleDpi);
+                    TabColors.PaintCircle(g, itemRct.Right - contentMargin.Right - CircleFromRight(baseTabItem), contentRect, baseTabItem.TabColor, ScaleDpi);
                 }
                 if(HasCloseButton(baseTabItem) && (!fCloseBtnOnHover || fHot)) {
                     Rectangle closeButtonRectangle = GetCloseButtonRectangle(baseTabItem.TabBounds, bSelected);
@@ -1186,9 +1192,13 @@ namespace QTTabBarLib {
             return TabSkinGeometry.ApplyContentMargins(rectangle, contentMargin);
         }
 
+        private int CloseButtonWidth {
+            get { return customCloseButtonImages == null ? ScaleDpi(15) : Math.Max(ScaleDpi(15), customCloseButtonSize.Width); }
+        }
+
         private Rectangle GetCloseButtonRectangle(Rectangle rctTab, bool fSelected) {
             int lower = fSelected ? 0 : ActiveTabExtraHeight;
-            int buttonWidth = customCloseButtonImages == null ? ScaleDpi(15) : Math.Max(ScaleDpi(15), customCloseButtonSize.Width);
+            int buttonWidth = CloseButtonWidth;
             int buttonHeight = customCloseButtonImages == null ? ScaleDpi(15) : Math.Max(ScaleDpi(15), customCloseButtonSize.Height);
             int availableHeight = Math.Max(buttonHeight, itemSize.Height - lower - contentMargin.Vertical);
             int num = contentMargin.Top + lower + ((availableHeight - buttonHeight) / 2) + ScaleDpi(1);

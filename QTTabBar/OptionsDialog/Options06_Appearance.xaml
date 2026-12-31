@@ -783,10 +783,17 @@
                         HorizontalAlignment="Left"
                         Margin="0,3"
                         MinWidth="220"
-                        SelectedIndex="{Binding Path=CirclePosition}">
-                        <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=11}"/>
-                        <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=12}"/>
-                        <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=13}"/>
+                        SelectedValue="{Binding Path=CirclePosition}"
+                        SelectedValuePath="Tag">
+                        <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=13}">
+                            <ComboBoxItem.Tag><sys:Int32>2</sys:Int32></ComboBoxItem.Tag>
+                        </ComboBoxItem>
+                        <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=12}">
+                            <ComboBoxItem.Tag><sys:Int32>1</sys:Int32></ComboBoxItem.Tag>
+                        </ComboBoxItem>
+                        <ComboBoxItem Content="{qt:Resx Key=Options_TabColors, Index=11}">
+                            <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
+                        </ComboBoxItem>
                     </ComboBox>
                 </Grid>
             </StackPanel>
