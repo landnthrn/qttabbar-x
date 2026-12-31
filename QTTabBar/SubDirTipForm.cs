@@ -1281,8 +1281,6 @@ namespace QTTabBarLib {
             public const int IconSize = 15;
             public const int Room = 2;      // around the icon, to grow into
             public const int WindowSize = IconSize + 2 * Room;
-            private static Bitmap bmpCold = Resources_Image.imgSubDirBtnCold;
-            private static Bitmap bmpPrssed = Resources_Image.imgSubDirBtnPress;
             private bool fPressed;
             private bool hot;
             private string customFile;
@@ -1318,7 +1316,8 @@ namespace QTTabBarLib {
                     if(hot || pressed) icon.Inflate(Room, Room);
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                    g.DrawImage(custom ?? (pressed ? bmpPrssed : bmpCold), icon);
+                    if(custom != null) g.DrawImage(custom, icon);
+                    else DefaultIcons.DrawFolderTree(g, icon, pressed);
                 }
                 return picture;
             }

@@ -148,43 +148,15 @@ namespace QTTabBarLib {
         /// <summary>
         ///   查找 System.Drawing.Bitmap 类型的本地化资源。
         /// </summary>
-        public static System.Drawing.Bitmap imgCloseButton_Cold {
-            get {
-                object obj = ResourceManager.GetObject("imgCloseButton_Cold", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
         /// <summary>
         ///   查找 System.Drawing.Bitmap 类型的本地化资源。
         /// </summary>
-        public static System.Drawing.Bitmap imgCloseButton_ColdAlt {
-            get {
-                object obj = ResourceManager.GetObject("imgCloseButton_ColdAlt", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
         /// <summary>
         ///   查找 System.Drawing.Bitmap 类型的本地化资源。
         /// </summary>
-        public static System.Drawing.Bitmap imgCloseButton_Hot {
-            get {
-                object obj = ResourceManager.GetObject("imgCloseButton_Hot", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
         /// <summary>
         ///   查找 System.Drawing.Bitmap 类型的本地化资源。
         /// </summary>
-        public static System.Drawing.Bitmap imgCloseButton_Press {
-            get {
-                object obj = ResourceManager.GetObject("imgCloseButton_Press", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
         /// <summary>
         ///   查找 System.Drawing.Bitmap 类型的本地化资源。
         /// </summary>
@@ -382,23 +354,9 @@ namespace QTTabBarLib {
         /// <summary>
         ///   查找 System.Drawing.Bitmap 类型的本地化资源。
         /// </summary>
-        public static System.Drawing.Bitmap imgSubDirBtnCold {
-            get {
-                object obj = ResourceManager.GetObject("imgSubDirBtnCold", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
         /// <summary>
         ///   查找 System.Drawing.Bitmap 类型的本地化资源。
         /// </summary>
-        public static System.Drawing.Bitmap imgSubDirBtnPress {
-            get {
-                object obj = ResourceManager.GetObject("imgSubDirBtnPress", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
         /// <summary>
         ///   查找 System.Drawing.Bitmap 类型的本地化资源。
         /// </summary>

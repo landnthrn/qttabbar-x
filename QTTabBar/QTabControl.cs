@@ -28,10 +28,6 @@ using QTTabBarLib.Interop;
 namespace QTTabBarLib {
     public sealed class QTabControl : Control 
     {
-        private Bitmap bmpCloseBtn_Cold;
-        private Bitmap bmpCloseBtn_ColdAlt;
-        private Bitmap bmpCloseBtn_Hot;
-        private Bitmap bmpCloseBtn_Pressed;
         private Bitmap bmpLocked;
         private Bitmap[] customCloseButtonImages;
         private Bitmap customLockIcon;
@@ -548,21 +544,6 @@ namespace QTTabBarLib {
                 plusButtonImage.Dispose();
                 plusButtonImage = null;
             }
-            if(bmpCloseBtn_Cold != null) {
-                bmpCloseBtn_Cold.Dispose();
-                bmpCloseBtn_Cold = null;
-            }
-            if(bmpCloseBtn_Hot != null) {
-                bmpCloseBtn_Hot.Dispose();
-                bmpCloseBtn_Hot = null;
-            }
-            if(bmpCloseBtn_Pressed != null) {
-                bmpCloseBtn_Pressed.Dispose();
-                bmpCloseBtn_Pressed = null;
-            }
-            if(bmpCloseBtn_ColdAlt != null) {
-                bmpCloseBtn_ColdAlt.Dispose();
-            }
             if(fnt_Underline != null) {
                 fnt_Underline.Dispose();
                 fnt_Underline = null;
@@ -1051,32 +1032,10 @@ namespace QTTabBarLib {
                     if(customCloseButtonImages != null) {
                         DrawCustomCloseButton(g, closeButtonRectangle, index);
                     }
-                    else if(fNowMouseIsOnCloseBtn && (iTabMouseOnButtonsIndex == index)) {
-                        closeButtonRectangle = Grow(closeButtonRectangle);
-                        if(MouseButtons == MouseButtons.Left) {
-                            if(bmpCloseBtn_Pressed == null) {
-                                bmpCloseBtn_Pressed = Resources_Image.imgCloseButton_Press;
-                            }
-                            DrawCustomImage(g, bmpCloseBtn_Pressed, closeButtonRectangle);
-                        }
-                        else {
-                            if(bmpCloseBtn_Hot == null) {
-                                bmpCloseBtn_Hot = Resources_Image.imgCloseButton_Hot;
-                            }
-                            DrawCustomImage(g, bmpCloseBtn_Hot, closeButtonRectangle);
-                        }
-                    }
-                    else if(fNowShowCloseBtnAlt || fCloseBtnOnHover) {
-                        if(bmpCloseBtn_ColdAlt == null) {
-                            bmpCloseBtn_ColdAlt = Resources_Image.imgCloseButton_ColdAlt;
-                        }
-                        g.DrawImage(bmpCloseBtn_ColdAlt, closeButtonRectangle);
-                    }
                     else {
-                        if(bmpCloseBtn_Cold == null) {
-                            bmpCloseBtn_Cold = Resources_Image.imgCloseButton_Cold;
-                        }
-                        g.DrawImage(bmpCloseBtn_Cold, closeButtonRectangle);
+                        bool closeHot = fNowMouseIsOnCloseBtn && iTabMouseOnButtonsIndex == index;
+                        DefaultIcons.DrawClose(g, closeHot ? Grow(closeButtonRectangle) : closeButtonRectangle, closeHot,
+                                closeHot && MouseButtons == MouseButtons.Left);
                     }
                 }
             }

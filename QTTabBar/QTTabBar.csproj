@@ -531,6 +531,7 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="TabSkinGeometry.cs" />
+    <Compile Include="DefaultIcons.cs" />
     <Compile Include="TabStyles.cs" />
     <Compile Include="TabDragRules.cs" />
     <Compile Include="GroupLocks.cs" />
@@ -783,18 +784,6 @@
     <None Include="Resources\imgBack.png" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\imgCloseButton_Cold.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\imgCloseButton_ColdAlt.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\imgCloseButton_Hot.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\imgCloseButton_Press.png" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="Resources\imgCurrent.png" />
   </ItemGroup>
   <ItemGroup>
@@ -843,12 +832,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\imgOptions_Selected.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\imgSubDirBtnCold.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\imgSubDirBtnPress.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\imgUserAppsRoot.png" />

@@ -333,7 +333,7 @@ Dosya Gezgini dışında da saydamlık istiyorsanız {1} veya {2} kullanın.;En 
     <value>Genel görünüm;Etkin sekme:;Bu dosyada QTTabBar teması yok.;Renk:;Stil:;Yukarı doğru solar;Aşağı doğru solar;Soldan solar;Sağdan solar;Daire;Renk uygula;Simgeyi metinle hizala;Arka plan resmi uygula;Doldur;Etkin sekme (isteğe bağlı):;Düz;Resim:;Yüzde olarak opaklık:;Sığdırma:;Uzamayan kenarlar:;Genişlik:;Ada göre, en az ile en çok arasında;Her zaman en çok;Etkin;Etkin değil;Fare üzerindeyken;Metin gölgesi;Düz;Simge ve adın çevresindeki boşluk:;Sonraki sekmeyle örtüşme, piksel:;Fare üzerindeyken (isteğe bağlı):;Normal;İçe aktarılan tema, Uygula veya Tamam'dan sonra kullanılır.;Sekme arka planı;Sekme çubuğu arka planı;Düğme barı arka planı;Düğme barı metni</value>
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
-    <value>Özel simgeler;Yeni sekme düğmesi:;Kapat düğmesi:;Kilit:;Klasör menüsü oku:;Geri düğmesi:;İleri düğmesi:;Menülerde yeni sekme (Shift):;Menülerde yeni pencere (Ctrl):;Kaydır, piksel:;.ico dosyaları ve resimler kullanılabilir. Kapat düğmesinin resmi yan yana dört bölümlü olabilir: normal, fare üzerindeyken, basılı, soluk.</value>
+    <value>Özel simgeler;Yeni sekme düğmesi:;Kapat düğmesi:;Kilit:;Klasör menüsü simgesi:;Geri düğmesi:;İleri düğmesi:;Menülerde yeni sekme (Shift):;Menülerde yeni pencere (Ctrl):;Kaydır, piksel:;.ico dosyaları ve resimler kullanılabilir. Kapat düğmesinin resmi yan yana dört bölümlü olabilir: normal, fare üzerindeyken, basılı, soluk.</value>
   </data>
   <data name="Options_ImportSettings" xml:space="preserve">
     <value>Ayarları içe aktar;Geçerli ayarlar bu dosyadakilerle değiştirilsin mi?

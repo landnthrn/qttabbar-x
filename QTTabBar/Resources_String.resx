@@ -322,7 +322,7 @@ If you want transparency beyond File Explorer, use {1} or {2}.;Down to the lowes
     <value>General look;Active tab:;There is no QTTabBar skin in this file.;Color:;Style:;Fade out upward;Fade out downward;Fade out from left;Fade out from right;Circle;Apply a color;Align icon with text;Apply a background image;Fill;Active tab (optional):;Solid;Image:;Opacity in percent:;Fit:;Edges that don't stretch:;Width:;Fits the name, between the minimum and the maximum;Always the maximum;Active;Inactive;Hover;Text shadow;Solid;Space around the icon and name:;Overlap with the next tab, in pixels:;Hover (optional):;Normal;An imported skin is used after Apply or OK.;Tab background;Tab bar background;Button Bar background;Button Bar text</value>
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
-    <value>Custom icons;New tab button:;Close button:;Lock:;Folder menu arrow:;Back button:;Forward button:;New tab in menus (Shift):;New window in menus (Ctrl):;Move it by, in pixels:;Takes .ico files and images. An image for the close button can have four parts in a row: normal, hover, pressed, faint.</value>
+    <value>Custom icons;New tab button:;Close button:;Lock:;Folder menu icon:;Back button:;Forward button:;New tab in menus (Shift):;New window in menus (Ctrl):;Move it by, in pixels:;Takes .ico files and images. An image for the close button can have four parts in a row: normal, hover, pressed, faint.</value>
   </data>
   <data name="Options_ImportSettings" xml:space="preserve">
     <value>Import settings;Replace the current settings with the ones in this file?

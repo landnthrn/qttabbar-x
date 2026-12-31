@@ -124,18 +124,6 @@
   <data name="imgBack" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>Resources\imgBack.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="imgCloseButton_Cold" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Resources\imgCloseButton_Cold.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="imgCloseButton_ColdAlt" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Resources\imgCloseButton_ColdAlt.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="imgCloseButton_Hot" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Resources\imgCloseButton_Hot.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="imgCloseButton_Press" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Resources\imgCloseButton_Press.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="imgCurrent" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>Resources\imgCurrent.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -183,12 +171,6 @@
   </data>
   <data name="imgOptions_Selected" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>Resources\imgOptions_Selected.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="imgSubDirBtnCold" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Resources\imgSubDirBtnCold.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="imgSubDirBtnPress" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>Resources\imgSubDirBtnPress.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="imgUserAppsRoot" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>Resources\imgUserAppsRoot.png;System.Drawing.Bitmap, System.Drawing, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
