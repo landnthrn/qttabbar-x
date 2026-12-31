@@ -252,10 +252,10 @@
     <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
   </data>
   <data name="Options_OpenHere" xml:space="preserve">
-    <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
+    <value>Commands for opening shells in tab right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Tab look;Boxes;Rounded tops;Pills;Follow light and dark mode;Outline style:;Thickness:;Extend the base of active tab;Rounded boxes;Outline;Underline;Short line;Line at the top instead;Top left corner;Top corners;All corners</value>
+    <value>Tab look;Boxes;Rounded tops;Pills;Use system light/dark mode;Outline style:;Thickness:;Extend the base of active tab;Rounded boxes;Outline;Underline;Short line;Line at the top instead;Top left corner;Top corners;All corners</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Title bar extension;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);If you want transparency, there are a few ways to get it on Windows 10's File Explorer. The best route is using ExplorerBlurMica.
@@ -277,7 +277,7 @@ If you want transparency beyond File Explorer, use {1} or {2}.;Down to the lowes
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Rounded;Boxes</value>
+    <value>QTTabBar-X;Use Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Rounded;Boxes</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -286,7 +286,7 @@ If you want transparency beyond File Explorer, use {1} or {2}.;Down to the lowes
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Background image;Show an image behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle through the images in:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Explorer background image;Show an image behind items;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle images in a folder;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
@@ -304,7 +304,7 @@ If you want transparency beyond File Explorer, use {1} or {2}.;Down to the lowes
     <value>Choose a color;Hex:;Red:;Green:;Blue:;Opacity:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Colors for the "Tab color" menu;Right-click a tab to give it a color.;Drag to change the order;Add color;Remove;New color;Colors:;Remember the color for the folder;When this is off, a color belongs to its tab and is gone when the tab is closed.;Active tab brightness increase:;Circle position:;Left of tab text;Left of tab icon;Right of tab text</value>
+    <value>Colors for the "Tab color" menu;Right-click a tab and use the Tab color menu to give it a color.;Drag to change the order;Add color;Remove;New color;Colors:;Remember the color for the folder;When this is off, a color belongs to its tab and is gone when the tab is closed.;Active tab brightness increase:;Circle position:;Left of tab text;Left of tab icon;Right of tab text</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>

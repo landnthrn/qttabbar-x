@@ -51,11 +51,11 @@ namespace QTTabBarLib {
 
         public static List<TabColor> MakeDefault() {
             return new List<TabColor> {
-                new TabColor("Green", Color.FromArgb(175, 97, 198, 56)),
                 new TabColor("Blue", Color.FromArgb(175, 47, 112, 209)),
-                new TabColor("Red", Color.FromArgb(175, 244, 67, 54)),
                 new TabColor("Purple", Color.FromArgb(175, 98, 57, 217)),
-                new TabColor("Pink", Color.FromArgb(175, 190, 46, 203))
+                new TabColor("Pink", Color.FromArgb(175, 190, 46, 203)),
+                new TabColor("Red", Color.FromArgb(175, 244, 67, 54)),
+                new TabColor("Green", Color.FromArgb(175, 97, 198, 56))
             };
         }
 

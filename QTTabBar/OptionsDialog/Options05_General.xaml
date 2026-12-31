@@ -131,6 +131,10 @@
         <Label
             Content="{qt:Resx Key=Options_OpenHere, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>
+        <Label
+            Content="{qt:Resx Key=Options_OpenHere, Index=3}"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,0,0,4"/>
         <Grid Margin="13,0,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -159,10 +163,6 @@
                 MinHeight="28"
                 Text="{Binding Path=CmdCommand}"/>
         </Grid>
-        <Label
-            Content="{qt:Resx Key=Options_OpenHere, Index=3}"
-            Foreground="{DynamicResource OptDim}"
-            Margin="13,4,0,0"/>
         <Label
             Content="{qt:Resx Key=Options_Page05_General, Index=11}"
             Style="{StaticResource SectionHeaderStyle}"/>

@@ -263,10 +263,10 @@ Por favor, especifique un archivo de imagen de 432 x 40 px.;Resultados de la bú
     <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
   </data>
   <data name="Options_OpenHere" xml:space="preserve">
-    <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
+    <value>Comandos para abrir consolas en el menú contextual de las pestañas;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Aspecto de las pestañas;Cajas;Parte superior redondeada;Píldoras;Seguir el modo claro y oscuro;Estilo del contorno:;Grosor:;Extender la base de la pestaña activa;Cajas redondeadas;Contorno;Subrayado;Línea corta;Línea arriba en su lugar;Esquina superior izquierda;Esquinas superiores;Todas las esquinas</value>
+    <value>Aspecto de las pestañas;Cajas;Parte superior redondeada;Píldoras;Usar el modo claro/oscuro del sistema;Estilo del contorno:;Grosor:;Extender la base de la pestaña activa;Cajas redondeadas;Contorno;Subrayado;Línea corta;Línea arriba en su lugar;Esquina superior izquierda;Esquinas superiores;Todas las esquinas</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Extensión de la barra de título;Extender el fondo de la barra de título hasta las pestañas;Hasta dónde llega:;Solo la barra de pestañas;Hasta la barra de direcciones;Altura personalizada;Altura extra debajo de las pestañas, en píxeles:;Color para la barra de título (solo Windows 11);Color para el borde de la ventana (solo Windows 11);Si quieres transparencia, hay varias formas de tenerla en el Explorador de archivos de Windows 10. La mejor es usar ExplorerBlurMica.
@@ -288,7 +288,7 @@ Si quieres transparencia más allá del Explorador de archivos, usa {1} u {2}.;H
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Redondeado;Cajas</value>
+    <value>QTTabBar-X;Usar el color de énfasis de Windows;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Redondeado;Cajas</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -297,7 +297,7 @@ Si quieres transparencia más allá del Explorador de archivos, usa {1} u {2}.;H
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Background image;Show an image behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle through the images in:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Imagen de fondo del Explorador;Mostrar una imagen detrás de los elementos;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Alternar las imágenes de una carpeta;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
@@ -315,7 +315,7 @@ Si quieres transparencia más allá del Explorador de archivos, usa {1} u {2}.;H
     <value>Elige un color;Hex:;Rojo:;Verde:;Azul:;Opacidad:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Colores del menú "Color de la pestaña";Haz clic derecho en una pestaña para darle un color.;Arrastra para cambiar el orden;Añadir color;Quitar;Color nuevo;Colores:;Recordar el color para la carpeta;Si está desactivado, el color pertenece a su pestaña y desaparece al cerrarla.;Aumento de brillo de la pestaña activa:;Posición del círculo:;A la izquierda del texto;A la izquierda del icono;A la derecha del texto</value>
+    <value>Colores del menú "Color de la pestaña";Haz clic derecho en una pestaña y usa el menú "Color de la pestaña" para darle un color.;Arrastra para cambiar el orden;Añadir color;Quitar;Color nuevo;Colores:;Recordar el color para la carpeta;Si está desactivado, el color pertenece a su pestaña y desaparece al cerrarla.;Aumento de brillo de la pestaña activa:;Posición del círculo:;A la izquierda del texto;A la izquierda del icono;A la derecha del texto</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>

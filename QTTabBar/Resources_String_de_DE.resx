@@ -260,10 +260,10 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
     <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
   </data>
   <data name="Options_OpenHere" xml:space="preserve">
-    <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
+    <value>Befehle zum Öffnen von Shells im Kontextmenü der Tabs;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Aussehen der Tabs;Kästen;Oben abgerundet;Pillen;Hellem und dunklem Modus folgen;Stil der Umrandung:;Dicke:;Basis des aktiven Tabs verbreitern;Abgerundete Kästen;Umrandung;Unterstreichung;Kurze Linie;Linie stattdessen oben;Ecke oben links;Ecken oben;Alle Ecken</value>
+    <value>Aussehen der Tabs;Kästen;Oben abgerundet;Pillen;Hellen/dunklen Modus des Systems verwenden;Stil der Umrandung:;Dicke:;Basis des aktiven Tabs verbreitern;Abgerundete Kästen;Umrandung;Unterstreichung;Kurze Linie;Linie stattdessen oben;Ecke oben links;Ecken oben;Alle Ecken</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Titelleisten-Erweiterung;Hintergrund der Titelleiste bis zu den Tabs erweitern;Wie weit sie reicht:;Nur Tableiste;Bis zur Adressleiste;Eigene Höhe;Zusätzliche Höhe unter den Tabs, in Pixeln:;Titelleiste färben (nur Windows 11);Fensterrahmen färben (nur Windows 11);Für Transparenz gibt es im Datei-Explorer von Windows 10 einige Wege. Am besten geht es mit ExplorerBlurMica.
@@ -285,7 +285,7 @@ Für Transparenz über den Datei-Explorer hinaus verwenden Sie {1} oder {2}.;Bis
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Abgerundet;Kästen</value>
+    <value>QTTabBar-X;Windows-Akzentfarbe verwenden;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Abgerundet;Kästen</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -294,7 +294,7 @@ Für Transparenz über den Datei-Explorer hinaus verwenden Sie {1} oder {2}.;Bis
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Background image;Show an image behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle through the images in:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Hintergrundbild des Explorers;Bild hinter den Elementen anzeigen;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Bilder eines Ordners durchwechseln;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
@@ -312,7 +312,7 @@ Für Transparenz über den Datei-Explorer hinaus verwenden Sie {1} oder {2}.;Bis
     <value>Farbe auswählen;Hex:;Rot:;Grün:;Blau:;Deckkraft:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Farben für das Menü „Tab-Farbe“;Klicken Sie mit der rechten Maustaste auf einen Tab, um ihm eine Farbe zu geben.;Ziehen, um die Reihenfolge zu ändern;Farbe hinzufügen;Entfernen;Neue Farbe;Farben:;Farbe für den Ordner merken;Wenn das aus ist, gehört eine Farbe zu ihrem Tab und ist weg, wenn der Tab geschlossen wird.;Helligkeit des aktiven Tabs erhöhen:;Position des Kreises:;Links vom Tab-Text;Links vom Tab-Symbol;Rechts vom Tab-Text</value>
+    <value>Farben für das Menü „Tab-Farbe“;Klicken Sie mit der rechten Maustaste auf einen Tab und geben Sie ihm im Menü „Tab-Farbe“ eine Farbe.;Ziehen, um die Reihenfolge zu ändern;Farbe hinzufügen;Entfernen;Neue Farbe;Farben:;Farbe für den Ordner merken;Wenn das aus ist, gehört eine Farbe zu ihrem Tab und ist weg, wenn der Tab geschlossen wird.;Helligkeit des aktiven Tabs erhöhen:;Position des Kreises:;Links vom Tab-Text;Links vom Tab-Symbol;Rechts vom Tab-Text</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>

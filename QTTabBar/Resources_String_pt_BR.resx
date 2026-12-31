@@ -263,10 +263,10 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
   </data>
   <data name="Options_OpenHere" xml:space="preserve">
-    <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
+    <value>Comandos para abrir terminais no menu de contexto das abas;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Aparência das abas;Caixas;Topo arredondado;Pílulas;Seguir o modo claro e escuro;Estilo do contorno:;Espessura:;Estender a base da guia ativa;Caixas arredondadas;Contorno;Sublinhado;Linha curta;Linha em cima em vez disso;Canto superior esquerdo;Cantos superiores;Todos os cantos</value>
+    <value>Aparência das abas;Caixas;Topo arredondado;Pílulas;Usar o modo claro/escuro do sistema;Estilo do contorno:;Espessura:;Estender a base da guia ativa;Caixas arredondadas;Contorno;Sublinhado;Linha curta;Linha em cima em vez disso;Canto superior esquerdo;Cantos superiores;Todos os cantos</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Extensão da barra de título;Estender o fundo da barra de título até as abas;Até onde vai:;Só a barra de abas;Até a barra de endereços;Altura personalizada;Altura extra abaixo das abas, em pixels:;Colorir a barra de título (só Windows 11);Colorir a borda da janela (só Windows 11);Se você quer transparência, há algumas formas de tê-la no Explorador de Arquivos do Windows 10. A melhor é usar o ExplorerBlurMica.
@@ -288,7 +288,7 @@ Se quer transparência além do Explorador de Arquivos, use {1} ou {2}.;Até a b
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Arredondado;Caixas</value>
+    <value>QTTabBar-X;Usar a cor de destaque do Windows;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Arredondado;Caixas</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -297,7 +297,7 @@ Se quer transparência além do Explorador de Arquivos, use {1} ou {2}.;Até a b
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Background image;Show an image behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle through the images in:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Imagem de fundo do Explorer;Mostrar uma imagem atrás dos itens;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Alternar as imagens de uma pasta;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
@@ -315,7 +315,7 @@ Se quer transparência além do Explorador de Arquivos, use {1} ou {2}.;Até a b
     <value>Escolha uma cor;Hex:;Vermelho:;Verde:;Azul:;Opacidade:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Cores do menu "Cor da aba";Clique com o botão direito em uma aba para dar uma cor a ela.;Arraste para mudar a ordem;Adicionar cor;Remover;Nova cor;Cores:;Lembrar a cor para a pasta;Quando desativado, a cor pertence à aba e some quando ela é fechada.;Aumento de brilho da guia ativa:;Posição do círculo:;À esquerda do texto;À esquerda do ícone;À direita do texto</value>
+    <value>Cores do menu "Cor da aba";Clique com o botão direito em uma aba e use o menu "Cor da aba" para dar uma cor a ela.;Arraste para mudar a ordem;Adicionar cor;Remover;Nova cor;Cores:;Lembrar a cor para a pasta;Quando desativado, a cor pertence à aba e some quando ela é fechada.;Aumento de brilho da guia ativa:;Posição do círculo:;À esquerda do texto;À esquerda do ícone;À direita do texto</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>

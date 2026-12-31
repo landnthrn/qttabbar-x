@@ -263,10 +263,10 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
     <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
   </data>
   <data name="Options_OpenHere" xml:space="preserve">
-    <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
+    <value>Commandes pour ouvrir des consoles dans le menu contextuel des onglets;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Apparence des onglets;Cases;Haut arrondi;Pastilles;Suivre le mode clair et sombre;Style du contour :;Épaisseur :;Étendre la base de l'onglet actif;Cases arrondies;Contour;Soulignement;Ligne courte;Ligne en haut à la place;Coin supérieur gauche;Coins supérieurs;Tous les coins</value>
+    <value>Apparence des onglets;Cases;Haut arrondi;Pastilles;Utiliser le mode clair/sombre du système;Style du contour :;Épaisseur :;Étendre la base de l'onglet actif;Cases arrondies;Contour;Soulignement;Ligne courte;Ligne en haut à la place;Coin supérieur gauche;Coins supérieurs;Tous les coins</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Extension de la barre de titre;Étendre l'arrière-plan de la barre de titre jusqu'aux onglets;Jusqu'où elle va :;Barre d'onglets seulement;Jusqu'à la barre d'adresse;Hauteur personnalisée;Hauteur en plus sous les onglets, en pixels :;Colorer la barre de titre (Windows 11 seulement);Colorer la bordure de la fenêtre (Windows 11 seulement);Si vous voulez de la transparence, il y a plusieurs façons de l'obtenir dans l'Explorateur de fichiers de Windows 10. La meilleure est d'utiliser ExplorerBlurMica.
@@ -288,7 +288,7 @@ Pour de la transparence au-delà de l'Explorateur de fichiers, utilisez {1} ou {
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Arrondi;Cases</value>
+    <value>QTTabBar-X;Utiliser la couleur d'accentuation de Windows;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Arrondi;Cases</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -297,7 +297,7 @@ Pour de la transparence au-delà de l'Explorateur de fichiers, utilisez {1} ou {
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Background image;Show an image behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle through the images in:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Image d'arrière-plan de l'Explorateur;Afficher une image derrière les éléments;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Alterner les images d'un dossier;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
@@ -315,7 +315,7 @@ Pour de la transparence au-delà de l'Explorateur de fichiers, utilisez {1} ou {
     <value>Choisir une couleur;Hex :;Rouge :;Vert :;Bleu :;Opacité :</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Couleurs du menu « Couleur de l'onglet »;Faites un clic droit sur un onglet pour lui donner une couleur.;Faites glisser pour changer l'ordre;Ajouter une couleur;Supprimer;Nouvelle couleur;Couleurs :;Mémoriser la couleur pour le dossier;Si cette option est désactivée, la couleur appartient à l'onglet et disparaît quand il est fermé.;Augmentation de luminosité de l'onglet actif :;Position du cercle :;À gauche du texte;À gauche de l'icône;À droite du texte</value>
+    <value>Couleurs du menu « Couleur de l'onglet »;Faites un clic droit sur un onglet et utilisez le menu « Couleur de l'onglet » pour lui donner une couleur.;Faites glisser pour changer l'ordre;Ajouter une couleur;Supprimer;Nouvelle couleur;Couleurs :;Mémoriser la couleur pour le dossier;Si cette option est désactivée, la couleur appartient à l'onglet et disparaît quand il est fermé.;Augmentation de luminosité de l'onglet actif :;Position du cercle :;À gauche du texte;À gauche de l'icône;À droite du texte</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>

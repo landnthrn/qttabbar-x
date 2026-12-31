@@ -263,10 +263,10 @@
     <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
   </data>
   <data name="Options_OpenHere" xml:space="preserve">
-    <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
+    <value>Команды для открытия консоли в контекстном меню вкладки;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Вид вкладок;Прямоугольники;Скруглённые сверху;Капсулы;Следовать светлому и тёмному режиму;Стиль контура:;Толщина:;Расширить основание активной вкладки;Скруглённые прямоугольники;Контур;Подчёркивание;Короткая линия;Линия сверху;Левый верхний угол;Верхние углы;Все углы</value>
+    <value>Вид вкладок;Прямоугольники;Скруглённые сверху;Капсулы;Светлый/тёмный режим системы;Стиль контура:;Толщина:;Расширить основание активной вкладки;Скруглённые прямоугольники;Контур;Подчёркивание;Короткая линия;Линия сверху;Левый верхний угол;Верхние углы;Все углы</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Расширение строки заголовка;Продлить фон строки заголовка до вкладок;Докуда доходит:;Только панель вкладок;До адресной строки;Своя высота;Высота под вкладками, в пикселях:;Цвет строки заголовка (только Windows 11);Цвет рамки окна (только Windows 11);Если нужна прозрачность, в Проводнике Windows 10 её можно получить несколькими способами. Лучший — ExplorerBlurMica.
@@ -288,7 +288,7 @@
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Скруглённые;Прямоугольники</value>
+    <value>QTTabBar-X;Цвет элементов Windows;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Скруглённые;Прямоугольники</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -297,7 +297,7 @@
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Background image;Show an image behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle through the images in:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Фоновое изображение Проводника;Показывать изображение за элементами;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Менять изображения из папки;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
@@ -315,7 +315,7 @@
     <value>Выберите цвет;Hex:;Красный:;Зелёный:;Синий:;Плотность:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Цвета для меню «Цвет вкладки»;Нажмите правой кнопкой на вкладку, чтобы задать ей цвет.;Перетащите, чтобы изменить порядок;Добавить цвет;Удалить;Новый цвет;Цвета:;Запоминать цвет для папки;Если выключено, цвет принадлежит вкладке и исчезает при её закрытии.;Увеличение яркости активной вкладки:;Положение кружка:;Слева от текста вкладки;Слева от значка вкладки;Справа от текста вкладки</value>
+    <value>Цвета для меню «Цвет вкладки»;Нажмите правой кнопкой на вкладку и задайте ей цвет в меню «Цвет вкладки».;Перетащите, чтобы изменить порядок;Добавить цвет;Удалить;Новый цвет;Цвета:;Запоминать цвет для папки;Если выключено, цвет принадлежит вкладке и исчезает при её закрытии.;Увеличение яркости активной вкладки:;Положение кружка:;Слева от текста вкладки;Слева от значка вкладки;Справа от текста вкладки</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>

@@ -263,10 +263,10 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
     <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
   </data>
   <data name="Options_OpenHere" xml:space="preserve">
-    <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
+    <value>Sekmenin sağ tık menüsünde konsol açma komutları;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Sekme görünümü;Kutular;Üstü yuvarlak;Haplar;Açık ve koyu modu izle;Kenarlık stili:;Kalınlık:;Etkin sekmenin tabanını genişlet;Yuvarlatılmış kutular;Kenarlık;Alt çizgi;Kısa çizgi;Çizgi bunun yerine üstte;Sol üst köşe;Üst köşeler;Tüm köşeler</value>
+    <value>Sekme görünümü;Kutular;Üstü yuvarlak;Haplar;Sistemin açık/koyu modunu kullan;Kenarlık stili:;Kalınlık:;Etkin sekmenin tabanını genişlet;Yuvarlatılmış kutular;Kenarlık;Alt çizgi;Kısa çizgi;Çizgi bunun yerine üstte;Sol üst köşe;Üst köşeler;Tüm köşeler</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
     <value>Başlık çubuğu uzantısı;Başlık çubuğunun arka planını sekmelere kadar uzat;Nereye kadar uzansın:;Yalnızca sekme çubuğu;Adres çubuğuna kadar;Özel yükseklik;Sekmelerin altındaki ek yükseklik, piksel:;Başlık çubuğunu renklendir (yalnızca Windows 11);Pencere kenarlığını renklendir (yalnızca Windows 11);Saydamlık istiyorsanız, Windows 10 Dosya Gezgini'nde bunun birkaç yolu var. En iyisi ExplorerBlurMica kullanmaktır.
@@ -288,7 +288,7 @@ Dosya Gezgini dışında da saydamlık istiyorsanız {1} veya {2} kullanın.;En 
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Yuvarlak;Kutular</value>
+    <value>QTTabBar-X;Windows vurgu rengini kullan;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Yuvarlak;Kutular</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -297,7 +297,7 @@ Dosya Gezgini dışında da saydamlık istiyorsanız {1} veya {2} kullanın.;En 
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Background image;Show an image behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle through the images in:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Gezgin arka plan resmi;Öğelerin arkasında resim göster;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Bir klasördeki resimleri sırayla göster;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
@@ -315,7 +315,7 @@ Dosya Gezgini dışında da saydamlık istiyorsanız {1} veya {2} kullanın.;En 
     <value>Renk seçin;Hex:;Kırmızı:;Yeşil:;Mavi:;Opaklık:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>"Sekme rengi" menüsünün renkleri;Bir sekmeye renk vermek için sağ tıklayın.;Sırayı değiştirmek için sürükleyin;Renk ekle;Kaldır;Yeni renk;Renkler:;Rengi klasör için hatırla;Kapalıyken renk sekmeye aittir ve sekme kapanınca kaybolur.;Etkin sekme parlaklık artışı:;Daire konumu:;Sekme metninin solunda;Sekme simgesinin solunda;Sekme metninin sağında</value>
+    <value>"Sekme rengi" menüsünün renkleri;Bir sekmeye sağ tıklayıp "Sekme rengi" menüsünden renk verin.;Sırayı değiştirmek için sürükleyin;Renk ekle;Kaldır;Yeni renk;Renkler:;Rengi klasör için hatırla;Kapalıyken renk sekmeye aittir ve sekme kapanınca kaybolur.;Etkin sekme parlaklık artışı:;Daire konumu:;Sekme metninin solunda;Sekme simgesinin solunda;Sekme metninin sağında</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>

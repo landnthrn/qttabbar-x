@@ -708,6 +708,13 @@
             </Grid>
         </StackPanel>
         <Label
+            Content="{qt:Resx Key=Options_Appearance, Index=34}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <ContentControl
+            Content="{Binding Path=TabBarBackground}"
+            ContentTemplate="{StaticResource BackgroundTemplate}"
+            Focusable="False"/>
+        <Label
             Content="{qt:Resx Key=Options_TabColors, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <Label
@@ -977,13 +984,6 @@
             Foreground="{DynamicResource OptDim}"
             Margin="37,0,0,0"/>
         <Label
-            Content="{qt:Resx Key=Options_Appearance, Index=34}"
-            Style="{StaticResource SectionHeaderStyle}"/>
-        <ContentControl
-            Content="{Binding Path=TabBarBackground}"
-            ContentTemplate="{StaticResource BackgroundTemplate}"
-            Focusable="False"/>
-        <Label
             Content="{qt:Resx Key=Options_Appearance, Index=36}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <Grid Margin="13,1,0,1">
@@ -1233,6 +1233,10 @@
             <Label
                 Content="{qt:Resx Key=Options_BackgroundPicture, Index=0}"
                 Style="{StaticResource SectionHeaderStyle}"/>
+            <Label
+                Content="{qt:Resx Key=Options_BackgroundPicture, Index=12}"
+                Foreground="{DynamicResource OptDim}"
+                Margin="13,0,0,4"/>
             <Grid Margin="13,1,0,1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -1309,14 +1313,14 @@
                     Min="1"
                     Value="{Binding Path=Opacity}"/>
             </Grid>
-            <Label
-                Content="{qt:Resx Key=Options_BackgroundPicture, Index=12}"
-                Foreground="{DynamicResource OptDim}"
-                Margin="13,4,0,0"/>
         </StackPanel>
         <Label
             Content="{qt:Resx Key=Options_CustomIcons, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>
+        <Label
+            Content="{qt:Resx Key=Options_CustomIcons, Index=10}"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,0,0,4"/>
         <Grid Margin="13,1,0,1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -1438,12 +1442,12 @@
                 SelectedPath="{Binding Path=NewWindowIconFile}"/>
         </Grid>
         <Label
-            Content="{qt:Resx Key=Options_CustomIcons, Index=10}"
-            Foreground="{DynamicResource OptDim}"
-            Margin="13,4,0,0"/>
-        <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=30}"
             Style="{StaticResource SectionHeaderStyle}"/>
+        <Label
+            Content="{qt:Resx Key=Options_Appearance, Index=32}"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,0,0,4"/>
         <WrapPanel Margin="13,1,0,1">
             <Button
                 Click="btnImportSkin_Click"
@@ -1455,9 +1459,5 @@
                 Content="{qt:Resx Key=Options_Page06_Appearance, Index=32}"
                 MinWidth="100"/>
         </WrapPanel>
-        <Label
-            Content="{qt:Resx Key=Options_Appearance, Index=32}"
-            Foreground="{DynamicResource OptDim}"
-            Margin="13,4,0,0"/>
     </StackPanel>
 </qt:OptionsDialogTab>
