@@ -180,7 +180,7 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
     <value>Ändern Sie das Verhalten von Unterordner- und Vorschau-Tooltips;Unterordner-Inhalte;Unterordner-Inhalte aktivieren;Nur bei gedrückter Umschalttaste;Dateien anzeigen;Vorschau-Tooltips anzeigen, wenn Sie mit der Maus über Menüpunkte fahren;Vorschau-Tooltips;Vorschau-Tooltips aktivieren;Nur bei gedrückter Umschalttaste;Dateiinformationen unter Bildern anzeigen;Maximale Breite x Höhe:;Schriftart:;Textdateitypen;Bild- und Videodateitypen;Vorschauverzögerung (ms):;Vorschau-Deckkraft:;Vorschau-Cache-Einträge:;Vorschau-Cache leeren;Ausführlichere Tooltip-Details anzeigen</value>
   </data>
   <data name="Options_Page05_General" xml:space="preserve">
-    <value>Allgemeine Einstellungen für das Verhalten von QTTabBar-X;Taskleisten-Integration;Registerkartenvorschau in der Taskleiste anzeigen;Verlauf;Verlauf geschlossener Registerkarten behalten;Jetzt löschen;Verlauf geöffneter Dateien behalten;Netzwerk;Netzwerk-Timeout (geben Sie 0 für die Systemvorgabe ein):;Regelmäßig nach Updates suchen;Jetzt prüfen;Exportieren;Einstellungen exportieren...;Dateiverlauf löschen?;Registerkartenverlauf löschen?;Sound;Enable Sound;Activar o som</value>
+    <value>Allgemeine Einstellungen für das Verhalten von QTTabBar-X;Taskleisten-Integration;Registerkartenvorschau in der Taskleiste anzeigen;Verlauf;Verlauf geschlossener Registerkarten behalten;Jetzt löschen;Verlauf geöffneter Dateien behalten;Netzwerk;Netzwerk-Timeout (geben Sie 0 für die Systemvorgabe ein):;Regelmäßig nach Updates suchen;Jetzt prüfen;Einstellungen exportieren/importieren;Einstellungen exportieren;Dateiverlauf löschen?;Registerkartenverlauf löschen?;Sound;Enable Sound;Activar o som</value>
   </data>
   <data name="Options_Page06_Appearance" xml:space="preserve">
     <value>Ändern Sie das Aussehen der Registerkarten und der Registerkartenleiste;Tab Bild;Benutzerdefiniertes Bild：;Dimensionierung von Rändern：;Überlappungsbereich：;Inhaltsränder：;Hit-Test transparenter Bereich;Tab Größe;Höhe：;Minimale Breite：;Maximale Breite：;Skalierungsmodus：;Volle Breite;Gleiche Größe;Tab Text;Text Farben：;Schatten Farben：;Aktive Farbe;Inaktive Farbe;Hover-Farbe;Schriftart：;Ausrichtung：;Links;Zentriert;Hintergrund der Symbolleiste;Benutzerdefiniertes Bild;Vollfarbe;Die Bilder werden von jedem Symbolleistenbereich ausgefüllt;Speicherort des Bildes:;Dimensionierung von Rändern:;Skin-Dateien;Skin importieren...;Skin exportieren...;Dehnen;Echte Größe;Kacheln</value>
@@ -331,5 +331,11 @@ Für Transparenz über den Datei-Explorer hinaus verwenden Sie {1} oder {2}.;Bis
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
     <value>Eigene Symbole;Schaltfläche für neuen Tab:;Schließen-Schaltfläche:;Schloss:;Pfeil für das Ordnermenü:;Zurück-Schaltfläche:;Vorwärts-Schaltfläche:;Neuer Tab in Menüs (Shift):;Neues Fenster in Menüs (Strg):;Verschieben, in Pixeln:;Möglich sind .ico-Dateien und Bilder. Ein Bild für die Schließen-Schaltfläche kann vier Teile nebeneinander haben: normal, Mauszeiger darüber, gedrückt, blass.</value>
+  </data>
+  <data name="Options_ImportSettings" xml:space="preserve">
+    <value>Einstellungen importieren;Die aktuellen Einstellungen durch die aus dieser Datei ersetzen?
+
+Die aktuellen Einstellungen werden vorher gespeichert:
+{0};In dieser Datei sind keine QTTabBar-Einstellungen.;Die Einstellungen konnten nicht importiert werden.</value>
   </data>
 </root>

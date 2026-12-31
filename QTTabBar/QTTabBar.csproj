@@ -542,6 +542,7 @@
     <Compile Include="TabColors.cs" />
     <Compile Include="AreaBackground.cs" />
     <Compile Include="RegFileReader.cs" />
+    <Compile Include="SettingsImport.cs" />
     <Compile Include="ExtraPluginIds.cs" />
     <Compile Include="MovedTabs.cs" />
     <Compile Include="DraggedTab.cs" />

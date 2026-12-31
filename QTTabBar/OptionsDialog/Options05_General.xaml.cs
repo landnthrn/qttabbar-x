@@ -16,11 +16,14 @@
 //    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using DialogResult = System.Windows.Forms.DialogResult;
+using OpenFileDialog = System.Windows.Forms.OpenFileDialog;
 using SaveFileDialog = System.Windows.Forms.SaveFileDialog;
 
 namespace QTTabBarLib {
@@ -81,6 +84,36 @@ namespace QTTabBarLib {
             }
         }
 
+        private void btnImport_Click(object sender, RoutedEventArgs e) {
+            string file;
+            using(OpenFileDialog dialog = new OpenFileDialog()) {
+                dialog.Filter = "Registry file (*.reg)|*.reg";
+                dialog.RestoreDirectory = true;
+                if(DialogResult.OK != dialog.ShowDialog()) return;
+                file = dialog.FileName;
+            }
+            string[] texts = QTUtility.TextResourcesDic["Options_ImportSettings"];
+            string title = QTUtility.TextResourcesDic["OptionsDialog"][3];
+            try {
+                Dictionary<string, Dictionary<string, RegFileValue>> settings = SettingsImport.Read(File.ReadAllText(file), RegConst.Root);
+                if(settings.Count == 0) {
+                    MessageBox.Show(texts[2], title, MessageBoxButton.OK, MessageBoxImage.Hand);
+                    return;
+                }
+                string backup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                        "QTTabBarSettings-before-import-" + DateTime.Now.ToString("yyyy-MM-dd-HHmmss") + ".reg");
+                if(MessageBox.Show(string.Format(texts[1], backup), title, MessageBoxButton.OKCancel, MessageBoxImage.Question,
+                        MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+                RegFileWriter.Export(RegConst.Root, backup);
+                SettingsImport.Write(settings, RegConst.Root);
+                ConfigManager.UseSavedSettings(Index);
+                ((OptionsDialog)Window.GetWindow(this)).Reopen();
+            }
+            catch(Exception ex) {
+                QTUtility2.MakeErrorLog(ex, "importing settings");
+                MessageBox.Show(texts[3] + "\r\n\r\n" + ex.Message, title, MessageBoxButton.OK, MessageBoxImage.Hand);
+            }
+        }
 
         private void EnableLog_Click(object sender, RoutedEventArgs e)
         {

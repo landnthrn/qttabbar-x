@@ -1206,6 +1206,20 @@ namespace QTTabBarLib {
             }
         }
 
+        // after the saved settings were replaced as a whole.
+        public static void UseSavedSettings(int page) {
+            LoadedConfig = new Config();
+            ReadConfig();
+            LoadedConfig.desktop.lstSelectedIndex = page;
+            // saved again, so other programs with qttabbar in them don't have to convert old settings.
+            WriteConfig();
+            GroupsManager.LoadGroups();
+            GroupsManager.SaveGroups();
+            AppsManager.LoadApps();
+            AppsManager.SaveApps();
+            UpdateConfig();
+        }
+
         // turns a value of the registry into the type of its setting.
         private static object FromSaved(Type t, object value) {
             if(t == typeof(bool)) return (int)value != 0;

@@ -172,7 +172,7 @@
     <value>Change the behavior of Subfolder and Preview tooltips.;Subfolder tips;Enable subfolder tips;Only with the Shift key is down;Show files;Show preview tooltips when mousing over menu items;Preview tooltips;Enable preview tooltips;Only with the Shift key is down;Show file information below images;Maximum Width x Height:;Font:;Text filetypes;Image and Video filetypes;Preview delay (ms):;Preview opacity:;Preview cache entries:;Clear preview cache;Display more detailed tooltip</value>
   </data>
   <data name="Options_Page05_General" xml:space="preserve">
-    <value>General options for QTTabBar-X's behavior.;Taskbar integration;Show tab previews on the Taskbar;History;Keep history of closed tabs;Clear now;Keep history of opened files;Network;Network timeout (Enter 0 for system default):;Check for updates periodically;Check now;Export;Export Settings...;Clear file history?;Clear tab history?;Sound;Enable Sound;Enable Log</value>
+    <value>General options for QTTabBar-X's behavior.;Taskbar integration;Show tab previews on the Taskbar;History;Keep history of closed tabs;Clear now;Keep history of opened files;Network;Network timeout (Enter 0 for system default):;Check for updates periodically;Check now;Export/Import settings;Export settings;Clear file history?;Clear tab history?;Sound;Enable Sound;Enable Log</value>
   </data>
   <data name="Options_Page06_Appearance" xml:space="preserve">
     <value>Change the appearance of tabs or the tab bar.;Tab image;Use custom tab image:;Sizing margins:;Overlap area:;Content margins:;Hit test transparent areas;Tab size;Height:;Min Width:;Max Width:;Sizing mode:;Full width;Same size;Tab text;Text Colors:;Shadow Colors:;Active Color;Inactive Color;Hover Color;Text Font:;Alignment:;Left;Center;Toolbar background;Image;Solid color;Image each bar separately;Stretch mode:;Sizing margins:;Skin file;Import Skin...;Export Skin...;Stretch;True size;Tile</value>
@@ -323,5 +323,11 @@ If you want transparency beyond File Explorer, use {1} or {2}.;Down to the lowes
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
     <value>Custom icons;New tab button:;Close button:;Lock:;Folder menu arrow:;Back button:;Forward button:;New tab in menus (Shift):;New window in menus (Ctrl):;Move it by, in pixels:;Takes .ico files and images. An image for the close button can have four parts in a row: normal, hover, pressed, faint.</value>
+  </data>
+  <data name="Options_ImportSettings" xml:space="preserve">
+    <value>Import settings;Replace the current settings with the ones in this file?
+
+The current settings are saved first, to:
+{0};There are no QTTabBar settings in this file.;The settings couldn't be imported.</value>
   </data>
 </root>

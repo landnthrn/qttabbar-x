@@ -166,12 +166,17 @@
         <Label
             Content="{qt:Resx Key=Options_Page05_General, Index=11}"
             Style="{StaticResource SectionHeaderStyle}"/>
-        <Button x:Name="btnExport"
-            Click="btnExport_Click"
-            Content="{qt:Resx Key=Options_Page05_General, Index=12}"
-            HorizontalAlignment="Left"
-            Margin="13,2,5,2"
-            MinWidth="120"/>
+        <WrapPanel Margin="13,2,0,2">
+            <Button x:Name="btnExport"
+                Click="btnExport_Click"
+                Content="{qt:Resx Key=Options_Page05_General, Index=12}"
+                Margin="0,0,10,0"
+                MinWidth="120"/>
+            <Button x:Name="btnImport"
+                Click="btnImport_Click"
+                Content="{qt:Resx Key=Options_ImportSettings, Index=0}"
+                MinWidth="120"/>
+        </WrapPanel>
         <Label
             Content="{qt:Resx Key=Options_Page05_General, Index=15}"
             Style="{StaticResource SectionHeaderStyle}"/>

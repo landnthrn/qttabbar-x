@@ -183,7 +183,7 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
     <value>Modifiez le comportement des info-bulles de sous-dossier et d'aperçu.;Conseils sur les sous-dossiers;Activer les conseils de sous-dossier;Seulement avec la touche Maj enfoncée;Afficher les fichiers;Afficher les info-bulles d'aperçu lorsque vous passez la souris sur les éléments de menu;Aperçu des info-bulles;Activer les info-bulles d'aperçu;Seulement avec la touche Maj enfoncée;Afficher les informations du fichier sous les images;Largeur x Hauteur maximale:;Polcice:;Types de fichiers texte;Types de fichiers image et vidéo;Preview delay (ms):;Preview opacity:;Preview cache entries:;Clear preview cache;Display more detailed tooltip</value>
   </data>
   <data name="Options_Page05_General" xml:space="preserve">
-    <value>Options générales pour le comportement de QTTabBar-X.;Intégration de la barre des tâches;Afficher les aperçus des onglets dans la barre des tâches;Historique;Conserver l'historique des onglets fermés;Effacer maintenant;Conserver l'historique des fichiers ouverts;Réseau;Délai d'expiration du réseau (Entrez 0 pour la valeur par défaut du système):;Vérifiez périodiquement les mises à jour;Vérifier maintenant;Exporter;Exporter les paramètres...;Effacer l'historique des fichiers ?;Effacer l'historique des onglets ?;Son;Activer le son;Activer le journal</value>
+    <value>Options générales pour le comportement de QTTabBar-X.;Intégration de la barre des tâches;Afficher les aperçus des onglets dans la barre des tâches;Historique;Conserver l'historique des onglets fermés;Effacer maintenant;Conserver l'historique des fichiers ouverts;Réseau;Délai d'expiration du réseau (Entrez 0 pour la valeur par défaut du système):;Vérifiez périodiquement les mises à jour;Vérifier maintenant;Exporter/importer les paramètres;Exporter les paramètres;Effacer l'historique des fichiers ?;Effacer l'historique des onglets ?;Son;Activer le son;Activer le journal</value>
   </data>
   <data name="Options_Page06_Appearance" xml:space="preserve">
     <value>Modifiez l'apparence des onglets ou de la barre d'onglets.;Image de l'onglet;Utiliser une image de l'onglet personnalisé:;Marges de dimensionnement:;Zone de chevauchement:;Marges de contenu:;Testez les zones transparentes;Taille de l'onglet;Hauteur:;Largeur minimale:;Largeur maximale:;Mode mise à l'échelle:;Pleine largeur;Même taille;Texte de l'onglet;Couleurs du texte :;Couleurs de l'ombre :;Couleur active;Couleur inactive;Couleur de la souris;Police de texte:;Alignement:;Gauche;Centrer;Arrière-plan de la barre d'outils;Image;Couleur unie;Image sur chaque barre séparément;Mode étirement:;Dimensionnement des marges;Thème;Importer un thème...;Exporter un thème...;Extensible;Taille réelle;Tuile</value>
@@ -334,5 +334,11 @@ Pour de la transparence au-delà de l'Explorateur de fichiers, utilisez {1} ou {
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
     <value>Icônes personnalisées;Bouton Nouvel onglet :;Bouton Fermer :;Cadenas :;Flèche du menu de dossier :;Bouton Précédent :;Bouton Suivant :;Nouvel onglet dans les menus (Shift) :;Nouvelle fenêtre dans les menus (Ctrl) :;Décaler, en pixels :;Accepte les fichiers .ico et les images. L'image du bouton Fermer peut avoir quatre parties côte à côte : normal, au survol, appuyé, pâle.</value>
+  </data>
+  <data name="Options_ImportSettings" xml:space="preserve">
+    <value>Importer les paramètres;Remplacer les paramètres actuels par ceux de ce fichier ?
+
+Les paramètres actuels sont d'abord enregistrés dans :
+{0};Il n'y a pas de paramètres QTTabBar dans ce fichier.;Les paramètres n'ont pas pu être importés.</value>
   </data>
 </root>

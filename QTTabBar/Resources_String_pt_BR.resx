@@ -183,7 +183,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Altera o comportamento da ferramenta de menu de subpastas e pré-visualização.;Dicas de subpastas;Ativar dicas de subpasta;Apenas com a tecla Shift pressionada;Mostrar arquivos;Mostrar dicas de ferramentas ao passar mouse sobre itens;Visualizar dicas de ferramentas;Ativar visualizar de dicas;Apenas com a tecla Shift pressionada;Mostrar Informações do arquivo abaixo das imagens;Largura x altura máxima:;Fonte:;Tipos de arquivos de texto;Tipos de arquivos de imagem e vídeo;Preview delay (ms):;Preview opacity:;Preview cache entries:;Clear preview cache;Display more detailed tooltip</value>
   </data>
   <data name="Options_Page05_General" xml:space="preserve">
-    <value>Opções gerais para o comportamento do Qttabbar.;Integração da barra de tarefas;Mostrar visualizações de abas na Barra de tarefas;Histórico;Manter histórico de abas fechadas;Limpar;Manter histórico de arquivos abertos;Rede;Tempo limite de rede (Digite 0 para o padrão do sistema):;Verifique se há atualizações periodicamente;Verificar;Exportar;Exportar Configurações;Limpar histórico de arquivos?;Limpar histórico de abas?</value>
+    <value>Opções gerais para o comportamento do Qttabbar.;Integração da barra de tarefas;Mostrar visualizações de abas na Barra de tarefas;Histórico;Manter histórico de abas fechadas;Limpar;Manter histórico de arquivos abertos;Rede;Tempo limite de rede (Digite 0 para o padrão do sistema):;Verifique se há atualizações periodicamente;Verificar;Exportar/importar configurações;Exportar configurações;Limpar histórico de arquivos?;Limpar histórico de abas?</value>
   </data>
   <data name="Options_Page06_Appearance" xml:space="preserve">
     <value>Altere a aparência das abas ou da barra de abas.;Imagem da aba;Imagem da aba personalizada:;Tamanho da margens:;Sobreposição da área:;Conteúdo da margens:;Acertar áreas transparentes de teste;Tamanho da aba;Altura:;Largura mín.:;Largura máx.:;Modo de tamanho:;Largura completa;Mesmo tamanho;Texto da aba;Cores do texto:;Cores de sombra:;Cor ativa;Cor inativa;Cor do realce;Fonte de texto:;Alinhamento:;Esquerda;Centro;Fundo da barra de ferramentas;Imagem;Cor sólida;Imagem para cada barra separada;Modo de esticar:;Tamanho das margens:;Arquivo de skin;Importar skin...;Exportar skin...;Esticar;Tamanho verdadeiro;Lado a lado</value>
@@ -334,5 +334,11 @@ Se quer transparência além do Explorador de Arquivos, use {1} ou {2}.;Até a b
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
     <value>Ícones personalizados;Botão de nova aba:;Botão de fechar:;Cadeado:;Seta do menu da pasta:;Botão Voltar:;Botão Avançar:;Nova aba nos menus (Shift):;Nova janela nos menus (Ctrl):;Mover, em pixels:;Aceita arquivos .ico e imagens. A imagem do botão de fechar pode ter quatro partes lado a lado: normal, com o mouse em cima, pressionado, fraco.</value>
+  </data>
+  <data name="Options_ImportSettings" xml:space="preserve">
+    <value>Importar configurações;Substituir as configurações atuais pelas deste arquivo?
+
+As configurações atuais são salvas antes em:
+{0};Não há configurações do QTTabBar neste arquivo.;Não foi possível importar as configurações.</value>
   </data>
 </root>

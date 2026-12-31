@@ -19,6 +19,7 @@
     <Compile Include="..\QTTabBar\TabButtonImageGeometry.cs" Link="TabButtonImageGeometry.cs" />
     <Compile Include="..\QTTabBar\IcoSizes.cs" Link="IcoSizes.cs" />
     <Compile Include="..\QTTabBar\RegFileReader.cs" Link="RegFileReader.cs" />
+    <Compile Include="..\QTTabBar\SettingsImport.cs" Link="SettingsImport.cs" />
     <Compile Include="..\QTTabBar\TabDragRules.cs" Link="TabDragRules.cs" />
     <Compile Include="..\QTTabBar\GroupLocks.cs" Link="GroupLocks.cs" />
     <Compile Include="..\QTTabBar\ExtraPluginIds.cs" Link="ExtraPluginIds.cs" />

@@ -183,7 +183,7 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
     <value>Alt Klasör ve Önizleme araç ipuçlarının davranışını değiştirin.;Alt Klasör İpuçları;Alt Klasör İpuçlarını Etkinleştir;Sadece Shift tuşu aşağıdayken;Dosyaları göster;Menü öğeleri üzerinde fareyle gezinirken önizleme araç ipuçlarını göster;Önizleme ipuçları;Önizleme araç ipuçlarını etkinleştir;Sadece Shift tuşu aşağıdayken;Resimlerin altındaki dosya bilgilerini göster;Maksimum Genişlik x Yükseklik:;Yazı tipi:;Metin dosya türleri;Görüntü ve Video dosya türleri;Preview delay (ms):;Preview opacity:;Preview cache entries:;Clear preview cache;Display more detailed tooltip</value>
   </data>
   <data name="Options_Page05_General" xml:space="preserve">
-    <value>QTTabBar-X genel davranış seçenekleri;Görev barı entegrasyonu;Görev barında sekme önizlemelerini göster;Tarih;Kapatılan sekmelerin geçmişini tut;Şimdi Temizle;Açılan dosyaların geçmişini tut;Ağ;Ağ Zaman Aşımı (Sistem varsayılanı için 0 girin):;Güncellemeleri periyodik olarak kontrol edin;Şimdi kontrol et;Dışa Aktar;Dışa Aktarma Ayarları...;Dosya geçmişi temizlensin mi?;Sekme geçmişi temizlensin mi?;Ses;Sesi etkinleştir;Günlüğü etkinleştir</value>
+    <value>QTTabBar-X genel davranış seçenekleri;Görev barı entegrasyonu;Görev barında sekme önizlemelerini göster;Tarih;Kapatılan sekmelerin geçmişini tut;Şimdi Temizle;Açılan dosyaların geçmişini tut;Ağ;Ağ Zaman Aşımı (Sistem varsayılanı için 0 girin):;Güncellemeleri periyodik olarak kontrol edin;Şimdi kontrol et;Ayarları dışa/içe aktar;Ayarları dışa aktar;Dosya geçmişi temizlensin mi?;Sekme geçmişi temizlensin mi?;Ses;Sesi etkinleştir;Günlüğü etkinleştir</value>
   </data>
   <data name="Options_Page06_Appearance" xml:space="preserve">
     <value>Sekmelerin veya sekme barının görünümünü değiştirin.;Sekme resmi;Özel sekme resmini kullan:;Boyutlandırma kenar boşlukları:;Örtüşme alanı:;İçerik kenar boşlukları:;Saydam alanları test edin;Sekme boyutu;Yükseklik:;Minimum Genişlik:;Maksimum genişlik:;Boyutlandırma modu:;Esnek genişlik;Sabit boyut;Sekme metni;Metin Renkleri:;Gölge Renkleri:;Aktif Renk;Etkin Olmayan Renk;Fare Üzerindeki Renk;Metin Yazı Tipi:;Hizalama:;Sol;Merkez;Araç barı Arka Planı;Resim;Renk;Her barı ayrı ayrı görüntüleyin;Uzatma modu:;Boyutlandırma kenar boşlukları:;Kaplama dosyası;Temayı İçe aktar...;Temayı dışa aktar...;Uzatılmış;Gerçek boyut;Döşeme</value>
@@ -334,5 +334,11 @@ Dosya Gezgini dışında da saydamlık istiyorsanız {1} veya {2} kullanın.;En 
   </data>
   <data name="Options_CustomIcons" xml:space="preserve">
     <value>Özel simgeler;Yeni sekme düğmesi:;Kapat düğmesi:;Kilit:;Klasör menüsü oku:;Geri düğmesi:;İleri düğmesi:;Menülerde yeni sekme (Shift):;Menülerde yeni pencere (Ctrl):;Kaydır, piksel:;.ico dosyaları ve resimler kullanılabilir. Kapat düğmesinin resmi yan yana dört bölümlü olabilir: normal, fare üzerindeyken, basılı, soluk.</value>
+  </data>
+  <data name="Options_ImportSettings" xml:space="preserve">
+    <value>Ayarları içe aktar;Geçerli ayarlar bu dosyadakilerle değiştirilsin mi?
+
+Geçerli ayarlar önce şuraya kaydedilir:
+{0};Bu dosyada QTTabBar ayarı yok.;Ayarlar içe aktarılamadı.</value>
   </data>
 </root>

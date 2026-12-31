@@ -57,6 +57,7 @@ namespace QTTabBarLib {
         private static Thread instanceThread;
         private static readonly object instanceSync = new object();
         private Config WorkingConfig;
+        private static bool reopen;
         
         #region ---------- Static Methods ----------
 
@@ -148,7 +149,17 @@ namespace QTTabBarLib {
                         instanceThread = null;
                     }
                 }
+                if(reopen) {
+                    reopen = false;
+                    OpenInternal();
+                }
             }
+        }
+
+        // shows settings that were changed without the dialog.
+        internal void Reopen() {
+            reopen = true;
+            Close();
         }
 
         #endregion
