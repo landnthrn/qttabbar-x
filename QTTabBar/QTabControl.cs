@@ -98,6 +98,9 @@ namespace QTTabBarLib {
         private readonly AreaBackground.Painter background = new AreaBackground.Painter();
         private readonly AreaBackground.Painter activeBackground = new AreaBackground.Painter();
         private readonly AreaBackground.Painter hotBackground = new AreaBackground.Painter();
+        private string activePictureFile;
+        private bool hasHotPicture;
+        private int iconReservedWidth;
         private Bitmap[] tabImages;
         private QTabCollection tabPages;
         private StringAlignment tabTextAlignment;
@@ -684,24 +687,6 @@ namespace QTTabBarLib {
             base.Dispose(disposing);
         }
 
-        private static void DrawBoxEdges(Graphics g, bool selected, bool hot, Rectangle item) {
-            if(item.Width < 4 || item.Height < 4) {
-                return;
-            }
-
-            Rectangle outline = new Rectangle(item.X, item.Y, item.Width - 1, item.Height - 1);
-            if(Config.Skin.BoxesHighlight) {
-                using(Pen highlight = new Pen(Color.FromArgb(selected ? 210 : hot ? 155 : 95, Color.White))) {
-                    g.DrawLine(highlight, outline.Left + 2, outline.Top, outline.Right - 2, outline.Top);
-                    g.DrawLine(highlight, outline.Left, outline.Top + 2, outline.Left, outline.Bottom - 1);
-                }
-            }
-            using(Pen shadow = new Pen(Color.FromArgb(selected ? 115 : hot ? 85 : 55, Color.Black))) {
-                g.DrawLine(shadow, outline.Right, outline.Top + 2, outline.Right, outline.Bottom);
-                g.DrawLine(shadow, outline.Left + 1, outline.Bottom, outline.Right - 1, outline.Bottom);
-            }
-        }
-
         private void DrawTabSwitchAnimation(Graphics g) {
             if(tabAnimationFromIndex < 0 || tabAnimationToIndex < 0 ||
                     tabAnimationFromIndex >= tabPages.Count || tabAnimationToIndex >= tabPages.Count) {
@@ -717,10 +702,8 @@ namespace QTTabBarLib {
             int elapsed = unchecked(Environment.TickCount - tabAnimationStartTick);
             float progress = Math.Max(0f, Math.Min(1f, elapsed / (float)TAB_ANIMATION_DURATION));
             progress = 1f - ((1f - progress) * (1f - progress));
-            if(AreTabsLevel && Config.Skin.TabStyle == TabStyles.Underline) {
-                from.Offset(ScaleDpi(2), 0);
-                to.Offset(ScaleDpi(2), 0);
-                TabStyles.DrawMovingLine(g, from, to, progress, ScaleDpi);
+            if(tabImages == null && Config.Skin.TabUnderline.On) {
+                TabStyles.DrawMovingUnderline(g, Config.Skin.TabStyle, ActiveShapeOf(from), ActiveShapeOf(to), progress, ScaleDpi);
                 return;
             }
             int left = (int)(from.Left + ((to.Left - from.Left) * progress));
@@ -744,14 +727,15 @@ namespace QTTabBarLib {
         }
 
         // a color of the tab itself goes before the one of the tab background. the circle leaves the tab as it is.
-        private static Color GetTabColor(QTabItem tab, bool selected, out int style) {
+        private static Color GetTabColor(QTabItem tab, bool selected, bool hot, out int style) {
             Color color = tab.TabColor;
             style = Config.Skin.TabColorStyle;
-            if(color.IsEmpty || style == TabColors.StyleCircle) {
-                color = Config.Skin.TabBackground.UseColor ? Config.Skin.TabBackground.Color : Color.Empty;
-                style = Config.Skin.TabBackground.Style;
+            if(!color.IsEmpty && style != TabColors.StyleCircle) {
+                return selected ? TabColors.ForActive(color) : hot ? TabColors.ForHovered(color) : color;
             }
-            return color.IsEmpty || !selected ? color : TabColors.Strengthen(color, Config.Skin.ActiveTabColorStrength);
+            style = Config.Skin.TabBackground.Style;
+            if(!Config.Skin.TabBackground.UseColor) return Color.Empty;
+            return selected ? Config.Skin.TabActiveColor : hot ? Config.Skin.TabHotColor : Config.Skin.TabBackground.Color;
         }
 
         // in boxes the active tab is a little higher than the others.
@@ -759,18 +743,23 @@ namespace QTTabBarLib {
             get { return tabImages == null && Config.Skin.TabStyle != TabStyles.Boxes; }
         }
 
+        // the active tab at this place, without what its style leaves free.
+        private Rectangle ActiveShapeOf(Rectangle item) {
+            if(!AreTabsLevel) return new Rectangle(item.X, item.Y, item.Width + ScaleDpi(4), item.Height);
+            return TabStyles.ShapeOf(Config.Skin.TabStyle, new Rectangle(item.X + ScaleDpi(2), item.Y, item.Width, item.Height), ScaleDpi);
+        }
+
         private Bitmap GetTabPicture(Size size, bool selected, bool hot) {
             AreaBackground settings = Config.Skin.TabBackground;
             float scale = ScaleDpi(100) / 100f;
-            Bitmap own = selected ? activeBackground.Fitted(size, settings, Config.Skin.TabActiveImageFile, scale)
-                    : hot ? hotBackground.Fitted(size, settings, Config.Skin.TabHotImageFile, scale) : null;
-            return own ?? background.Fitted(size, settings, settings.PictureFile, scale);
+            if(selected) return activeBackground.Fitted(size, settings, activePictureFile, scale);
+            return hot && hasHotPicture ? hotBackground.Fitted(size, settings, Config.Skin.TabHotImageFile, scale)
+                    : background.Fitted(size, settings, settings.PictureFile, scale);
         }
 
         // item is the whole place of the tab, area what a box takes of it.
         private void DrawTabBackground(Graphics g, Color color, int style, bool selected, bool hot, Rectangle item, Rectangle area, int index) {
             if(area.Width <= 2 || area.Height <= 2) return;
-            hot |= iPseudoHotIndex == index;
             if(tabImages != null) {
                 // a picture in three parts can have see-through places, like round corners. they stay without color.
                 Bitmap picture = tabImages[selected ? 0 : hot ? 2 : 1];
@@ -783,26 +772,46 @@ namespace QTTabBarLib {
                     g.DrawImage(tab, area);
                 }
             }
-            else if(!AreTabsLevel) {
-                Bitmap picture = GetTabPicture(area.Size, selected, hot);
-                if(picture != null) g.DrawImage(picture, area);
-                if(picture == null && color.IsEmpty) TabColors.Fill(g, area, TabStyles.PlainFill(selected, hot), TabColors.StyleFull);
-                TabColors.Fill(g, area, color, style);
-                DrawBoxEdges(g, selected, hot, area);
-            }
             else {
-                Rectangle tab = new Rectangle(item.X + ScaleDpi(2), item.Y, item.Width, item.Height);
+                Rectangle tab = AreTabsLevel ? new Rectangle(item.X + ScaleDpi(2), item.Y, item.Width, item.Height) : area;
+                bool hasPrevious = index > 0 && tabPages[index - 1].Row == tabPages[index].Row;
+                bool hasNext = index + 1 < tabPages.Count && tabPages[index + 1].Row == tabPages[index].Row;
                 TabStyles.Draw(g, Config.Skin.TabStyle, tab, new TabStyles.Look {
                     Selected = selected,
                     Hot = hot,
                     Color = color,
                     ColorStyle = style,
                     Picture = GetTabPicture(TabStyles.ShapeOf(Config.Skin.TabStyle, tab, ScaleDpi).Size, selected, hot),
-                    Separator = Config.Skin.TabStyle == TabStyles.RoundedTops && Config.Skin.RoundedTopsLines && !selected &&
-                            index + 1 < tabPages.Count && index + 1 != iSelectedIndex && tabPages[index + 1].Row == tabPages[index].Row,
-                    HideLine = tabAnimationFromIndex >= 0 && tabAnimationToIndex >= 0
+                    HasPrevious = hasPrevious,
+                    HasNext = hasNext,
+                    PreviousSelected = hasPrevious && index - 1 == iSelectedIndex,
+                    NextSelected = hasNext && index + 1 == iSelectedIndex,
+                    HideUnderline = tabAnimationFromIndex >= 0 && tabAnimationToIndex >= 0
                 }, ScaleDpi);
             }
+        }
+
+        // the icon gets a little more room at the edge of the tab, and even more in a round one.
+        private int IconSpace {
+            get { return ScaleDpi(AreTabsLevel && Config.Skin.TabStyle == TabStyles.Pills && Config.Skin.PillsRound ? 3 : 2); }
+        }
+
+        // from the start of the tab to its text.
+        internal int IconReservedWidth {
+            get { return ScaleDpi(0x1a) + IconSpace; }
+        }
+
+        // how far the icon moves to the right to stay next to a centered text.
+        private int GetIconShift(QTabItem tab, int tabWidth) {
+            if(tabTextAlignment != StringAlignment.Center || !Config.Skin.AlignIconWithText) return 0;
+            int free = tabWidth - contentMargin.Horizontal;
+            if(fDrawFolderImg && QTUtility.ImageListGlobal.Images.ContainsKey(tab.ImageKey)) free -= IconReservedWidth;
+            else free -= ScaleDpi(4);
+            if(tab.TabLocked && !fDrawFolderImg) free -= customLockIcon != null ? customLockIconSize.Width + 1 : ScaleDpi(10);
+            if(!tab.TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle) free -= ScaleDpi(TabColors.CircleSpace);
+            if(HasCloseButton(tab) && !fCloseBtnOnHover && !fNowShowCloseBtnAlt) free -= CloseButtonReservedWidth - ScaleDpi(2);
+            float text = tab.Comment.Length > 0 ? tab.TitleTextSize.Width + tab.SubTitleTextSize.Width + 4 : tab.TitleTextSize.Width + 2;
+            return (int)Math.Max((free - text) / 2, 0);
         }
 
         private void DrawDriveLetter(Graphics g, string str, Font fnt, Rectangle rctFldImg, bool fSelected) {
@@ -893,8 +902,12 @@ namespace QTTabBarLib {
                 Rectangle contentRect = ApplyContentMargins(rctItem);
                 textRect = ApplyContentMargins(textRect);
                 int colorStyle;
-                Color tabColor = GetTabColor(baseTabItem, bSelected, out colorStyle);
-                DrawTabBackground(g, tabColor, colorStyle, bSelected, fHot, itemRct, rctItem, index);
+                bool isHovered = fHot || iPseudoHotIndex == index;
+                Color tabColor = GetTabColor(baseTabItem, bSelected, isHovered, out colorStyle);
+                DrawTabBackground(g, tabColor, colorStyle, bSelected, isHovered, itemRct, rctItem, index);
+                // the icon, the lock and the circle stay together.
+                int iconShift = GetIconShift(baseTabItem, itemRct.Width);
+                contentRect.X += iconShift + (fDrawFolderImg ? IconSpace : 0);
                 int tabPosYHalfTabHeight = (rctItem.Height - ScaleDpi(0x10)) / 2; // ��ǩY����� 10 ���ص�һ��
                 tabPosYHalfTabHeight = (contentRect.Height - ScaleDpi(0x10)) / 2;
                 // QTUtility2.log("draw folder image " + fDrawFolderImg +  " baseTabItem.ImageKey " + baseTabItem.ImageKey );
@@ -906,8 +919,8 @@ namespace QTTabBarLib {
                         contentRect.Y + tabPosYHalfTabHeight,
                         ScaleDpi(0x10), 
                         ScaleDpi(0x10)); // 16 �߶�  * 16 ����
-                    textRect.X += ScaleDpi(0x18);
-                    textRect.Width -= ScaleDpi(0x18); // 24
+                    textRect.X += IconReservedWidth;
+                    textRect.Width -= IconReservedWidth;
                     if((fNowMouseIsOnIcon && (iTabMouseOnButtonsIndex == index)) || (iTabIndexOfSubDirShown == index)) {
                         if(fSubDirShown && (iTabIndexOfSubDirShown == index)) {
                             imgRect.X++;
@@ -964,7 +977,7 @@ namespace QTTabBarLib {
                     g.DrawImage(bmpLocked, lockRect);
                 }
                 if(!baseTabItem.TabColor.IsEmpty && Config.Skin.TabColorStyle == TabColors.StyleCircle) {
-                    TabColors.PaintCircle(g, new Rectangle(textRect.X - ScaleDpi(2), contentRect.Y, ScaleDpi(TabColors.CircleSpace), contentRect.Height), baseTabItem.TabColor);
+                    TabColors.PaintCircle(g, new Rectangle(textRect.X - ScaleDpi(2) + iconShift, contentRect.Y, ScaleDpi(TabColors.CircleSpace), contentRect.Height), baseTabItem.TabColor);
                     textRect.X += ScaleDpi(TabColors.CircleSpace);
                     textRect.Width -= ScaleDpi(TabColors.CircleSpace);
                 }
@@ -1231,7 +1244,8 @@ namespace QTTabBarLib {
             return iFocusedTabIndex;
         }
 
-        private Rectangle GetFolderIconRectangle(Rectangle rctTab, bool fSelected) {
+        private Rectangle GetFolderIconRectangle(QTabItem tab, bool fSelected) {
+            Rectangle rctTab = tab.TabBounds;
             fSelected |= AreTabsLevel;
             int availableHeight = Math.Max(ScaleDpi(0x10), rctTab.Height - contentMargin.Vertical);
             int num = contentMargin.Top + (availableHeight - ScaleDpi(0x10)) / 2;
@@ -1241,7 +1255,7 @@ namespace QTTabBarLib {
             if((iMultipleType == 0) && fNeedToDrawUpDown) {
                 rctTab.X += iScrollWidth;
             }
-            return new Rectangle(rctTab.X + contentMargin.Left + ScaleDpi(fSelected ? 5 : 3), (rctTab.Y + num) - ScaleDpi(2), ScaleDpi(20), ScaleDpi(20));
+            return new Rectangle(rctTab.X + contentMargin.Left + ScaleDpi(fSelected ? 5 : 3) + IconSpace + GetIconShift(tab, rctTab.Width), (rctTab.Y + num) - ScaleDpi(2), ScaleDpi(20), ScaleDpi(20));
         }
 
         private Rectangle GetItemRectangle(int index) {
@@ -1474,11 +1488,11 @@ namespace QTTabBarLib {
             return fDrawCloseButton && !tab.TabLocked;
         }
 
-        private bool HitTestOnButtons(Rectangle rctTab, Point pntClient, bool fCloseButton, bool fSelected) {
+        private bool HitTestOnButtons(QTabItem tab, Point pntClient, bool fCloseButton, bool fSelected) {
             if(fCloseButton) {
-                return GetCloseButtonRectangle(rctTab, fSelected).Contains(pntClient);
+                return GetCloseButtonRectangle(tab.TabBounds, fSelected).Contains(pntClient);
             }
-            return GetFolderIconRectangle(rctTab, fSelected).Contains(pntClient);
+            return GetFolderIconRectangle(tab, fSelected).Contains(pntClient);
         }
 
         private void InvalidateTabsOnMouseMove(QTabItem tabPage, int index, Point pnt) {
@@ -1488,10 +1502,10 @@ namespace QTTabBarLib {
                 if((tabPage != null) && !tabPage.TabLocked) {
                     bool fSelected = index == iSelectedIndex;
                     if(fDrawCloseButton) {
-                        fNowMouseIsOnCloseBtn = HitTestOnButtons(tabPage.TabBounds, pnt, true, fSelected);
+                        fNowMouseIsOnCloseBtn = HitTestOnButtons(tabPage, pnt, true, fSelected);
                     }
                     if(fDrawFolderImg && fShowSubDirTip) {
-                        fNowMouseIsOnIcon = HitTestOnButtons(tabPage.TabBounds, pnt, false, fSelected);
+                        fNowMouseIsOnIcon = HitTestOnButtons(tabPage, pnt, false, fSelected);
                     }
                 }
                 else {
@@ -1504,14 +1518,14 @@ namespace QTTabBarLib {
                 bool flag2 = index == iSelectedIndex;
                 bool flag3 = false;
                 if(fDrawCloseButton) {
-                    bool flag4 = HitTestOnButtons(tabPage.TabBounds, pnt, true, flag2);
+                    bool flag4 = HitTestOnButtons(tabPage, pnt, true, flag2);
                     if(fNowMouseIsOnCloseBtn ^ flag4) {
                         fNowMouseIsOnCloseBtn = flag4 && !tabPage.TabLocked;
                         flag3 = true;
                     }
                 }
                 if(fDrawFolderImg && fShowSubDirTip) {
-                    bool flag5 = HitTestOnButtons(tabPage.TabBounds, pnt, false, flag2);
+                    bool flag5 = HitTestOnButtons(tabPage, pnt, false, flag2);
                     if(fNowMouseIsOnIcon ^ flag5) {
                         fNowMouseIsOnIcon = flag5;
                         flag3 = true;
@@ -1535,7 +1549,7 @@ namespace QTTabBarLib {
             if(!fSuppressDoubleClick) {
                 int num;
                 QTabItem tabMouseOn = GetTabMouseOn(out num);
-                if(((tabMouseOn == null) || !HasCloseButton(tabMouseOn) || !HitTestOnButtons(tabMouseOn.TabBounds, e.Location, true, num == iSelectedIndex)) && ((!fDrawFolderImg || !fShowSubDirTip) || ((tabMouseOn == null) || !HitTestOnButtons(tabMouseOn.TabBounds, e.Location, false, num == iSelectedIndex)))) {
+                if(((tabMouseOn == null) || !HasCloseButton(tabMouseOn) || !HitTestOnButtons(tabMouseOn, e.Location, true, num == iSelectedIndex)) && ((!fDrawFolderImg || !fShowSubDirTip) || ((tabMouseOn == null) || !HitTestOnButtons(tabMouseOn, e.Location, false, num == iSelectedIndex)))) {
                     base.OnMouseDoubleClick(e);
                     fSuppressMouseUp = true;
                 }
@@ -1547,11 +1561,11 @@ namespace QTTabBarLib {
             QTabItem tabMouseOn = GetTabMouseOn(out num);
             if(tabMouseOn != null) {
                 bool cancel = e.Button == MouseButtons.Right;
-                if((!cancel && HasCloseButton(tabMouseOn)) && HitTestOnButtons(tabMouseOn.TabBounds, e.Location, true, num == iSelectedIndex)) {
+                if((!cancel && HasCloseButton(tabMouseOn)) && HitTestOnButtons(tabMouseOn, e.Location, true, num == iSelectedIndex)) {
                     PInvoke.InvalidateRect(Handle, IntPtr.Zero, true);
                     return;
                 }
-                if((fNowMouseIsOnIcon && HitTestOnButtons(tabMouseOn.TabBounds, e.Location, false, num == iSelectedIndex)) && (TabIconMouseDown != null)) {
+                if((fNowMouseIsOnIcon && HitTestOnButtons(tabMouseOn, e.Location, false, num == iSelectedIndex)) && (TabIconMouseDown != null)) {
                     if((e.Button == MouseButtons.Left) || cancel) {
                         iTabIndexOfSubDirShown = num;
                         int tabPageIndex = 0;
@@ -1687,7 +1701,7 @@ namespace QTTabBarLib {
             else {
                 int num;
                 QTabItem tabMouseOn = GetTabMouseOn(out num);
-                if(((fDrawCloseButton && (e.Button != MouseButtons.Right)) && ((CloseButtonClicked != null) && (tabMouseOn != null))) && (!tabMouseOn.TabLocked && HitTestOnButtons(tabMouseOn.TabBounds, e.Location, true, num == iSelectedIndex))) {
+                if(((fDrawCloseButton && (e.Button != MouseButtons.Right)) && ((CloseButtonClicked != null) && (tabMouseOn != null))) && (!tabMouseOn.TabLocked && HitTestOnButtons(tabMouseOn, e.Location, true, num == iSelectedIndex))) {
                     if(e.Button == MouseButtons.Left) {
                         iTabMouseOnButtonsIndex = -1;
                         QTabCancelEventArgs args = new QTabCancelEventArgs(tabMouseOn, num, false, TabControlAction.Deselected);
@@ -2069,6 +2083,10 @@ namespace QTTabBarLib {
             background.Refresh();
             activeBackground.Refresh();
             hotBackground.Refresh();
+            activeBackground.Brightness = Config.Skin.ActiveTabBrightness;
+            activePictureFile = activeBackground.HasPicture(Config.Skin.TabBackground, Config.Skin.TabActiveImageFile)
+                    ? Config.Skin.TabActiveImageFile : Config.Skin.TabBackground.PictureFile;
+            hasHotPicture = hotBackground.HasPicture(Config.Skin.TabBackground, Config.Skin.TabHotImageFile);
             if(Config.Skin.TabBackground.UsePicture && Config.Skin.TabImagePartsFile.Length > 0 &&
                     Config.Skin.TabImagePartsFile == Config.Skin.TabBackground.PictureFile) {
                 SetTabImages(QTTabBarClass.CreateTabImage());
@@ -2081,7 +2099,8 @@ namespace QTTabBarLib {
             overlapPixels = hasCustomSkin ? ScaleDpi(Config.Skin.OverlapPixels) : 0;
             hitTestTransparent = tabImages != null;
             RefreshTabButtonImages();
-            if(!contentMargin.Equals(previousContentMargin) || tabColorStyle != Config.Skin.TabColorStyle || dpi != previousDpi) {
+            if(!contentMargin.Equals(previousContentMargin) || tabColorStyle != Config.Skin.TabColorStyle || dpi != previousDpi || iconReservedWidth != IconReservedWidth) {
+                iconReservedWidth = IconReservedWidth;
                 tabColorStyle = Config.Skin.TabColorStyle;
                 foreach(QTabItem tab in tabPages) {
                     tab.RefreshRectangle();
@@ -2359,7 +2378,7 @@ namespace QTTabBarLib {
                         bool cancel = num2 == 0x204;
                         m.Result = (IntPtr)4;
                         tabMouseOn = GetTabMouseOn(out num);
-                        if(((tabMouseOn == null) || (num == iTabIndexOfSubDirShown)) || !HitTestOnButtons(tabMouseOn.TabBounds, PointToClient(MousePosition), false, num == iSelectedIndex)) {
+                        if(((tabMouseOn == null) || (num == iTabIndexOfSubDirShown)) || !HitTestOnButtons(tabMouseOn, PointToClient(MousePosition), false, num == iSelectedIndex)) {
                             TabIconMouseDown(this, new QTabCancelEventArgs(null, -1, false, TabControlAction.Deselected));
                             return;
                         }
@@ -2401,7 +2420,7 @@ namespace QTTabBarLib {
                             PInvoke.SendMessage(Parent.Handle, 0x7b, m.WParam, m.LParam);
                             return;
                         }
-                        if(!fShowSubDirTip || !HitTestOnButtons(tabMouseOn.TabBounds, PointToClient(MousePosition), false, num == iSelectedIndex)) {
+                        if(!fShowSubDirTip || !HitTestOnButtons(tabMouseOn, PointToClient(MousePosition), false, num == iSelectedIndex)) {
                             break;
                         }
                     }

@@ -19,10 +19,6 @@ namespace QTTabBarLib {
     [Serializable]
     [DataContract]
     public class AreaBackground {
-        // only for bars: white or black behind everything else, and lets fluent glass through. without it, the bar is what
-        // explorer has there.
-        [DataMember]
-        public bool FitMode { get; set; }
         [DataMember]
         public bool UseColor { get; set; }
         [DataMember]
@@ -44,7 +40,6 @@ namespace QTTabBarLib {
         public int? Kind { get; set; }
 
         public AreaBackground() {
-            FitMode = true;
             Color = Color.FromArgb(175, 47, 112, 209);
             Style = TabColors.StyleFadeUp;
             PictureFile = "";
@@ -55,7 +50,6 @@ namespace QTTabBarLib {
         // brings values from outside into their range.
         public AreaBackground Checked() {
             if(Kind != null) {
-                FitMode = Kind <= 0;
                 UseColor = Kind == 2;
                 UsePicture = Kind >= 3;
                 Kind = null;
@@ -80,20 +74,46 @@ namespace QTTabBarLib {
         // for controls that can't be see-through.
         internal Color ControlColor {
             get {
-                if(UseColor) return AccentColor.Mix(AutomaticColor, Color, Color.A / 255.0);
-                return FitMode ? AutomaticColor : Color.Empty;
+                // black is see-through on glass.
+                Color behind = FluentGlassManager.Enabled && QTUtility.InNightMode ? Color.Black : ExplorerColor;
+                return UseColor ? AccentColor.Mix(behind, Color, Color.A / 255.0) : behind;
             }
         }
 
-        private static Color AutomaticColor {
-            get { return QTUtility.InNightMode ? Color.Black : Color.White; }
+        // what explorer has behind the files.
+        private static Color ExplorerColor {
+            get { return QTUtility.InNightMode ? ShellColors.NightModeViewBackColor : Color.White; }
         }
+
+        // the bars keep what explorer paints there, so they blend in and stay see-through where explorer is. only when that
+        // is from the other mode it's covered: a light bar in dark mode, or the light mode was chosen in a dark explorer.
+        internal static void FitToMode(Graphics g, Rectangle rect, Point place) {
+            IntPtr dc = g.GetHdc();
+            int pixel;
+            try {
+                pixel = GetPixel(dc, place.X, place.Y);
+            }
+            finally {
+                g.ReleaseHdc(dc);
+            }
+            if(IsFromOtherMode(pixel, QTUtility.InNightMode, Config.Skin.ColorMode == 1)) TabColors.Fill(g, rect, ExplorerColor, TabColors.StyleFull);
+        }
+
+        // black is also what see-through places are, and -1 is outside of the picture.
+        public static bool IsFromOtherMode(int pixel, bool dark, bool lightWasChosen) {
+            if(pixel <= 0) return false;
+            bool isLight = QTUtility2.MakeColor(pixel).GetBrightness() > 0.5;
+            return dark ? isLight : lightWasChosen && !isLight;
+        }
+
+        [DllImport("gdi32.dll")]
+        private static extern int GetPixel(IntPtr hdc, int x, int y);
 
         // the settings from when both bars had one background together.
         public static AreaBackground FromOldSettings(bool useColor, Color color, int style, bool usePicture, string file,
                 StretchMode stretch, Padding margin, bool glass) {
             AreaBackground background = new AreaBackground {
-                FitMode = false, Style = TabColors.StyleFull, PictureFile = file ?? "", Stretch = stretch, Margin = margin
+                Style = TabColors.StyleFull, PictureFile = file ?? "", Stretch = stretch, Margin = margin
             };
             if(!color.IsEmpty) background.Color = color;
             if(style == 1) background.Style = TabColors.StyleFadeUp;
@@ -104,8 +124,7 @@ namespace QTTabBarLib {
                 int argb = color.ToArgb();
                 bool isDefault = style == 0 && (argb == Color.White.ToArgb() || argb == Color.Black.ToArgb() || argb == Color.WhiteSmoke.ToArgb());
                 // the glass was always in front of the color.
-                background.FitMode = isDefault || glass;
-                background.UseColor = !background.FitMode;
+                background.UseColor = !isDefault && !glass;
             }
             return background.Checked();
         }
@@ -134,6 +153,8 @@ namespace QTTabBarLib {
             private int fittedPixels;
             private float fittedScale;
             private VisualStyleRenderer parentRenderer;
+            // makes the picture brighter, in percent.
+            public int Brightness { get; set; }
 
             private void ClearFitted() {
                 foreach(Bitmap bitmap in fitted.Values) bitmap.Dispose();
@@ -175,6 +196,7 @@ namespace QTTabBarLib {
                         e.Graphics.FillRectangle(brush, e.ClipRectangle);
                     }
                 }
+                FitToMode(e.Graphics, bar.ClientRectangle, e.ClipRectangle.Location);
                 Paint(e.Graphics, bar.ClientRectangle, background);
             }
 
@@ -202,7 +224,6 @@ namespace QTTabBarLib {
 
             public void Paint(Graphics g, Rectangle rect, AreaBackground background) {
                 if(rect.Width <= 0 || rect.Height <= 0) return;
-                if(background.FitMode && !FluentGlassManager.Enabled) TabColors.Fill(g, rect, AutomaticColor, TabColors.StyleFull);
                 PaintPicture(g, rect, background, 1);
                 if(background.UseColor) TabColors.Fill(g, rect, background.Color, background.Style);
             }
@@ -231,7 +252,7 @@ namespace QTTabBarLib {
                     using(Graphics graphics = Graphics.FromImage(bitmap)) {
                         graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
                         graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                        DrawPicture(graphics, new Rectangle(Point.Empty, size), picture, background, scale);
+                        DrawPicture(graphics, new Rectangle(Point.Empty, size), picture, background, scale, Brightness);
                     }
                     fitted.Add(size, bitmap);
                     fittedPixels += size.Width * size.Height;
@@ -257,11 +278,15 @@ namespace QTTabBarLib {
         }
 
         // the picture as it's set up to fit, with its opacity.
-        internal static void DrawPicture(Graphics g, Rectangle rect, Bitmap picture, AreaBackground background, float scale) {
+        internal static void DrawPicture(Graphics g, Rectangle rect, Bitmap picture, AreaBackground background, float scale, int brightness = 0) {
             if(rect.Width <= 0 || rect.Height <= 0) return;
             GraphicsState state = g.Save();
             using(ImageAttributes attributes = new ImageAttributes()) {
-                attributes.SetColorMatrix(new ColorMatrix { Matrix33 = background.PictureOpacity / 100f });
+                float factor = 1 + brightness * 0.006f, added = brightness * 0.002f;
+                attributes.SetColorMatrix(new ColorMatrix {
+                    Matrix00 = factor, Matrix11 = factor, Matrix22 = factor, Matrix40 = added, Matrix41 = added, Matrix42 = added,
+                    Matrix33 = background.PictureOpacity / 100f
+                });
                 attributes.SetWrapMode(WrapMode.TileFlipXY);
                 g.IntersectClip(rect);
                 switch(background.Stretch) {

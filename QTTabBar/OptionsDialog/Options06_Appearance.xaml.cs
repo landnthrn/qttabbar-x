@@ -49,7 +49,7 @@ namespace QTTabBarLib {
             };
         }
 
-        // how to get a see-through explorer. the programs for it are named in the text as {0}, {1} and {2}.
+        // how to get a transparent explorer. the programs for it are named in the text as {0}, {1} and {2}.
         private void ShowTransparencyTip() {
             txtTransparency.Visibility = IsWindows11 ? Visibility.Collapsed : Visibility.Visible;
             txtTransparency.Inlines.Clear();

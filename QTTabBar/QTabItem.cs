@@ -433,7 +433,7 @@ namespace QTTabBarLib {
                 float margin = Owner.TabContentMargin.Horizontal;
                 float num = Owner.ScaleDpi(6) + margin;
                 if(Owner.DrawFolderImage) {
-                    num = Owner.ScaleDpi(26) + margin;
+                    num = Owner.IconReservedWidth + Owner.ScaleDpi(2) + margin;
                 }
                 else if(tabLocked) {
                     num = Owner.LockIconReservedWidth + margin;

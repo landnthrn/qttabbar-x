@@ -460,6 +460,7 @@ namespace QTTabBarLib {
                     info.fMask = RBBIM.CHILD;
                     PInvoke.SendMessage(Handle, RB.GETBANDINFO, (IntPtr)i, ref info);
                     Rectangle area = Rectangle.FromLTRB(band.Left - border, band.Top, band.Right, band.Bottom);
+                    if(!FluentGlassManager.Enabled) AreaBackground.FitToMode(g, area, band.Location);
                     if(info.hwndChild == tabbar.Handle) tabBarBackground.Paint(g, area, Config.Skin.TabBarBackground);
                     else buttonBarBackground.Paint(g, area, Config.Skin.ButtonBarBackground);
                 }

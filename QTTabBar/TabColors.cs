@@ -96,6 +96,14 @@ namespace QTTabBarLib {
             }
         }
 
+        public static Color ForActive(Color color) {
+            return Strengthen(color, 75);
+        }
+
+        public static Color ForHovered(Color color) {
+            return Strengthen(color, 35);
+        }
+
         // the color on the active tab. it gets less see-through, and brighter if there is not much left of that.
         public static Color Strengthen(Color color, int percent) {
             double part = percent / 100.0, opacity = color.A / 255.0;

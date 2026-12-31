@@ -32,8 +32,7 @@ namespace QTTabBar.Tests {
                     System.Windows.Forms.Padding.Empty, glass);
         }
 
-        private static void AreOn(bool fitMode, bool color, bool picture, AreaBackground background) {
-            Assert.AreEqual(fitMode, background.FitMode);
+        private static void AreOn(bool color, bool picture, AreaBackground background) {
             Assert.AreEqual(color, background.UseColor);
             Assert.AreEqual(picture, background.UsePicture);
         }
@@ -41,34 +40,34 @@ namespace QTTabBar.Tests {
         [TestMethod]
         public void OldBarColorIsKept() {
             AreaBackground background = Old(true, Color.Red, 0, false, "", false);
-            AreOn(false, true, false, background);
+            AreOn(true, false, background);
             Assert.AreEqual(Color.Red.ToArgb(), background.Color.ToArgb());
             Assert.AreEqual(TabColors.StyleFadeUp, Old(true, Color.Red, 1, false, "", false).Style);
         }
 
         [TestMethod]
-        public void OldDefaultBarColorsFitTheMode() {
-            AreOn(true, false, false, Old(true, Color.White, 0, false, "", false));
-            AreOn(true, false, false, Old(true, Color.Black, 0, false, "", false));
-            AreOn(true, false, false, Old(true, Color.Red, 0, false, "", true));
+        public void OldDefaultBarColorsAreDropped() {
+            AreOn(false, false, Old(true, Color.White, 0, false, "", false));
+            AreOn(false, false, Old(true, Color.Black, 0, false, "", false));
+            AreOn(false, false, Old(true, Color.Red, 0, false, "", true));
         }
 
         [TestMethod]
         public void OldPictureGoesBeforeTheColor() {
-            AreOn(false, false, true, Old(true, Color.Red, 0, true, @"C:\a.png", false));
-            AreOn(false, true, false, Old(true, Color.Red, 0, true, "", false));
-            AreOn(false, false, false, Old(false, Color.Red, 0, false, "", false));
+            AreOn(false, true, Old(true, Color.Red, 0, true, @"C:\a.png", false));
+            AreOn(true, false, Old(true, Color.Red, 0, true, "", false));
+            AreOn(false, false, Old(false, Color.Red, 0, false, "", false));
         }
 
         [TestMethod]
         public void OldKindsAreConvertedOnce() {
-            AreOn(true, false, false, new AreaBackground { Kind = 0 }.Checked());
-            AreOn(false, false, false, new AreaBackground { Kind = 1 }.Checked());
-            AreOn(false, true, false, new AreaBackground { Kind = 2 }.Checked());
+            AreOn(false, false, new AreaBackground { Kind = 0 }.Checked());
+            AreOn(false, false, new AreaBackground { Kind = 1 }.Checked());
+            AreOn(true, false, new AreaBackground { Kind = 2 }.Checked());
             AreaBackground background = new AreaBackground { Kind = 3 }.Checked();
-            AreOn(false, false, true, background);
+            AreOn(false, true, background);
             background.UseColor = true;
-            AreOn(false, true, true, background.Checked());
+            AreOn(true, true, background.Checked());
         }
 
         [TestMethod]
@@ -89,6 +88,50 @@ namespace QTTabBar.Tests {
             Assert.AreEqual("", background.PictureFile);
             Assert.AreEqual(1, background.PictureOpacity);
             Assert.AreEqual(StretchMode.Fill, background.Stretch);
+        }
+
+        [TestMethod]
+        public void BarsAreOnlyCoveredWhenExplorerIsInTheOtherMode() {
+            const int white = 0xffffff, darkGray = 0x202020, seeThrough = 0, outside = -1;
+            Assert.IsTrue(AreaBackground.IsFromOtherMode(white, true, false));
+            Assert.IsFalse(AreaBackground.IsFromOtherMode(darkGray, true, false));
+            Assert.IsFalse(AreaBackground.IsFromOtherMode(white, false, true));
+            Assert.IsFalse(AreaBackground.IsFromOtherMode(darkGray, false, false));
+            Assert.IsTrue(AreaBackground.IsFromOtherMode(darkGray, false, true));
+            Assert.IsFalse(AreaBackground.IsFromOtherMode(seeThrough, false, true));
+            Assert.IsFalse(AreaBackground.IsFromOtherMode(outside, true, false));
+        }
+
+        private static Config._Skin Skin(params object[] values) {
+            Dictionary<string, object> saved = new Dictionary<string, object>();
+            for(int i = 0; i < values.Length; i += 2) saved.Add((string)values[i], values[i + 1]);
+            return ConfigManager.MakeSkin(saved);
+        }
+
+        [TestMethod]
+        public void OldTabStylesAreKept() {
+            Assert.IsTrue(Skin().TabEdge.On);
+            Assert.IsFalse(Skin("OriginalTabLook", 1).TabEdge.On);
+            Assert.IsFalse(Skin("TabStyle", 0, "BoxesHighlight", 0, "PillsOutline", 1).TabEdge.On);
+            Assert.IsFalse(Skin("TabStyle", 0, "PillsOutline", 1).TabOutline.On);
+            Assert.IsTrue(Skin("TabStyle", 2, "PillsOutline", 1).TabOutline.On);
+            Config._Skin underline = Skin("TabStyle", 3, "UnderlineShort", 1);
+            Assert.IsTrue(underline.TabStyle == 0 && underline.TabUnderline.On && underline.UnderlineShort && !underline.TabEdge.On);
+        }
+
+        [TestMethod]
+        public void OldTabColorIsKeptForAllStates() {
+            Config._Skin skin = Skin("ActiveTabColorStrength", 100);
+            Assert.AreEqual(255, skin.TabActiveColor.A);
+            Assert.AreEqual(new AreaBackground().Color.A, skin.TabBackground.Color.A);
+            Assert.IsTrue(skin.TabHotColor.A > skin.TabBackground.Color.A && skin.TabHotColor.A < 255);
+        }
+
+        [TestMethod]
+        public void BrokenTabLinesAreRepaired() {
+            Assert.AreEqual(1, new TabLine(true, 0).Checked().Thickness);
+            Assert.AreEqual(10, new TabLine(true, 99).Checked().Thickness);
+            Assert.IsFalse(new TabLine { Color = Color.Empty }.Checked().Color.IsEmpty);
         }
 
         [TestMethod]
