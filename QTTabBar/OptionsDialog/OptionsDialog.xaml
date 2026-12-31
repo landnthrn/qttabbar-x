@@ -123,15 +123,7 @@
                                     CornerRadius="4"
                                     Margin="0,1"
                                     MinHeight="30">
-                                    <DockPanel>
-                                        <Border x:Name="bar"
-                                            Background="{DynamicResource OptAccent}"
-                                            CornerRadius="1.5"
-                                            Margin="0,7"
-                                            Visibility="Hidden"
-                                            Width="3"/>
-                                        <ContentPresenter Margin="9,4,8,4" VerticalAlignment="Center"/>
-                                    </DockPanel>
+                                    <ContentPresenter Margin="12,4,8,4" VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
@@ -139,7 +131,6 @@
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter TargetName="back" Property="Background" Value="{DynamicResource OptMark}"/>
-                                        <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
