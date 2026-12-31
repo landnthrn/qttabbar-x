@@ -35,7 +35,7 @@ namespace QTTabBarLib {
                 txtHex.Focus();
                 txtHex.SelectAll();
             };
-            if(withOpacity) opacity = Math.Max((byte)3, start.A);
+            if(withOpacity) opacity = start.A;
             else opacityFrame.Visibility = lblOpacity.Visibility = spnOpacity.Visibility = Visibility.Collapsed;
             SetColor(Color.FromRgb(start.R, start.G, start.B), null);
         }
@@ -79,6 +79,15 @@ namespace QTTabBarLib {
             updating = false;
         }
 
+        // who picks a color wants to see it.
+        private void ShowIfClear() {
+            if(opacity != 0) return;
+            opacity = 255;
+            updating = true;
+            spnOpacity.Value = 100;
+            updating = false;
+        }
+
         internal static Color FromHsv(double hue, double saturation, double brightness) {
             Func<double, byte> part = n => {
                 double k = (n + hue / 60) % 6;
@@ -98,7 +107,7 @@ namespace QTTabBarLib {
             Point point = e.GetPosition(area);
             double x = Math.Max(0, Math.Min(1, point.X / area.Width)), y = Math.Max(0, Math.Min(1, point.Y / area.Height));
             if(area == opacities) {
-                opacity = (byte)Math.Max(3, Math.Round(255 * (1 - y)));
+                opacity = (byte)Math.Round(255 * (1 - y));
                 Show(color, area);
                 return;
             }
@@ -109,6 +118,7 @@ namespace QTTabBarLib {
                 saturation = x;
                 brightness = 1 - y;
             }
+            ShowIfClear();
             Show(FromHsv(hue, saturation, brightness), area);
         }
 
@@ -120,6 +130,7 @@ namespace QTTabBarLib {
             string text = txtHex.Text.Trim().TrimStart('#');
             int number;
             if(updating || text.Length != 6 || !int.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out number)) return;
+            ShowIfClear();
             SetColor(Color.FromRgb((byte)(number >> 16), (byte)(number >> 8), (byte)number), txtHex);
         }
 
@@ -130,6 +141,7 @@ namespace QTTabBarLib {
                 Show(color, sender);
                 return;
             }
+            ShowIfClear();
             SetColor(Color.FromRgb((byte)spnRed.Value, (byte)spnGreen.Value, (byte)spnBlue.Value), sender);
         }
 
