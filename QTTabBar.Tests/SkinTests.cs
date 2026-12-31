@@ -15,6 +15,7 @@
 //    You should have received a copy of the GNU General Public License
 //    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
 
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -26,40 +27,89 @@ namespace QTTabBar.Tests {
         private const string Key = @"Software\QTTabBar\Config\Skin\";
         private const string Head = "Windows Registry Editor Version 5.00\r\n\r\n[HKEY_CURRENT_USER\\Software\\QTTabBar\\Config\\Skin]\r\n";
 
-        private static BarBackground Old(bool useColor, Color color, int style, bool usePicture, string file, bool glass) {
-            return BarBackground.FromOldSettings(useColor, color, style, usePicture, file, StretchMode.Full,
+        private static AreaBackground Old(bool useColor, Color color, int style, bool usePicture, string file, bool glass) {
+            return AreaBackground.FromOldSettings(useColor, color, style, usePicture, file, StretchMode.Full,
                     System.Windows.Forms.Padding.Empty, glass);
+        }
+
+        private static void AreOn(bool fitMode, bool color, bool picture, AreaBackground background) {
+            Assert.AreEqual(fitMode, background.FitMode);
+            Assert.AreEqual(color, background.UseColor);
+            Assert.AreEqual(picture, background.UsePicture);
         }
 
         [TestMethod]
         public void OldBarColorIsKept() {
-            BarBackground background = Old(true, Color.Red, 0, false, "", false);
-            Assert.AreEqual(BarBackground.SingleColor, background.Kind);
+            AreaBackground background = Old(true, Color.Red, 0, false, "", false);
+            AreOn(false, true, false, background);
             Assert.AreEqual(Color.Red.ToArgb(), background.Color.ToArgb());
             Assert.AreEqual(TabColors.StyleFadeUp, Old(true, Color.Red, 1, false, "", false).Style);
         }
 
         [TestMethod]
-        public void OldDefaultBarColorsBecomeAutomatic() {
-            Assert.AreEqual(BarBackground.Automatic, Old(true, Color.White, 0, false, "", false).Kind);
-            Assert.AreEqual(BarBackground.Automatic, Old(true, Color.Black, 0, false, "", false).Kind);
-            Assert.AreEqual(BarBackground.Automatic, Old(true, Color.Red, 0, false, "", true).Kind);
+        public void OldDefaultBarColorsFitTheMode() {
+            AreOn(true, false, false, Old(true, Color.White, 0, false, "", false));
+            AreOn(true, false, false, Old(true, Color.Black, 0, false, "", false));
+            AreOn(true, false, false, Old(true, Color.Red, 0, false, "", true));
         }
 
         [TestMethod]
         public void OldPictureGoesBeforeTheColor() {
-            Assert.AreEqual(BarBackground.Picture, Old(true, Color.Red, 0, true, @"C:\a.png", false).Kind);
-            Assert.AreEqual(BarBackground.SingleColor, Old(true, Color.Red, 0, true, "", false).Kind);
-            Assert.AreEqual(BarBackground.Nothing, Old(false, Color.Red, 0, false, "", false).Kind);
+            AreOn(false, false, true, Old(true, Color.Red, 0, true, @"C:\a.png", false));
+            AreOn(false, true, false, Old(true, Color.Red, 0, true, "", false));
+            AreOn(false, false, false, Old(false, Color.Red, 0, false, "", false));
+        }
+
+        [TestMethod]
+        public void OldKindsAreConvertedOnce() {
+            AreOn(true, false, false, new AreaBackground { Kind = 0 }.Checked());
+            AreOn(false, false, false, new AreaBackground { Kind = 1 }.Checked());
+            AreOn(false, true, false, new AreaBackground { Kind = 2 }.Checked());
+            AreaBackground background = new AreaBackground { Kind = 3 }.Checked();
+            AreOn(false, false, true, background);
+            background.UseColor = true;
+            AreOn(false, true, true, background.Checked());
+        }
+
+        [TestMethod]
+        public void OldTabPictureAndColorAreKept() {
+            AreaBackground background = AreaBackground.FromOldTabSettings(true, Color.Red, TabColors.StyleFadeRight, true, @"C:\a.png",
+                    new System.Windows.Forms.Padding(3));
+            Assert.IsTrue(background.UseColor && background.UsePicture);
+            Assert.AreEqual(Color.Red, background.Color);
+            Assert.AreEqual(TabColors.StyleFadeRight, background.Style);
+            Assert.AreEqual(StretchMode.Full, background.Stretch);
+            Assert.AreEqual(new System.Windows.Forms.Padding(3, 3, 4, 4), background.Margin);
         }
 
         [TestMethod]
         public void BrokenBackgroundValuesAreRepaired() {
-            BarBackground background = new BarBackground { Kind = 9, Style = TabColors.StyleCircle, PictureFile = null, PictureOpacity = 0 }.Checked();
-            Assert.AreEqual(BarBackground.Picture, background.Kind);
+            AreaBackground background = new AreaBackground { Style = TabColors.StyleCircle, PictureFile = null, PictureOpacity = 0, Stretch = (StretchMode)9 }.Checked();
             Assert.AreEqual(TabColors.StyleFull, background.Style);
             Assert.AreEqual("", background.PictureFile);
             Assert.AreEqual(1, background.PictureOpacity);
+            Assert.AreEqual(StretchMode.Fill, background.Stretch);
+        }
+
+        [TestMethod]
+        public void FillingPictureIsNotDistorted() {
+            Assert.AreEqual(new Rectangle(0, 40, 200, 20), TabSkinGeometry.PartThatFills(new Size(100, 10), new Size(200, 100)));
+            Assert.AreEqual(new Rectangle(50, 0, 100, 100), TabSkinGeometry.PartThatFills(new Size(10, 10), new Size(200, 100)));
+        }
+
+        [TestMethod]
+        public void BestSizeInAnIcoFileIsFound() {
+            byte[] file = new byte[6 + 3 * 16];
+            file[4] = 3;
+            file[6] = 32;
+            file[22] = 0;       // 256
+            file[38] = 16;
+            ArraySegment<byte>? png;
+            Assert.AreEqual(16, IcoSizes.Best(file, 15, out png).Width);
+            Assert.AreEqual(32, IcoSizes.Best(file, 24, out png).Width);
+            Assert.AreEqual(256, IcoSizes.Best(file, 48, out png).Width);
+            Assert.IsNull(png);
+            Assert.AreEqual(20, IcoSizes.Best(new byte[2], 20, out png).Width);
         }
 
         [TestMethod]

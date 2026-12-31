@@ -27,8 +27,8 @@ namespace QTTabBar.Tests {
         public void FadesGoTheirWay() {
             Assert.IsTrue(TabColors.PartAt(TabColors.StyleFadeUp, 5, 9, 10, 10) > TabColors.PartAt(TabColors.StyleFadeUp, 5, 0, 10, 10));
             Assert.IsTrue(TabColors.PartAt(TabColors.StyleFadeDown, 5, 0, 10, 10) > TabColors.PartAt(TabColors.StyleFadeDown, 5, 9, 10, 10));
-            Assert.IsTrue(TabColors.PartAt(TabColors.StyleFadeLeft, 9, 5, 10, 10) > TabColors.PartAt(TabColors.StyleFadeLeft, 0, 5, 10, 10));
-            Assert.IsTrue(TabColors.PartAt(TabColors.StyleFadeRight, 0, 5, 10, 10) > TabColors.PartAt(TabColors.StyleFadeRight, 9, 5, 10, 10));
+            Assert.IsTrue(TabColors.PartAt(TabColors.StyleFadeLeft, 0, 5, 10, 10) > TabColors.PartAt(TabColors.StyleFadeLeft, 9, 5, 10, 10));
+            Assert.IsTrue(TabColors.PartAt(TabColors.StyleFadeRight, 9, 5, 10, 10) > TabColors.PartAt(TabColors.StyleFadeRight, 0, 5, 10, 10));
             Assert.AreEqual(TabColors.PartAt(TabColors.StyleFull, 0, 0, 10, 10), TabColors.PartAt(TabColors.StyleFull, 9, 9, 10, 10));
         }
 

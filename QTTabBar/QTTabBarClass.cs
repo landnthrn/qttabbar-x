@@ -58,7 +58,7 @@ namespace QTTabBarLib {
     public partial class QTTabBarClass : TabBarBase
     {
        
-        private readonly BarBackground.Painter background = new BarBackground.Painter();
+        private readonly AreaBackground.Painter background = new AreaBackground.Painter();
         private BreadcrumbBar breadcrumbBar;
         
         
@@ -1688,16 +1688,16 @@ namespace QTTabBarLib {
 
         // ���� tab ͼƬ
         internal static Bitmap[] CreateTabImage() {
-            if(File.Exists(Config.Skin.TabImageFile)) {
+            if(File.Exists(Config.Skin.TabBackground.PictureFile)) {
                 try {
                     Bitmap[] bitmapArray = new Bitmap[3];
-                    using(Bitmap bitmap = new Bitmap(Config.Skin.TabImageFile)) {
+                    using(Bitmap bitmap = new Bitmap(Config.Skin.TabBackground.PictureFile)) {
                         int height = bitmap.Height / 3;
                         bitmapArray[0] = bitmap.Clone(new Rectangle(0, 0, bitmap.Width, height), PixelFormat.Format32bppArgb);
                         bitmapArray[1] = bitmap.Clone(new Rectangle(0, height, bitmap.Width, height), PixelFormat.Format32bppArgb);
                         bitmapArray[2] = bitmap.Clone(new Rectangle(0, height * 2, bitmap.Width, height), PixelFormat.Format32bppArgb);
                     }
-                    if(Path.GetExtension(Config.Skin.TabImageFile).PathEquals(".bmp")) {
+                    if(Path.GetExtension(Config.Skin.TabBackground.PictureFile).PathEquals(".bmp")) {
                         bitmapArray[0].MakeTransparent(Color.Magenta);
                         bitmapArray[1].MakeTransparent(Color.Magenta);
                         bitmapArray[2].MakeTransparent(Color.Magenta);
@@ -4784,12 +4784,6 @@ namespace QTTabBarLib {
             buttonBack = new ToolStripButton();
             buttonForward = new ToolStripButton();
             toolStrip.SuspendLayout();
-            if(!QTUtility.ImageListGlobal.Images.ContainsKey("navBack")) {
-                QTUtility.ImageListGlobal.Images.Add("navBack", Resources_Image.imgNavBack);
-            }
-            if(!QTUtility.ImageListGlobal.Images.ContainsKey("navFrwd")) {
-                QTUtility.ImageListGlobal.Images.Add("navFrwd", Resources_Image.imgNavFwd);
-            }
             toolStrip.Dock = Config.Tabs.NavButtonsOnRight ? DockStyle.Right : DockStyle.Left;
             toolStrip.AutoSize = false;
             toolStrip.CanOverflow = false;
@@ -4814,15 +4808,25 @@ namespace QTTabBarLib {
             buttonBack.AutoSize = false;
             buttonBack.DisplayStyle = ToolStripItemDisplayStyle.Image;
             buttonBack.Enabled = fSync ? ((navBtnsFlag & 1) != 0) : false;
-            buttonBack.Image = QTUtility.ImageListGlobal.Images["navBack"];
             buttonBack.Size = new Size(0x15, 0x15);
             buttonBack.Click += NavigationButtons_Click;
             buttonForward.AutoSize = false;
             buttonForward.DisplayStyle = ToolStripItemDisplayStyle.Image;
             buttonForward.Enabled = fSync ? ((navBtnsFlag & 2) != 0) : false;
-            buttonForward.Image = QTUtility.ImageListGlobal.Images["navFrwd"];
+            SetNavIcons();
             buttonForward.Size = new Size(0x15, 0x15);
             buttonForward.Click += NavigationButtons_Click;
+        }
+
+        private void SetNavIcons() {
+            string icons = (Config.Skin.UseBackIcon ? Config.Skin.BackIconFile : "") + "|" + (Config.Skin.UseForwardIcon ? Config.Skin.ForwardIconFile : "");
+            if(navIcons == icons && buttonBack.Image != null) return;
+            navIcons = icons;
+            System.Drawing.Image back = buttonBack.Image, forward = buttonForward.Image;
+            buttonBack.Image = CustomIcons.Fitted(Config.Skin.UseBackIcon, Config.Skin.BackIconFile, 16) ?? Resources_Image.imgNavBack;
+            buttonForward.Image = CustomIcons.Fitted(Config.Skin.UseForwardIcon, Config.Skin.ForwardIconFile, 16) ?? Resources_Image.imgNavFwd;
+            if(back != null) back.Dispose();
+            if(forward != null) forward.Dispose();
         }
         /**
          * ��ʼ���Ѿ��򿪵Ĵ���
@@ -6467,6 +6471,7 @@ namespace QTTabBarLib {
                 }
                 else {
                     toolStrip.SuspendLayout();
+                    SetNavIcons();
                 }
                 toolStrip.Dock = Config.Tabs.NavButtonsOnRight ? DockStyle.Right : DockStyle.Left;
                 toolStrip.ResumeLayout(false);
@@ -8324,6 +8329,7 @@ namespace QTTabBarLib {
         // TODO add fields
         protected ToolStripClasses toolStrip;
         protected ToolStripButton buttonBack;
+        private string navIcons;
         protected ToolStripButton buttonForward;
         protected ToolStripDropDownButton buttonNavHistoryMenu;
         protected IntPtr TravelToolBarHandle;

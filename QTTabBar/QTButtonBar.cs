@@ -77,7 +77,7 @@ namespace QTTabBarLib {
         private static readonly ImageStrip imageStrip_Large = new ImageStrip(sizeLargeButton);
         private static readonly ImageStrip imageStrip_Small = new ImageStrip(sizeSmallButton);
 
-        private readonly BarBackground.Painter background = new BarBackground.Painter();
+        private readonly AreaBackground.Painter background = new AreaBackground.Painter();
         private const int BARHEIGHT_LARGE = 34;
         private const int BARHEIGHT_SMALL = 26;
         private const int BARHEIGHT_LARGE_LARGE = 48;

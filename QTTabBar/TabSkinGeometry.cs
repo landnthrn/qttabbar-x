@@ -20,6 +20,36 @@ namespace QTTabBarLib {
                     Math.Max(1, rectangle.Height - top - bottom));
         }
 
+        // the middle part of a picture that fills a space without being distorted.
+        internal static Rectangle PartThatFills(Size space, Size picture) {
+            double scale = Math.Max((double)space.Width / picture.Width, (double)space.Height / picture.Height);
+            int width = Math.Max(1, Math.Min(picture.Width, (int)Math.Round(space.Width / scale)));
+            int height = Math.Max(1, Math.Min(picture.Height, (int)Math.Round(space.Height / scale)));
+            return new Rectangle((picture.Width - width) / 2, (picture.Height - height) / 2, width, height);
+        }
+
+        // the pixel of a picture that is shown at a point, or -1 if there is none.
+        internal static Point PointInPicture(Point point, Size space, Size picture, StretchMode stretch, Padding margin) {
+            switch(stretch) {
+                case StretchMode.Full:
+                    return new Point(
+                            MapNineSliceCoordinate(point.X, space.Width, picture.Width, margin.Left, margin.Right),
+                            MapNineSliceCoordinate(point.Y, space.Height, picture.Height, margin.Top, margin.Bottom));
+
+                case StretchMode.Fill:
+                    Rectangle part = PartThatFills(space, picture);
+                    return new Point(
+                            part.X + Math.Max(0, Math.Min(part.Width - 1, point.X * part.Width / Math.Max(1, space.Width))),
+                            part.Y + Math.Max(0, Math.Min(part.Height - 1, point.Y * part.Height / Math.Max(1, space.Height))));
+
+                case StretchMode.Tile:
+                    return new Point(Math.Max(0, point.X) % picture.Width, Math.Max(0, point.Y) % picture.Height);
+
+                default:
+                    return point.X < picture.Width && point.Y < picture.Height ? point : new Point(-1, -1);
+            }
+        }
+
         internal static int MapNineSliceCoordinate(int coordinate, int destinationLength,
                 int sourceLength, int leadingMargin, int trailingMargin) {
             if(sourceLength <= 1 || destinationLength <= 1) {

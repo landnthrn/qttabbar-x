@@ -96,7 +96,7 @@ namespace QTTabBarLib {
         private int tabColorStyle;
         private int overlapPixels;
         private bool hitTestTransparent;
-        private Padding sizingMargin;
+        private readonly AreaBackground.Painter background = new AreaBackground.Painter();
         private Bitmap[] tabImages;
         private QTabCollection tabPages;
         private StringAlignment tabTextAlignment;
@@ -645,6 +645,7 @@ namespace QTTabBarLib {
                 sfTypoGraphic.Dispose();
                 sfTypoGraphic = null;
             }
+            background.Dispose();
             DisposeCustomTabButtonImages();
             if(bmpLocked != null) {
                 bmpLocked.Dispose();
@@ -752,22 +753,25 @@ namespace QTTabBarLib {
             }
         }
 
-        // a color of the tab itself goes before the one for all tabs. the circle leaves the tab as it is.
+        // a color of the tab itself goes before the one of the tab background. the circle leaves the tab as it is.
         private static Color GetTabColor(QTabItem tab, bool selected, out int style) {
             Color color = tab.TabColor;
             style = Config.Skin.TabColorStyle;
             if(color.IsEmpty || style == TabColors.StyleCircle) {
-                color = Config.Skin.UseAllTabsColor ? Config.Skin.AllTabsColor : Color.Empty;
-                style = Config.Skin.AllTabsColorStyle;
+                color = Config.Skin.TabBackground.UseColor ? Config.Skin.TabBackground.Color : Color.Empty;
+                style = Config.Skin.TabBackground.Style;
             }
             return color.IsEmpty || !selected ? color : TabColors.Strengthen(color, Config.Skin.ActiveTabColorStrength);
         }
 
         private void DrawColoredBackground(Graphics g, Color color, int style, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
-            if(color.IsEmpty || rctItem.Width <= 2 || rctItem.Height <= 2) {
+            // a picture in three parts replaces the look of the tab. any other one goes on it, like a color.
+            bool hasParts = !fVisualStyle && tabImages != null;
+            bool hasPicture = !hasParts && background.HasPicture(Config.Skin.TabBackground);
+            if(color.IsEmpty && !hasPicture || rctItem.Width <= 2 || rctItem.Height <= 2) {
                 DrawBackground(g, bSelected, fHot, rctItem, edges, fVisualStyle, index);
             }
-            else if(!fVisualStyle && tabImages != null) {
+            else if(hasParts) {
                 using(Bitmap tab = new Bitmap(rctItem.Width, rctItem.Height)) {
                     using(Graphics tabGraphics = Graphics.FromImage(tab)) {
                         DrawBackground(tabGraphics, bSelected, fHot, new Rectangle(Point.Empty, rctItem.Size), edges, fVisualStyle, index);
@@ -778,17 +782,19 @@ namespace QTTabBarLib {
             }
             else {
                 // where a color fades out, the active tab looks like the others. otherwise there would be white in it.
-                bool lookSelected = bSelected && !TabColors.IsFade(style);
-                bool onlyOutline = !Config.Skin.UseTabSkin && !Config.Skin.OriginalTabLook;
-                // the outline stays on top, other looks have the color inside of their edges.
-                if(onlyOutline) TabColors.Fill(g, rctItem, color, style);
-                DrawBackground(g, lookSelected, fHot, rctItem, edges, fVisualStyle, index);
-                if(!onlyOutline) TabColors.Fill(g, Rectangle.Inflate(rctItem, -1, -1), color, style);
+                bool lookSelected = bSelected && (color.IsEmpty || !TabColors.IsFade(style));
+                // the outline stays on top, the original look has the rest inside of its edges.
+                bool onlyOutline = !Config.Skin.OriginalTabLook;
+                if(!onlyOutline) DrawBackground(g, lookSelected, fHot, rctItem, edges, fVisualStyle, index);
+                Rectangle area = onlyOutline ? rctItem : Rectangle.Inflate(rctItem, -1, -1);
+                if(hasPicture) background.PaintPicture(g, area, Config.Skin.TabBackground, ScaleDpi(100) / 100f);
+                TabColors.Fill(g, area, color, style);
+                if(onlyOutline) DrawBackground(g, lookSelected, fHot, rctItem, edges, fVisualStyle, index);
             }
         }
 
         private void DrawBackground(Graphics g, bool bSelected, bool fHot, Rectangle rctItem, Edges edges, bool fVisualStyle, int index) {
-            if(!Config.Skin.UseTabSkin) {
+            if(tabImages == null) {
                 if(!Config.Skin.OriginalTabLook) {
                     DrawTabOutline(g, bSelected, fHot || iPseudoHotIndex == index, rctItem);
                     return;
@@ -896,53 +902,7 @@ namespace QTTabBarLib {
                         bitmap = tabImages[1];
                     }
                     if(bitmap != null) { // ���ͼƬ��Ϊ��
-                                int left = sizingMargin.Left;
-                                int top = sizingMargin.Top;
-                                int right = sizingMargin.Right;
-                                int bottom = sizingMargin.Bottom;
-                                int vertical = sizingMargin.Vertical;
-                                int horizontal = sizingMargin.Horizontal;
-                                // the picture keeps its own sizes, its place on the tab is scaled.
-                                int sLeft = left, sTop = top, sRight = right, sBottom = bottom, sVertical = vertical, sHorizontal = horizontal;
-                                left = ScaleDpi(left);
-                                top = ScaleDpi(top);
-                                right = ScaleDpi(right);
-                                bottom = ScaleDpi(bottom);
-                                vertical = top + bottom;
-                                horizontal = left + right;
-                                Rectangle[] rectangleArray = new Rectangle[]
-                                {
-                                    new Rectangle(rctItem.X, rctItem.Y, left, top), 
-                                    new Rectangle(rctItem.X + left, rctItem.Y, rctItem.Width - horizontal, top), 
-                                    new Rectangle(rctItem.Right - right, rctItem.Y, right, top), 
-                                    new Rectangle(rctItem.X, rctItem.Y + top, left, rctItem.Height - vertical), 
-                                    new Rectangle(rctItem.X + left, rctItem.Y + top, rctItem.Width - horizontal, rctItem.Height - vertical), 
-                                    new Rectangle(rctItem.Right - right, rctItem.Y + top, right, rctItem.Height - vertical), 
-                                    new Rectangle(rctItem.X, rctItem.Bottom - bottom, left, bottom), 
-                                    new Rectangle(rctItem.X + left, rctItem.Bottom - bottom, rctItem.Width - horizontal, bottom), 
-                                    new Rectangle(rctItem.Right - right, rctItem.Bottom - bottom, right, bottom)
-                                };
-                                Rectangle[] rectangleArray2 = new Rectangle[9];
-                                // QTUtility2.log("ͼƬ�������� 9 ");
-                                int width = bitmap.Width;
-                                int height = bitmap.Height;
-
-                                // QTUtility2.log("ͼƬ����  " + width + " ͼƬ�߶�  " + height);
-                                rectangleArray2[0] = new Rectangle(0, 0, sLeft, sTop);
-                                rectangleArray2[1] = new Rectangle(sLeft, 0, width - sHorizontal, sTop);
-                                rectangleArray2[2] = new Rectangle(width - sRight, 0, sRight, sTop);
-                                rectangleArray2[3] = new Rectangle(0, sTop, sLeft, height - sVertical);
-                                rectangleArray2[4] = new Rectangle(sLeft, sTop, width - sHorizontal, height - sVertical);
-                                rectangleArray2[5] = new Rectangle(width - sRight, sTop, sRight, height - sVertical);
-                                rectangleArray2[6] = new Rectangle(0, height - sBottom, sLeft, sBottom);
-                                rectangleArray2[7] = new Rectangle(sLeft, height - sBottom, width - sHorizontal, sBottom);
-                                rectangleArray2[8] = new Rectangle(width - sRight, height - sBottom, sRight, sBottom);
-                                for (int i = 0; i < 9; i++)
-                                {
-                                    g.DrawImage(bitmap, rectangleArray[i], rectangleArray2[i], GraphicsUnit.Pixel);
-                                }
-                                // QTUtility2.log("drawbackground by image end");
-                                // bitmap.Dispose(); // ���ﵼ��ͼƬ����
+                        AreaBackground.DrawPicture(g, rctItem, bitmap, Config.Skin.TabBackground, ScaleDpi(100) / 100f);
                     }
                 }
             } // !fVisualStyle
@@ -1475,7 +1435,7 @@ namespace QTTabBarLib {
          * bug ��ֻ��һ����ǩ��ʱ�򣬵����ǩ�հ״�ʶ��Ϊ��ǩ
          */
         private bool UsesAdvancedSkinHitTesting() {
-            return tabImages != null && (overlapPixels > 0 || hitTestTransparent);
+            return overlapPixels > 0 || hitTestTransparent;
         }
 
         private QTabItem GetAdvancedTabAtPoint(Point point, out int index) {
@@ -1515,20 +1475,15 @@ namespace QTTabBarLib {
                 return true;
             }
 
-            int sourceX = TabSkinGeometry.MapNineSliceCoordinate(
-                    UnscaleDpi(point.X - destination.X),
-                    UnscaleDpi(destination.Width),
-                    bitmap.Width,
-                    sizingMargin.Left,
-                    sizingMargin.Right);
-            int sourceY = TabSkinGeometry.MapNineSliceCoordinate(
-                    UnscaleDpi(point.Y - destination.Y),
-                    UnscaleDpi(destination.Height),
-                    bitmap.Height,
-                    sizingMargin.Top,
-                    sizingMargin.Bottom);
+            Point source = TabSkinGeometry.PointInPicture(
+                    new Point(UnscaleDpi(point.X - destination.X), UnscaleDpi(point.Y - destination.Y)),
+                    new Size(UnscaleDpi(destination.Width), UnscaleDpi(destination.Height)),
+                    bitmap.Size, Config.Skin.TabBackground.Stretch, Config.Skin.TabBackground.Margin);
+            if(source.X < 0) {
+                return false;
+            }
             try {
-                return bitmap.GetPixel(sourceX, sourceY).A != 0;
+                return bitmap.GetPixel(source.X, source.Y).A != 0;
             }
             catch(ArgumentException) {
                 return true;
@@ -2014,9 +1969,10 @@ namespace QTTabBarLib {
             if(Config.Skin.UseCloseButtonImage && File.Exists(Config.Skin.CloseButtonImageFile)) {
                 try {
                     customCloseButtonImages = LoadCloseButtonImages(Config.Skin.CloseButtonImageFile);
-                    if(customCloseButtonImages.Length > 0) {
+                    if(customCloseButtonImages != null && customCloseButtonImages.Length > 0) {
                         customCloseButtonSize = TabButtonImageGeometry.FitWithin(
-                                ScaleDpi(customCloseButtonImages[0].Size), maximumSize);
+                                ScaleDpi(customCloseButtonImages.Length > 1 ? customCloseButtonImages[0].Size
+                                        : CustomIcons.ShownSize(Config.Skin.CloseButtonImageFile, customCloseButtonImages[0])), maximumSize);
                     }
                 }
                 catch(Exception ex) {
@@ -2025,17 +1981,10 @@ namespace QTTabBarLib {
                 }
             }
 
-            if(Config.Skin.UseLockIconImage && File.Exists(Config.Skin.LockIconImageFile)) {
-                try {
-                    customLockIcon = LoadBitmapWithoutLock(Config.Skin.LockIconImageFile);
-                    customLockIconSize = TabButtonImageGeometry.FitWithin(ScaleDpi(customLockIcon.Size), maximumSize);
-                }
-                catch(Exception ex) {
-                    if(customLockIcon != null) customLockIcon.Dispose();
-                    customLockIcon = null;
-                    customLockIconSize = Size.Empty;
-                    QTUtility2.MakeErrorLog(ex, "QTabControl.RefreshTabButtonImages.LockIcon");
-                }
+            customLockIcon = CustomIcons.Load(Config.Skin.UseLockIconImage, Config.Skin.LockIconImageFile, ScaleDpi(16));
+            if(customLockIcon != null) {
+                customLockIconSize = TabButtonImageGeometry.FitWithin(
+                        ScaleDpi(CustomIcons.ShownSize(Config.Skin.LockIconImageFile, customLockIcon)), maximumSize);
             }
         }
 
@@ -2049,8 +1998,9 @@ namespace QTTabBarLib {
             }
         }
 
-        private static Bitmap[] LoadCloseButtonImages(string path) {
-            using(Bitmap source = LoadBitmapWithoutLock(path)) {
+        private Bitmap[] LoadCloseButtonImages(string path) {
+            using(Bitmap source = CustomIcons.Load(true, path, ScaleDpi(16))) {
+                if(source == null) return null;
                 Rectangle[] frames = TabButtonImageGeometry.GetCloseButtonFrames(source.Size);
                 Bitmap[] images = new Bitmap[frames.Length];
                 try {
@@ -2081,26 +2031,7 @@ namespace QTTabBarLib {
                 plusButtonImage = null;
             }
 
-            string path = Config.Skin.PlusButtonImageFile;
-            if(!Config.Skin.UsePlusButtonImage || string.IsNullOrEmpty(path) || !File.Exists(path)) {
-                return;
-            }
-
-            try {
-                using(Bitmap source = new Bitmap(path)) {
-                    plusButtonImage = new Bitmap(source);
-                }
-                if(Path.GetExtension(path).PathEquals(".bmp")) {
-                    plusButtonImage.MakeTransparent(Color.Magenta);
-                }
-            }
-            catch(Exception ex) {
-                if(plusButtonImage != null) {
-                    plusButtonImage.Dispose();
-                    plusButtonImage = null;
-                }
-                QTUtility2.MakeErrorLog(ex, "QTabControl.RefreshPlusButtonImage");
-            }
+            plusButtonImage = CustomIcons.Load(Config.Skin.UsePlusButtonImage, Config.Skin.PlusButtonImageFile, ScaleDpi(16));
         }
 
         private void DrawPlusButton(Graphics g, Rectangle drawRect) {
@@ -2111,11 +2042,12 @@ namespace QTTabBarLib {
             newRect = buttonRect;
 
             if(plusButtonImage != null && plusButtonImage.Width > 0 && plusButtonImage.Height > 0) {
+                Size shown = CustomIcons.ShownSize(Config.Skin.PlusButtonImageFile, plusButtonImage);
                 float scale = Math.Min(ScaleDpi(100) / 100f, Math.Min(
-                        (float)buttonSize / plusButtonImage.Width,
-                        (float)buttonSize / plusButtonImage.Height));
-                int width = Math.Max(1, (int)Math.Round(plusButtonImage.Width * scale));
-                int height = Math.Max(1, (int)Math.Round(plusButtonImage.Height * scale));
+                        (float)buttonSize / shown.Width,
+                        (float)buttonSize / shown.Height));
+                int width = Math.Max(1, (int)Math.Round(shown.Width * scale));
+                int height = Math.Max(1, (int)Math.Round(shown.Height * scale));
                 Rectangle imageRect = new Rectangle(
                         buttonRect.X + (buttonRect.Width - width) / 2,
                         buttonRect.Y + (buttonRect.Height - height) / 2,
@@ -2312,20 +2244,20 @@ namespace QTTabBarLib {
             fNeedPlusButton = Config.Tabs.NeedPlusButton;
             RefreshPlusButtonImage();
             fActiveTxtBold = Config.Skin.ActiveTabInBold;
-            fForceClassic = Config.Skin.UseTabSkin;
             SetFont(Config.Skin.TabTextFont);
-            sizingMargin = Config.Skin.TabSizeMargin + new Padding(0, 0, 1, 1);
             Padding previousContentMargin = contentMargin;
-            if(Config.Skin.UseTabSkin && Config.Skin.TabImageFile.Length > 0) {
+            background.Refresh();
+            if(Config.Skin.TabBackground.UsePicture && Config.Skin.TabImageHasParts) {
                 SetTabImages(QTTabBarClass.CreateTabImage());
             }
             else {
                 SetTabImages(null);
             }
-            bool hasCustomSkin = tabImages != null;
+            fForceClassic = tabImages != null;
+            bool hasCustomSkin = tabImages != null || background.HasPicture(Config.Skin.TabBackground);
             contentMargin = hasCustomSkin ? ScaleDpi(Config.Skin.TabContentMargin) : Padding.Empty;
             overlapPixels = hasCustomSkin ? ScaleDpi(Config.Skin.OverlapPixels) : 0;
-            hitTestTransparent = hasCustomSkin && Config.Skin.HitTestTransparent;
+            hitTestTransparent = tabImages != null && Config.Skin.HitTestTransparent;
             RefreshTabButtonImages();
             if(!contentMargin.Equals(previousContentMargin) || tabColorStyle != Config.Skin.TabColorStyle || dpi != previousDpi) {
                 tabColorStyle = Config.Skin.TabColorStyle;

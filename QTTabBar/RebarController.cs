@@ -37,8 +37,8 @@ namespace QTTabBarLib {
         private QTTabBarClass tabbar;
         private IOleCommandTarget bandObjectSite;
         private IntPtr ExplorerHandle;
-        private readonly BarBackground.Painter tabBarBackground = new BarBackground.Painter();
-        private readonly BarBackground.Painter buttonBarBackground = new BarBackground.Painter();
+        private readonly AreaBackground.Painter tabBarBackground = new AreaBackground.Painter();
+        private readonly AreaBackground.Painter buttonBarBackground = new AreaBackground.Painter();
         private NativeWindowController rebarController;
         private NativeWindowController menuController;
         private bool MenuHasFocus;
@@ -436,7 +436,7 @@ namespace QTTabBarLib {
                 return true;
             }
 
-            if(m.Msg == WM.ERASEBKGND && !BarBackground.IsAskingRebar) {
+            if(m.Msg == WM.ERASEBKGND && !AreaBackground.IsAskingRebar) {
                 rebarController.DefWndProc(ref m);
                 PaintAroundBars(m.WParam);
                 m.Result = (IntPtr)1;

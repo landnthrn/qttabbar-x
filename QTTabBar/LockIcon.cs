@@ -15,13 +15,11 @@
 //    You should have received a copy of the GNU General Public License
 //    along with QTTabBar.  If not, see <http://www.gnu.org/licenses/>.
 
-using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.IO;
 
 namespace QTTabBarLib {
-    // the small lock on a folder icon, like on locked tabs. uses the custom lock image if there is one.
+    // the small lock on a folder icon, like on locked tabs. uses the custom lock if there is one.
     internal static class LockIcon {
         private static Bitmap custom;
         private static string customFile;
@@ -31,7 +29,7 @@ namespace QTTabBarLib {
             Image image = own ?? Resources_Image.imgLocked;
             // the built-in lock is 9 x 11, made for an icon of 16.
             Size room = new Size(icon.Width * 11 / 16, icon.Height * 11 / 16);
-            Size size = TabButtonImageGeometry.FitWithin(own == null ? new Size(room.Width * 9 / 11, room.Height) : own.Size, room);
+            Size size = TabButtonImageGeometry.FitWithin(own == null ? new Size(room.Width * 9 / 11, room.Height) : CustomIcons.ShownSize(customFile, own), room);
             GraphicsState state = g.Save();
             g.InterpolationMode = size == image.Size ? InterpolationMode.NearestNeighbor : InterpolationMode.HighQualityBicubic;
             g.PixelOffsetMode = PixelOffsetMode.Half;
@@ -55,14 +53,7 @@ namespace QTTabBarLib {
             string file = Config.Skin.UseLockIconImage ? Config.Skin.LockIconImageFile : null;
             if(file == customFile) return custom;
             customFile = file;
-            custom = null;
-            if(string.IsNullOrEmpty(file) || !File.Exists(file)) return null;
-            try {
-                custom = QTabControl.LoadBitmapWithoutLock(file);
-            }
-            catch(Exception ex) {
-                QTUtility2.MakeErrorLog(ex, "LockIcon.GetCustom");
-            }
+            custom = CustomIcons.Load(file != null, file, 32);
             return custom;
         }
     }

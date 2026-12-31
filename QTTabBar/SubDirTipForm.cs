@@ -149,6 +149,7 @@ namespace QTTabBarLib {
             HideThumbnailTooltip(true);
             iThumbnailIndex = -1;
             iToolTipIndex = -1;
+            lblSubDirBtn.UpdateIcon();
             lblSubDirBtn.SetPressed(false);
             if(!fClickClose) {
                 if(fShownByKey) {
@@ -874,7 +875,8 @@ namespace QTTabBarLib {
         protected override void OnClick(EventArgs e) {
             if(menuIsShowing) {
                 RECT rect2;
-                lblSubDirBtn.SetPressed(false);
+                lblSubDirBtn.UpdateIcon();
+            lblSubDirBtn.SetPressed(false);
                 PInvoke.GetWindowRect(Handle, out rect2);
                 PInvoke.SetWindowPos(Handle, (IntPtr)(-1), rect2.left - 1, rect2.top - 1, 15, 15, 0x10);
                 fClickClose = true;
@@ -1025,6 +1027,7 @@ namespace QTTabBarLib {
         }
 
         public void ShowSubDirTip(string path, byte[] idl, Point pnt) {
+            lblSubDirBtn.UpdateIcon();
             lblSubDirBtn.SetPressed(false);
             IntPtr hwnd = PInvoke.WindowFromPoint(new Point(pnt.X, pnt.Y + 2));
             if(hwnd == lblSubDirBtn.Handle || hwnd == listView.Handle) {
@@ -1255,8 +1258,44 @@ namespace QTTabBarLib {
             private static Bitmap bmpCold = Resources_Image.imgSubDirBtnCold;
             private static Bitmap bmpPrssed = Resources_Image.imgSubDirBtnPress;
             private bool fPressed;
+            private Bitmap custom;
+            private string customFile;
+
+            // the window gets the shape of the icon.
+            public void UpdateIcon() {
+                string file = Config.Skin.UseFolderMenuIcon ? Config.Skin.FolderMenuIconFile : null;
+                if(file == customFile) return;
+                customFile = file;
+                if(custom != null) custom.Dispose();
+                custom = CustomIcons.Fitted(file != null, file, 15);
+                Region shape = null;
+                if(custom != null) {
+                    BackColor = QTUtility.InNightMode ? Color.FromArgb(32, 32, 32) : Color.White;
+                    shape = new Region();
+                    shape.MakeEmpty();
+                    for(int y = 0; y < custom.Height; y++) {
+                        for(int x = 0; x < custom.Width; x++) {
+                            if(custom.GetPixel(x, y).A >= 48) shape.Union(new Rectangle(x, y, 1, 1));
+                        }
+                    }
+                }
+                Region before = Parent.Region;
+                Parent.Region = shape;
+                if(before != null) before.Dispose();
+                Invalidate();
+            }
+
+            protected override void Dispose(bool disposing) {
+                if(disposing && custom != null) custom.Dispose();
+                custom = null;
+                base.Dispose(disposing);
+            }
 
             protected override void OnPaint(PaintEventArgs e) {
+                if(custom != null) {
+                    e.Graphics.DrawImage(custom, new Rectangle(0, 0, 15, 15));
+                    return;
+                }
                 e.Graphics.DrawImage(fPressed ? bmpPrssed : bmpCold, new Rectangle(0, 0, 15, 15), new Rectangle(0, 0, 15, 15), GraphicsUnit.Pixel);
             }
 

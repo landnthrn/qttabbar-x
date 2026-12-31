@@ -38,8 +38,8 @@ namespace QTTabBarLib {
         public const int StyleFadeUp = 1;
         public const int StyleCircle = 2;
         public const int StyleFadeDown = 3;
-        public const int StyleFadeLeft = 4;
-        public const int StyleFadeRight = 5;
+        public const int StyleFadeRight = 4;    // strongest at the right
+        public const int StyleFadeLeft = 5;     // strongest at the left
         public const int CircleSpace = 14;
         private const int CircleSize = 10;
         private const string KeyPath = RegConst.Root + "TabColors";
@@ -55,7 +55,7 @@ namespace QTTabBarLib {
         }
 
         public static bool IsFade(int style) {
-            return style == StyleFadeUp || style >= StyleFadeDown && style <= StyleFadeRight;
+            return style == StyleFadeUp || style >= StyleFadeDown && style <= StyleFadeLeft;
         }
 
         // what a color looked like before colors had an opacity.
@@ -112,7 +112,7 @@ namespace QTTabBarLib {
                 return;
             }
             bool vertical = style == StyleFadeUp || style == StyleFadeDown;
-            bool colorLast = style == StyleFadeUp || style == StyleFadeLeft;
+            bool colorLast = style == StyleFadeUp || style == StyleFadeRight;
             // one pixel bigger on both sides, or the brush starts over in the first or last line.
             Rectangle area = vertical ? Rectangle.Inflate(rect, 0, 1) : Rectangle.Inflate(rect, 1, 0);
             Color clear = Color.FromArgb(0, color);
@@ -127,8 +127,8 @@ namespace QTTabBarLib {
             switch(style) {
                 case StyleFadeUp: return (y + 1.0) / height;
                 case StyleFadeDown: return (height - y) / (double)height;
-                case StyleFadeLeft: return (x + 1.0) / width;
-                case StyleFadeRight: return (width - x) / (double)width;
+                case StyleFadeLeft: return (width - x) / (double)width;
+                case StyleFadeRight: return (x + 1.0) / width;
                 default: return 1;
             }
         }

@@ -185,9 +185,6 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
   <data name="Options_Page06_Appearance" xml:space="preserve">
     <value>Ändern Sie das Aussehen der Registerkarten und der Registerkartenleiste;Tab Bild;Benutzerdefiniertes Bild：;Dimensionierung von Rändern：;Überlappungsbereich：;Inhaltsränder：;Hit-Test transparenter Bereich;Tab Größe;Höhe：;Minimale Breite：;Maximale Breite：;Skalierungsmodus：;Volle Breite;Gleiche Größe;Tab Text;Text Farben：;Schatten Farben：;Aktive Farbe;Inaktive Farbe;Hover-Farbe;Schriftart：;Ausrichtung：;Links;Zentriert;Hintergrund der Symbolleiste;Benutzerdefiniertes Bild;Vollfarbe;Die Bilder werden von jedem Symbolleistenbereich ausgefüllt;Speicherort des Bildes:;Dimensionierung von Rändern:;Skin-Dateien;Skin importieren...;Skin exportieren...;Dehnen;Echte Größe;Kacheln</value>
   </data>
-  <data name="Options_TabButtonImages" xml:space="preserve">
-    <value>Tab-Schaltflächengrafiken;Benutzerdefinierte Grafik für „Tab schließen“:;Versatz der Schließen-Grafik (X, Y):;Benutzerdefinierte Grafik für „Tab gesperrt“:;Versatz der Sperrgrafik (X, Y):</value>
-  </data>
   <data name="Options_Page07_Mouse" xml:space="preserve">
     <value>Weisen Sie verschiedenen Mausaktionen Befehle zu;Um eine Mausbindung hinzuzufügen, führen Sie eine Mausaktion auf dem Plus-Symbol links neben dem entsprechenden Zieltyp aus.  Um eine Bindung zu entfernen, markieren Sie sie in der Liste und drücken Sie die Entf-Taste.;Weitere Mausoptionen;Mausrad rollt das Fenster unter der Maus;Mausakkord;Aktion;Überall;Tabulator;Tab-Leisten-Hintergrund;Ordner-Link;Datei oder Ordner;Explorer-Hintergrund;Breadcrumbs;Linksklick;Rechtsklick;Mittelklick;Doppelklick;X1-Klick;X2-Klick;Diese Maustaste kann für dieses Ziel nicht verwendet werden.;Die gültigen Maustasten für dieses Ziel sind:;Ungültige Taste</value>
   </data>
@@ -259,9 +256,6 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
   <data name="Version_QTTabBar" xml:space="preserve">
     <value>1.6.5.0</value>
   </data>
-  <data name="Options_PlusButton" xml:space="preserve">
-    <value>Schaltfläche für neuen Tab;Angepasste Grafik verwenden:</value>
-  </data>
   <data name="TabBar_OpenHere" xml:space="preserve">
     <value>Open PowerShell Here;Open CMD Here;Open PowerShell (Admin) Here;Open CMD (Admin) Here;The command couldn't be started. Check it in the options, on the General page. {0}</value>
   </data>
@@ -269,10 +263,10 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
     <value>Commands for a tab's right-click menu;Open PowerShell Here:;Open CMD Here:;Written like in Windows Run. They start in the tab's folder. An empty box means the default.</value>
   </data>
   <data name="Options_TabLook" xml:space="preserve">
-    <value>Aussehen der Tabs;Neu gestaltet;Original;Ein benutzerdefiniertes Tab-Bild ersetzt die Auswahl hier.</value>
+    <value>Aussehen der Tabs;Neu gestaltet;Original;Ein dreiteiliges Hintergrundbild für Tabs wird stattdessen angezeigt.</value>
   </data>
   <data name="Options_FluentGlass" xml:space="preserve">
-    <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:</value>
+    <value>Fluent Glass;Extend the title bar's background down to the tabs;How far it reaches:;Tab bar only;Down to the address bar;Custom height;Extra height below the tabs, in pixels:;Color the title bar (Windows 11 only);Color the window border (Windows 11 only);Color of inactive windows:;Down to the lowest bar</value>
   </data>
   <data name="Options_DragTabs" xml:space="preserve">
     <value>Dragging a tab out;Tabs can be dragged out of the tab bar;Drop it on the tabs of another window, or open it in a new one;Drag its folder on the disk (move, copy or shortcut);Hold Alt while dragging to do the other one.;When a tab opens in a new window;It leaves this window;It stays in both windows;Dragging a tab along the tab bar;Dragging changes the order of the tabs;Ctrl + drag copies the tab, also to another window;Dropping files or folders onto a tab;They can be dropped onto a tab, into its folder;What a drop does:;Same as in Explorer;Copy;Move;Create a shortcut;Hovering over a tab while dragging:;Does nothing;Switches to the tab;Shows its subfolder menu;Hover time, in milliseconds:;Also accept folders dragged from this tab bar</value>
@@ -290,7 +284,7 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
     <value>Merge duplicate tabs when restoring</value>
   </data>
   <data name="Options_Accent" xml:space="preserve">
-    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Rounded;Boxy (Windows 10)</value>
+    <value>QTTabBar-X;Windows accent color;Custom color:;Accent color;Light or dark mode;System default;Light;Dark;Buttons and dropdowns;Rounded;Boxy</value>
   </data>
   <data name="Options_Groups" xml:space="preserve">
     <value>Duplicate</value>
@@ -299,7 +293,7 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Background picture;Show a picture behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Use a random picture from:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Background image;Show an image behind the files:;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Cycle through the images in:;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>
@@ -317,7 +311,7 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
     <value>Farbe auswählen;Hex:;Rot:;Grün:;Blau:;Deckkraft:</value>
   </data>
   <data name="Options_TabColors" xml:space="preserve">
-    <value>Farben für das Menü „Tab-Farbe“;Klicken Sie mit der rechten Maustaste auf einen Tab, um ihm eine Farbe zu geben.;Ziehen, um die Reihenfolge zu ändern;Farbe hinzufügen;Entfernen;Neue Farbe;Farben:;Farbe für den Ordner merken;Wenn das aus ist, gehört eine Farbe zu ihrem Tab und ist weg, wenn der Tab geschlossen wird.;Farbe für alle Tabs;Tabs ohne eigene Farbe färben;Zusätzliche Stärke jeder Farbe auf dem aktiven Tab, in Prozent:</value>
+    <value>Farben für das Menü „Tab-Farbe“;Klicken Sie mit der rechten Maustaste auf einen Tab, um ihm eine Farbe zu geben.;Ziehen, um die Reihenfolge zu ändern;Farbe hinzufügen;Entfernen;Neue Farbe;Farben:;Farbe für den Ordner merken;Wenn das aus ist, gehört eine Farbe zu ihrem Tab und ist weg, wenn der Tab geschlossen wird.;Zusätzliche Stärke jeder Farbe auf dem aktiven Tab, in Prozent:</value>
   </data>
   <data name="Options_ScaleTabs" xml:space="preserve">
     <value>Make tabs bigger on high-resolution screens, following Windows' display scaling</value>
@@ -332,6 +326,9 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
     <value>Batch rename;Find:;Replace with:;Match case;Regular expression;Also change the file extension;New name:;First number:;Leave it empty to keep the names. # becomes a number, ### a number with 3 digits. "Trip ###" makes Trip 001, Trip 002...;Letters:;Keep as they are;lowercase;UPPERCASE;First Letters Big;Rename:;Only the {0} selected;Files;Folders;Also in subfolders;Undo;Rename;This regular expression isn't valid.;{0} of {1} will be renamed.;{0} can't be renamed.;Only the first {0} are shown.;Not a valid name;Name is too long;Name is already used;Didn't work;Rename {0} items now?;{0} renamed.;{0} got their old name back.;This only works in a normal folder.</value>
   </data>
   <data name="Options_Appearance" xml:space="preserve">
-    <value>Allgemeines Aussehen;Textfarben an hellen und dunklen Modus anpassen;Diese Datei enthält keinen QTTabBar-Skin.;Farbe:;Stil:;Verblasst nach oben;Verblasst nach unten;Verblasst nach links;Verblasst nach rechts;Kreis neben dem Ordnersymbol;Hintergrund:;Automatisch, passt zu hellem und dunklem Modus;Keiner;Farbe;Bild;Ganze Leiste;Bild:;Deckkraft in Prozent:;Anpassung:;Ränder, die nicht gedehnt werden:;Breite:;Passt zum Namen, zwischen Minimum und Maximum;Immer das Maximum;Aktiv;Inaktiv;Mauszeiger darüber;Textschatten;Ganzer Tab;Abstand um Symbol und Namen:;Überlappung mit dem nächsten Tab, in Pixeln:;Nur die sichtbaren Teile des Bildes sind anklickbar;Farbe unter dem Mauszeiger:;Ein importierter Skin wird nach „Übernehmen“ oder „OK“ verwendet.;Tab-Bilder;Hintergrund der Tab-Leiste;Hintergrund der Schaltflächenleiste;Text der Schaltflächenleiste</value>
+    <value>Allgemeines Aussehen;Textfarben an hellen und dunklen Modus anpassen;Diese Datei enthält keinen QTTabBar-Skin.;Farbe:;Stil:;Nach oben ausblenden;Nach unten ausblenden;Links ausblenden;Rechts ausblenden;Kreis neben dem Ordnersymbol;Farbe verwenden;An hellen und dunklen Modus anpassen;Hintergrundbild verwenden;Ausfüllen;Das Bild hat drei Teile untereinander: aktiv, inaktiv, Mauszeiger darüber;Ganzflächig;Bild:;Deckkraft in Prozent:;Anpassung:;Ränder, die nicht gedehnt werden:;Breite:;Passt zum Namen, zwischen Minimum und Maximum;Immer das Maximum;Aktiv;Inaktiv;Mauszeiger darüber;Textschatten;Ganzflächig;Abstand um Symbol und Namen:;Überlappung mit dem nächsten Tab, in Pixeln:;Nur die sichtbaren Teile des Bildes sind anklickbar;Farbe unter dem Mauszeiger:;Ein importierter Skin wird nach „Übernehmen“ oder „OK“ verwendet.;Hintergrund der Tabs;Hintergrund der Tab-Leiste;Hintergrund der Schaltflächenleiste;Text der Schaltflächenleiste</value>
+  </data>
+  <data name="Options_CustomIcons" xml:space="preserve">
+    <value>Eigene Symbole;Schaltfläche für neuen Tab:;Schließen-Schaltfläche:;Schloss:;Pfeil für das Ordnermenü:;Zurück-Schaltfläche:;Vorwärts-Schaltfläche:;Neuer Tab in Menüs (Shift):;Neues Fenster in Menüs (Strg):;Verschieben, in Pixeln:;Möglich sind .ico-Dateien und Bilder. Ein Bild für die Schließen-Schaltfläche kann vier Teile nebeneinander haben: normal, Mauszeiger darüber, gedrückt, blass.</value>
   </data>
 </root>

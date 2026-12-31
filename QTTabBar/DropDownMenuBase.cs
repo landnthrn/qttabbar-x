@@ -30,6 +30,7 @@ namespace QTTabBarLib {
         private bool fChangeImageSelected;
         protected bool fEnableShiftKey;
         private static bool fFirstDropDownOpened;
+        private static string menuIcons;
         protected static bool fImageMarginModified;
         private bool fOnceKeyDown;
         private static bool fRendererInitialized;
@@ -168,15 +169,30 @@ namespace QTTabBarLib {
             base.OnItemRemoved(e);
         }
 
+        // also when the custom icons were changed.
+        private static void SetIcons() {
+            string icons = (Config.Skin.UseNewWindowIcon ? Config.Skin.NewWindowIconFile : "") + "|" + (Config.Skin.UseNewTabIcon ? Config.Skin.NewTabIconFile : "");
+            if(menuIcons == icons) return;
+            menuIcons = icons;
+            SetIcon("control", CustomIcons.Fitted(Config.Skin.UseNewWindowIcon, Config.Skin.NewWindowIconFile, 16) ?? Resources_Image.imgNewWindow);
+            SetIcon("shift", CustomIcons.Fitted(Config.Skin.UseNewTabIcon, Config.Skin.NewTabIconFile, 16) ?? Resources_Image.imgNewTab);
+        }
+
+        private static void SetIcon(string key, Image image) {
+            ImageList.ImageCollection images = QTUtility.ImageListGlobal.Images;
+            int index = images.IndexOfKey(key);
+            if(index < 0) images.Add(key, image);
+            else images[index] = image;
+        }
+
         protected override void OnOpening(CancelEventArgs e) {
             if(!fFirstDropDownOpened) {
-                QTUtility.ImageListGlobal.Images.Add("control", Resources_Image.imgNewWindow);
-                QTUtility.ImageListGlobal.Images.Add("shift", Resources_Image.imgNewTab);
                 QTUtility.ImageListGlobal.Images.Add("back", Resources_Image.imgBack);
                 QTUtility.ImageListGlobal.Images.Add("forward", Resources_Image.imgForward);
                 QTUtility.ImageListGlobal.Images.Add("current", Resources_Image.imgCurrent);
                 fFirstDropDownOpened = true;
             }
+            SetIcons();
             base.OnOpening(e);
         }
 

@@ -31,155 +31,133 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="OptionsDialogResources.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <!-- the background of a bar. the tab bar and the Button Bar have the same options -->
-            <DataTemplate x:Key="BarBackgroundTemplate">
+            <!-- the tabs, the tab bar and the Button Bar all have the same options for their background -->
+            <DataTemplate x:Key="BackgroundTemplate">
                 <StackPanel>
-                    <Grid Margin="13,1,0,1">
+                    <CheckBox
+                        Content="{qt:Resx Key=Options_Appearance, Index=10}"
+                        IsChecked="{Binding Path=UseColor}"
+                        Style="{StaticResource CheckStyle}"/>
+                    <Grid Margin="37,1,0,1" Visibility="{Binding Path=UseColor, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <Label Content="{qt:Resx Key=Options_Appearance, Index=10}" Margin="0,3,16,3"/>
-                        <ComboBox x:Name="cmbKind"
+                        <Label Content="{qt:Resx Key=Options_Appearance, Index=3}" Margin="0,3,16,3"/>
+                        <Button
+                            Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                            Click="btnColorWithOpacity_Click"
                             Grid.Column="1"
+                            Style="{StaticResource ColorButtonStyle}"
+                            Tag="{Binding Path=Color, Mode=TwoWay}"/>
+                        <Label Content="{qt:Resx Key=Options_Appearance, Index=4}" Grid.Row="1" Margin="0,3,16,3"/>
+                        <ComboBox
+                            Grid.Column="1" Grid.Row="1"
+                            HorizontalAlignment="Left"
+                            MinWidth="220"
+                            Margin="0,3"
+                            SelectedValue="{Binding Path=Style}"
+                            SelectedValuePath="Tag">
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=5}">
+                                <ComboBoxItem.Tag><sys:Int32>1</sys:Int32></ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=6}">
+                                <ComboBoxItem.Tag><sys:Int32>3</sys:Int32></ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=7}">
+                                <ComboBoxItem.Tag><sys:Int32>5</sys:Int32></ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=8}">
+                                <ComboBoxItem.Tag><sys:Int32>4</sys:Int32></ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=15}">
+                                <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
+                            </ComboBoxItem>
+                        </ComboBox>
+                    </Grid>
+                    <CheckBox
+                        Content="{qt:Resx Key=Options_Appearance, Index=12}"
+                        IsChecked="{Binding Path=UsePicture}"
+                        Style="{StaticResource CheckStyle}"/>
+                    <Grid Margin="37,1,0,1" Visibility="{Binding Path=UsePicture, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Label Content="{qt:Resx Key=Options_Appearance, Index=16}" Margin="0,3,16,3"/>
+                        <qt:FileFolderEntryBox
+                            Grid.Column="1"
+                            FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                            FilterExtensions="*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                            Margin="0,3"
+                            SelectedPath="{Binding Path=PictureFile}"/>
+                        <Label Content="{qt:Resx Key=Options_Appearance, Index=17}" Grid.Row="1" Margin="0,3,16,3"/>
+                        <qt:Spinner
+                            Grid.Column="1" Grid.Row="1"
+                            HorizontalAlignment="Left"
+                            Margin="0,3"
+                            Max="100"
+                            Min="1"
+                            Value="{Binding Path=PictureOpacity}"/>
+                        <Label Content="{qt:Resx Key=Options_Appearance, Index=18}" Grid.Row="2" Margin="0,3,16,3"/>
+                        <ComboBox x:Name="cmbStretch"
+                            Grid.Column="1" Grid.Row="2"
                             HorizontalAlignment="Left"
                             Margin="0,3"
                             MinWidth="220"
-                            SelectedIndex="{Binding Path=Kind}">
-                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=11}"/>
-                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=12}"/>
-                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=13}"/>
-                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=14}"/>
+                            SelectedValue="{Binding Path=Stretch}"
+                            SelectedValuePath="Tag">
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=13}" Tag="{x:Static qt:StretchMode.Fill}"/>
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Page06_Appearance, Index=33}" Tag="{x:Static qt:StretchMode.Full}"/>
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Page06_Appearance, Index=34}" Tag="{x:Static qt:StretchMode.Real}"/>
+                            <ComboBoxItem Content="{qt:Resx Key=Options_Page06_Appearance, Index=35}" Tag="{x:Static qt:StretchMode.Tile}"/>
                         </ComboBox>
+                        <Label Content="{qt:Resx Key=Options_Appearance, Index=19}" Grid.Row="3" Margin="0,3,16,3">
+                            <Label.Style>
+                                <Style TargetType="{x:Type Label}" BasedOn="{StaticResource {x:Type Label}}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=SelectedValue, ElementName=cmbStretch}">
+                                            <DataTrigger.Value>
+                                                <qt:StretchMode>Full</qt:StretchMode>
+                                            </DataTrigger.Value>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Label.Style>
+                        </Label>
+                        <qt:MarginCombo
+                            Grid.Column="1" Grid.Row="3"
+                            HorizontalAlignment="Left"
+                            Margin="0,3"
+                            Value="{Binding Path=Margin}"
+                            Width="120">
+                            <qt:MarginCombo.Style>
+                                <Style TargetType="{x:Type qt:MarginCombo}" BasedOn="{StaticResource {x:Type qt:MarginCombo}}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Path=SelectedValue, ElementName=cmbStretch}">
+                                            <DataTrigger.Value>
+                                                <qt:StretchMode>Full</qt:StretchMode>
+                                            </DataTrigger.Value>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </qt:MarginCombo.Style>
+                        </qt:MarginCombo>
                     </Grid>
-                    <StackPanel>
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Path=SelectedIndex, ElementName=cmbKind}" Value="2">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <Grid Margin="13,1,0,1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <Label Content="{qt:Resx Key=Options_Appearance, Index=3}" Margin="0,3,16,3"/>
-                            <Button
-                                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
-                                Click="btnColorWithOpacity_Click"
-                                Grid.Column="1"
-                                Style="{StaticResource ColorButtonStyle}"
-                                Tag="{Binding Path=Color, Mode=TwoWay}"/>
-                            <Label Content="{qt:Resx Key=Options_Appearance, Index=4}" Grid.Row="1" Margin="0,3,16,3"/>
-                            <ComboBox
-                                Grid.Column="1" Grid.Row="1"
-                                HorizontalAlignment="Left"
-                                MinWidth="220"
-                                Margin="0,3"
-                                SelectedValue="{Binding Path=Style}"
-                                SelectedValuePath="Tag">
-                                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=15}">
-                                    <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
-                                </ComboBoxItem>
-                                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=5}">
-                                    <ComboBoxItem.Tag><sys:Int32>1</sys:Int32></ComboBoxItem.Tag>
-                                </ComboBoxItem>
-                                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=6}">
-                                    <ComboBoxItem.Tag><sys:Int32>3</sys:Int32></ComboBoxItem.Tag>
-                                </ComboBoxItem>
-                                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=7}">
-                                    <ComboBoxItem.Tag><sys:Int32>4</sys:Int32></ComboBoxItem.Tag>
-                                </ComboBoxItem>
-                                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=8}">
-                                    <ComboBoxItem.Tag><sys:Int32>5</sys:Int32></ComboBoxItem.Tag>
-                                </ComboBoxItem>
-                            </ComboBox>
-                        </Grid>
-                    </StackPanel>
-                    <StackPanel>
-                        <StackPanel.Style>
-                            <Style TargetType="StackPanel">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Path=SelectedIndex, ElementName=cmbKind}" Value="3">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </StackPanel.Style>
-                        <Grid Margin="13,1,0,1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <Label Content="{qt:Resx Key=Options_Appearance, Index=16}" Margin="0,3,16,3"/>
-                            <qt:FileFolderEntryBox
-                                Grid.Column="1"
-                                FilterText="{qt:Resx Key=FileFilters, Index=0}"
-                                FilterExtensions="*.png;*.bmp;*.jpg;*.gif"
-                                Margin="0,3"
-                                SelectedPath="{Binding Path=PictureFile}"/>
-                            <Label Content="{qt:Resx Key=Options_Appearance, Index=17}" Grid.Row="1" Margin="0,3,16,3"/>
-                            <qt:Spinner
-                                Grid.Column="1" Grid.Row="1"
-                                HorizontalAlignment="Left"
-                                Margin="0,3"
-                                Max="100"
-                                Min="1"
-                                Value="{Binding Path=PictureOpacity}"/>
-                            <Label Content="{qt:Resx Key=Options_Appearance, Index=18}" Grid.Row="2" Margin="0,3,16,3"/>
-                            <ComboBox x:Name="cmbStretch"
-                                Grid.Column="1" Grid.Row="2"
-                                HorizontalAlignment="Left"
-                                Margin="0,3"
-                                MinWidth="220"
-                                SelectedValue="{Binding Path=Stretch}"
-                                SelectedValuePath="Tag">
-                                <ComboBoxItem Content="{qt:Resx Key=Options_Page06_Appearance, Index=33}" Tag="{x:Static qt:StretchMode.Full}"/>
-                                <ComboBoxItem Content="{qt:Resx Key=Options_Page06_Appearance, Index=34}" Tag="{x:Static qt:StretchMode.Real}"/>
-                                <ComboBoxItem Content="{qt:Resx Key=Options_Page06_Appearance, Index=35}" Tag="{x:Static qt:StretchMode.Tile}"/>
-                            </ComboBox>
-                            <Label Content="{qt:Resx Key=Options_Appearance, Index=19}" Grid.Row="3" Margin="0,3,16,3"/>
-                            <qt:MarginCombo
-                                Grid.Column="1" Grid.Row="3"
-                                HorizontalAlignment="Left"
-                                Margin="0,3"
-                                Value="{Binding Path=Margin}"
-                                Width="120">
-                                <qt:MarginCombo.Style>
-                                    <Style TargetType="{x:Type qt:MarginCombo}" BasedOn="{StaticResource {x:Type qt:MarginCombo}}">
-                                        <Setter Property="IsEnabled" Value="False"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Path=SelectedValue, ElementName=cmbStretch}">
-                                                <DataTrigger.Value>
-                                                    <qt:StretchMode>Full</qt:StretchMode>
-                                                </DataTrigger.Value>
-                                                <Setter Property="IsEnabled" Value="True"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </qt:MarginCombo.Style>
-                            </qt:MarginCombo>
-                        </Grid>
-                    </StackPanel>
                 </StackPanel>
             </DataTemplate>
         </ResourceDictionary>
@@ -346,37 +324,37 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <Label Content="{qt:Resx Key=Options_Appearance, Index=23}" Grid.Column="1" Margin="0,3,24,3"/>
-            <Label Content="{qt:Resx Key=Options_Appearance, Index=24}" Grid.Column="2" Margin="0,3,24,3"/>
-            <Label Content="{qt:Resx Key=Options_Appearance, Index=25}" Grid.Column="3" Margin="0,3,24,3"/>
+            <Label Content="{qt:Resx Key=Options_Appearance, Index=23}" Grid.Column="2" Margin="0,3,24,3"/>
+            <Label Content="{qt:Resx Key=Options_Appearance, Index=24}" Grid.Column="4" Margin="0,3,24,3"/>
+            <Label Content="{qt:Resx Key=Options_Appearance, Index=25}" Grid.Column="6" Margin="0,3,24,3"/>
             <Label Content="{qt:Resx Key=Options_Appearance, Index=3}" Grid.Row="1" Margin="0,3,16,3"/>
             <Button
                 Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
                 Click="btnColorChoose_Click"
-                Grid.Column="1"
-                Grid.Row="1"
+                Grid.Column="2" Grid.Row="1"
                 Margin="0,3,24,3"
                 Style="{StaticResource ColorButtonStyle}"
                 Tag="{Binding Path=TabTextActiveColor, Mode=TwoWay}"/>
             <Button
                 Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
                 Click="btnColorChoose_Click"
-                Grid.Column="2"
-                Grid.Row="1"
+                Grid.Column="4" Grid.Row="1"
                 Margin="0,3,24,3"
                 Style="{StaticResource ColorButtonStyle}"
                 Tag="{Binding Path=TabTextInactiveColor, Mode=TwoWay}"/>
             <Button
                 Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
                 Click="btnColorChoose_Click"
-                Grid.Column="3"
-                Grid.Row="1"
+                Grid.Column="6" Grid.Row="1"
                 Margin="0,3,24,3"
                 Style="{StaticResource ColorButtonStyle}"
                 Tag="{Binding Path=TabTextHotColor, Mode=TwoWay}"/>
@@ -385,51 +363,45 @@
                 Grid.Row="2"
                 IsChecked="{Binding Path=TabTitleShadows}"
                 Margin="0,3,16,3"/>
-            <StackPanel
-                Grid.Column="1"
-                Grid.Row="2"
+            <CheckBox
+                Grid.Column="1" Grid.Row="2"
+                IsChecked="{Binding Path=TabActiveTitleShadow}"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkTextShadow}"
-                Margin="0,0,24,0"
-                Orientation="Horizontal">
-                <CheckBox
-                    IsChecked="{Binding Path=TabActiveTitleShadow}"
-                    Margin="0,0,6,0"/>
-                <Button
-                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
-                    Click="btnColorChoose_Click"
-                    Style="{StaticResource ColorButtonStyle}"
-                    Tag="{Binding Path=TabShadActiveColor, Mode=TwoWay}"/>
-            </StackPanel>
-            <StackPanel
-                Grid.Column="2"
-                Grid.Row="2"
+                Margin="0,3,6,3"/>
+            <Button
+                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                Click="btnColorChoose_Click"
+                Grid.Column="2" Grid.Row="2"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkTextShadow}"
-                Margin="0,0,24,0"
-                Orientation="Horizontal">
-                <CheckBox
-                    IsChecked="{Binding Path=TabInactiveTitleShadow}"
-                    Margin="0,0,6,0"/>
-                <Button
-                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
-                    Click="btnColorChoose_Click"
-                    Style="{StaticResource ColorButtonStyle}"
-                    Tag="{Binding Path=TabShadInactiveColor, Mode=TwoWay}"/>
-            </StackPanel>
-            <StackPanel
-                Grid.Column="3"
-                Grid.Row="2"
+                Margin="0,3,24,3"
+                Style="{StaticResource ColorButtonStyle}"
+                Tag="{Binding Path=TabShadActiveColor, Mode=TwoWay}"/>
+            <CheckBox
+                Grid.Column="3" Grid.Row="2"
+                IsChecked="{Binding Path=TabInactiveTitleShadow}"
                 IsEnabled="{Binding Path=IsChecked, ElementName=chkTextShadow}"
-                Margin="0,0,24,0"
-                Orientation="Horizontal">
-                <CheckBox
-                    IsChecked="{Binding Path=TabHotTitleShadow}"
-                    Margin="0,0,6,0"/>
-                <Button
-                    Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
-                    Click="btnColorChoose_Click"
-                    Style="{StaticResource ColorButtonStyle}"
-                    Tag="{Binding Path=TabShadHotColor, Mode=TwoWay}"/>
-            </StackPanel>
+                Margin="0,3,6,3"/>
+            <Button
+                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                Click="btnColorChoose_Click"
+                Grid.Column="4" Grid.Row="2"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkTextShadow}"
+                Margin="0,3,24,3"
+                Style="{StaticResource ColorButtonStyle}"
+                Tag="{Binding Path=TabShadInactiveColor, Mode=TwoWay}"/>
+            <CheckBox
+                Grid.Column="5" Grid.Row="2"
+                IsChecked="{Binding Path=TabHotTitleShadow}"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkTextShadow}"
+                Margin="0,3,6,3"/>
+            <Button
+                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
+                Click="btnColorChoose_Click"
+                Grid.Column="6" Grid.Row="2"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkTextShadow}"
+                Margin="0,3,24,3"
+                Style="{StaticResource ColorButtonStyle}"
+                Tag="{Binding Path=TabShadHotColor, Mode=TwoWay}"/>
         </Grid>
         <Grid Margin="13,1,0,1">
             <Grid.ColumnDefinitions>
@@ -462,6 +434,66 @@
             </WrapPanel>
         </Grid>
         <Label
+            Content="{qt:Resx Key=Options_Appearance, Index=33}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <ContentControl
+            Content="{Binding Path=TabBackground}"
+            ContentTemplate="{StaticResource BackgroundTemplate}"
+            Focusable="False"/>
+        <StackPanel Margin="24,0,0,0" Visibility="{Binding Path=TabBackground.UsePicture, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Grid Margin="13,1,0,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Label Content="{qt:Resx Key=Options_Appearance, Index=28}" Margin="0,3,16,3"/>
+                <qt:MarginCombo
+                    Grid.Column="1"
+                    HorizontalAlignment="Left"
+                    Margin="0,3"
+                    Value="{Binding Path=TabContentMargin}"
+                    Width="120"/>
+                <Label Content="{qt:Resx Key=Options_Appearance, Index=29}" Grid.Row="1" Margin="0,3,16,3"/>
+                <qt:Spinner
+                    Grid.Column="1" Grid.Row="1"
+                    HorizontalAlignment="Left"
+                    Margin="0,3"
+                    Max="20"
+                    Min="0"
+                    Value="{Binding Path=OverlapPixels}"/>
+            </Grid>
+            <CheckBox x:Name="chkImageHasParts"
+                Content="{qt:Resx Key=Options_Appearance, Index=14}"
+                IsChecked="{Binding Path=TabImageHasParts}"
+                Style="{StaticResource CheckStyle}"/>
+            <CheckBox
+                Content="{qt:Resx Key=Options_Appearance, Index=30}"
+                IsChecked="{Binding Path=HitTestTransparent}"
+                Style="{StaticResource IndentedCheckStyle}"
+                Visibility="{Binding Path=IsChecked, ElementName=chkImageHasParts, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+        </StackPanel>
+        <Grid Margin="13,1,0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Label Content="{qt:Resx Key=Options_TabColors, Index=9}" Margin="0,3,16,3"/>
+            <qt:Spinner
+                Grid.Column="1"
+                HorizontalAlignment="Left"
+                Margin="0,3"
+                Max="100"
+                Min="0"
+                Value="{Binding Path=ActiveTabColorStrength}"/>
+        </Grid>
+        <Label
             Content="{qt:Resx Key=Options_TabColors, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <Label
@@ -485,9 +517,6 @@
                 Margin="0,3"
                 SelectedValue="{Binding Path=TabColorStyle}"
                 SelectedValuePath="Tag">
-                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=27}">
-                    <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
-                </ComboBoxItem>
                 <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=5}">
                     <ComboBoxItem.Tag><sys:Int32>1</sys:Int32></ComboBoxItem.Tag>
                 </ComboBoxItem>
@@ -495,13 +524,16 @@
                     <ComboBoxItem.Tag><sys:Int32>3</sys:Int32></ComboBoxItem.Tag>
                 </ComboBoxItem>
                 <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=7}">
-                    <ComboBoxItem.Tag><sys:Int32>4</sys:Int32></ComboBoxItem.Tag>
+                    <ComboBoxItem.Tag><sys:Int32>5</sys:Int32></ComboBoxItem.Tag>
                 </ComboBoxItem>
                 <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=8}">
-                    <ComboBoxItem.Tag><sys:Int32>5</sys:Int32></ComboBoxItem.Tag>
+                    <ComboBoxItem.Tag><sys:Int32>4</sys:Int32></ComboBoxItem.Tag>
                 </ComboBoxItem>
                 <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=9}">
                     <ComboBoxItem.Tag><sys:Int32>2</sys:Int32></ComboBoxItem.Tag>
+                </ComboBoxItem>
+                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=27}">
+                    <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
                 </ComboBoxItem>
             </ComboBox>
             <Label Content="{qt:Resx Key=Options_TabColors, Index=6}" Grid.Row="1" Margin="0,6,16,0" VerticalAlignment="Top"/>
@@ -562,194 +594,15 @@
             Foreground="{DynamicResource OptDim}"
             Margin="37,0,0,0"/>
         <Label
-            Content="{qt:Resx Key=Options_TabColors, Index=9}"
-            Style="{StaticResource SectionHeaderStyle}"/>
-        <CheckBox x:Name="chkAllTabsColor"
-            Content="{qt:Resx Key=Options_TabColors, Index=10}"
-            IsChecked="{Binding Path=UseAllTabsColor}"
-            Style="{StaticResource CheckStyle}"/>
-        <Grid Margin="37,1,0,1" IsEnabled="{Binding Path=IsChecked, ElementName=chkAllTabsColor}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <Label Content="{qt:Resx Key=Options_Appearance, Index=3}" Margin="0,3,16,3"/>
-            <Button
-                Background="{Binding Path=Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource ColorToBrushConverter}}"
-                Click="btnColorWithOpacity_Click"
-                Grid.Column="1"
-                Style="{StaticResource ColorButtonStyle}"
-                Tag="{Binding Path=AllTabsColor, Mode=TwoWay}"/>
-            <Label Content="{qt:Resx Key=Options_Appearance, Index=4}" Grid.Row="1" Margin="0,3,16,3"/>
-            <ComboBox
-                Grid.Column="1" Grid.Row="1"
-                HorizontalAlignment="Left"
-                MinWidth="220"
-                Margin="0,3"
-                SelectedValue="{Binding Path=AllTabsColorStyle}"
-                SelectedValuePath="Tag">
-                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=27}">
-                    <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
-                </ComboBoxItem>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=5}">
-                    <ComboBoxItem.Tag><sys:Int32>1</sys:Int32></ComboBoxItem.Tag>
-                </ComboBoxItem>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=6}">
-                    <ComboBoxItem.Tag><sys:Int32>3</sys:Int32></ComboBoxItem.Tag>
-                </ComboBoxItem>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=7}">
-                    <ComboBoxItem.Tag><sys:Int32>4</sys:Int32></ComboBoxItem.Tag>
-                </ComboBoxItem>
-                <ComboBoxItem Content="{qt:Resx Key=Options_Appearance, Index=8}">
-                    <ComboBoxItem.Tag><sys:Int32>5</sys:Int32></ComboBoxItem.Tag>
-                </ComboBoxItem>
-            </ComboBox>
-        </Grid>
-        <Grid Margin="13,1,0,1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <Label Content="{qt:Resx Key=Options_TabColors, Index=11}" Margin="0,3,16,3"/>
-            <qt:Spinner
-                Grid.Column="1"
-                HorizontalAlignment="Left"
-                Margin="0,3"
-                Max="100"
-                Min="0"
-                Value="{Binding Path=ActiveTabColorStrength}"/>
-        </Grid>
-        <Label
-            Content="{qt:Resx Key=Options_Appearance, Index=33}"
-            Style="{StaticResource SectionHeaderStyle}"/>
-        <Grid Margin="13,1,0,1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <CheckBox x:Name="chkUseTabSkin"
-                Content="{qt:Resx Key=Options_Page06_Appearance, Index=2}"
-                IsChecked="{Binding Path=UseTabSkin}"
-                Margin="0,3,16,3"/>
-            <qt:FileFolderEntryBox
-                Grid.Column="1"
-                FilterText="{qt:Resx Key=FileFilters, Index=0}"
-                FilterExtensions="*.png;*.bmp;*.jpg;*.gif"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseTabSkin}"
-                Margin="0,3"
-                SelectedPath="{Binding Path=TabImageFile}"/>
-            <Label Content="{qt:Resx Key=Options_Appearance, Index=19}" Grid.Row="1" Margin="24,3,16,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseTabSkin, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-            <qt:MarginCombo
-                Grid.Column="1" Grid.Row="1"
-                HorizontalAlignment="Left"
-                Margin="0,3"
-                Value="{Binding Path=TabSizeMargin}"
-                Visibility="{Binding Path=IsChecked, ElementName=chkUseTabSkin, Converter={StaticResource BooleanToVisibilityConverter}}"
-                Width="120"/>
-            <Label Content="{qt:Resx Key=Options_Appearance, Index=28}" Grid.Row="2" Margin="24,3,16,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseTabSkin, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-            <qt:MarginCombo
-                Grid.Column="1" Grid.Row="2"
-                HorizontalAlignment="Left"
-                Margin="0,3"
-                Value="{Binding Path=TabContentMargin}"
-                Visibility="{Binding Path=IsChecked, ElementName=chkUseTabSkin, Converter={StaticResource BooleanToVisibilityConverter}}"
-                Width="120"/>
-            <Label Content="{qt:Resx Key=Options_Appearance, Index=29}" Grid.Row="3" Margin="24,3,16,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseTabSkin, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-            <qt:Spinner
-                Grid.Column="1" Grid.Row="3"
-                HorizontalAlignment="Left"
-                Visibility="{Binding Path=IsChecked, ElementName=chkUseTabSkin, Converter={StaticResource BooleanToVisibilityConverter}}"
-                Margin="0,3"
-                Max="20"
-                Min="0"
-                Value="{Binding Path=OverlapPixels}"/>
-            <CheckBox
-                Content="{qt:Resx Key=Options_Appearance, Index=30}" Grid.Row="4"
-                Grid.ColumnSpan="2"
-                IsChecked="{Binding Path=HitTestTransparent}"
-                Margin="24,3,0,3"
-                Visibility="{Binding Path=IsChecked, ElementName=chkUseTabSkin, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-
-            <CheckBox x:Name="chkUsePlusButtonImage"
-                Content="{qt:Resx Key=Options_PlusButton, Index=1}" Grid.Row="5"
-                IsChecked="{Binding Path=UsePlusButtonImage}"
-                Margin="0,3,16,3"/>
-            <qt:FileFolderEntryBox
-                Grid.Column="1" Grid.Row="5"
-                FilterText="{qt:Resx Key=FileFilters, Index=0}"
-                FilterExtensions="*.png;*.bmp;*.jpg;*.gif"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkUsePlusButtonImage}"
-                Margin="0,3"
-                SelectedPath="{Binding Path=PlusButtonImageFile}"/>
-            <CheckBox x:Name="chkUseCloseButtonImage"
-                Content="{qt:Resx Key=Options_TabButtonImages, Index=1}" Grid.Row="6"
-                IsChecked="{Binding Path=UseCloseButtonImage}"
-                Margin="0,3,16,3"/>
-            <qt:FileFolderEntryBox
-                Grid.Column="1" Grid.Row="6"
-                FilterText="{qt:Resx Key=FileFilters, Index=0}"
-                FilterExtensions="*.png;*.bmp;*.jpg;*.gif"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseCloseButtonImage}"
-                Margin="0,3"
-                SelectedPath="{Binding Path=CloseButtonImageFile}"/>
-            <Label Content="{qt:Resx Key=Options_TabButtonImages, Index=2}" Grid.Row="7" Margin="24,3,16,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseCloseButtonImage, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-            <WrapPanel Grid.Column="1" Grid.Row="7" Visibility="{Binding Path=IsChecked, ElementName=chkUseCloseButtonImage, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,3">
-                <qt:Spinner Max="50" Min="-50" Value="{Binding Path=CloseButtonImageOffsetX}"/>
-                <Label Content="X" Padding="5,1"/>
-                <qt:Spinner Max="50" Min="-50" Value="{Binding Path=CloseButtonImageOffsetY}"/>
-                <Label Content="Y" Padding="5,1"/>
-            </WrapPanel>
-            <CheckBox x:Name="chkUseLockIconImage"
-                Content="{qt:Resx Key=Options_TabButtonImages, Index=3}" Grid.Row="8"
-                IsChecked="{Binding Path=UseLockIconImage}"
-                Margin="0,3,16,3"/>
-            <qt:FileFolderEntryBox
-                Grid.Column="1" Grid.Row="8"
-                FilterText="{qt:Resx Key=FileFilters, Index=0}"
-                FilterExtensions="*.png;*.bmp;*.jpg;*.gif"
-                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseLockIconImage}"
-                Margin="0,3"
-                SelectedPath="{Binding Path=LockIconImageFile}"/>
-            <Label Content="{qt:Resx Key=Options_TabButtonImages, Index=4}" Grid.Row="9" Margin="24,3,16,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseLockIconImage, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-            <WrapPanel Grid.Column="1" Grid.Row="9" Visibility="{Binding Path=IsChecked, ElementName=chkUseLockIconImage, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0,3">
-                <qt:Spinner Max="50" Min="-50" Value="{Binding Path=LockIconImageOffsetX}"/>
-                <Label Content="X" Padding="5,1"/>
-                <qt:Spinner Max="50" Min="-50" Value="{Binding Path=LockIconImageOffsetY}"/>
-                <Label Content="Y" Padding="5,1"/>
-            </WrapPanel>
-        </Grid>
-        <Label
             Content="{qt:Resx Key=Options_Appearance, Index=34}"
             Style="{StaticResource SectionHeaderStyle}"/>
+        <CheckBox
+            Content="{qt:Resx Key=Options_Appearance, Index=11}"
+            IsChecked="{Binding Path=TabBarBackground.FitMode}"
+            Style="{StaticResource CheckStyle}"/>
         <ContentControl
             Content="{Binding Path=TabBarBackground}"
-            ContentTemplate="{StaticResource BarBackgroundTemplate}"
-            Focusable="False"/>
-        <Label
-            Content="{qt:Resx Key=Options_Appearance, Index=35}"
-            Style="{StaticResource SectionHeaderStyle}"/>
-        <ContentControl
-            Content="{Binding Path=ButtonBarBackground}"
-            ContentTemplate="{StaticResource BarBackgroundTemplate}"
+            ContentTemplate="{StaticResource BackgroundTemplate}"
             Focusable="False"/>
         <Label
             Content="{qt:Resx Key=Options_Appearance, Index=36}"
@@ -801,6 +654,17 @@
                 Tag="{Binding Path=ToolBarTextFont, Mode=TwoWay}"/>
         </Grid>
         <Label
+            Content="{qt:Resx Key=Options_Appearance, Index=35}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <CheckBox
+            Content="{qt:Resx Key=Options_Appearance, Index=11}"
+            IsChecked="{Binding Path=ButtonBarBackground.FitMode}"
+            Style="{StaticResource CheckStyle}"/>
+        <ContentControl
+            Content="{Binding Path=ButtonBarBackground}"
+            ContentTemplate="{StaticResource BackgroundTemplate}"
+            Focusable="False"/>
+        <Label
             Content="{qt:Resx Key=Options_FluentGlass, Index=0}"
             Style="{StaticResource SectionHeaderStyle}"/>
         <CheckBox x:Name="chkFluentGlass"
@@ -824,10 +688,20 @@
                     Grid.Column="1"
                     HorizontalAlignment="Left"
                     MinWidth="220"
-                    SelectedIndex="{Binding Path=FluentGlassAddressMode}">
-                    <ComboBoxItem Content="{qt:Resx Key=Options_FluentGlass, Index=3}"/>
-                    <ComboBoxItem Content="{qt:Resx Key=Options_FluentGlass, Index=4}"/>
-                    <ComboBoxItem Content="{qt:Resx Key=Options_FluentGlass, Index=5}"/>
+                    SelectedValue="{Binding Path=FluentGlassAddressMode}"
+                    SelectedValuePath="Tag">
+                    <ComboBoxItem Content="{qt:Resx Key=Options_FluentGlass, Index=10}">
+                        <ComboBoxItem.Tag><sys:Int32>3</sys:Int32></ComboBoxItem.Tag>
+                    </ComboBoxItem>
+                    <ComboBoxItem Content="{qt:Resx Key=Options_FluentGlass, Index=4}">
+                        <ComboBoxItem.Tag><sys:Int32>1</sys:Int32></ComboBoxItem.Tag>
+                    </ComboBoxItem>
+                    <ComboBoxItem Content="{qt:Resx Key=Options_FluentGlass, Index=3}">
+                        <ComboBoxItem.Tag><sys:Int32>0</sys:Int32></ComboBoxItem.Tag>
+                    </ComboBoxItem>
+                    <ComboBoxItem Content="{qt:Resx Key=Options_FluentGlass, Index=5}">
+                        <ComboBoxItem.Tag><sys:Int32>2</sys:Int32></ComboBoxItem.Tag>
+                    </ComboBoxItem>
                 </ComboBox>
                 <Label
                     Content="{qt:Resx Key=Options_FluentGlass, Index=6}"
@@ -845,7 +719,8 @@
                         <Style TargetType="{x:Type qt:Spinner}">
                             <Setter Property="IsEnabled" Value="False"/>
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding Path=SelectedIndex, ElementName=cmbGlassReach}" Value="2">
+                                <DataTrigger Binding="{Binding Path=SelectedValue, ElementName=cmbGlassReach}">
+                                    <DataTrigger.Value><sys:Int32>2</sys:Int32></DataTrigger.Value>
                                     <Setter Property="IsEnabled" Value="True"/>
                                 </DataTrigger>
                             </Style.Triggers>
@@ -959,6 +834,133 @@
                 Foreground="{DynamicResource OptDim}"
                 Margin="13,4,0,0"/>
         </StackPanel>
+        <Label
+            Content="{qt:Resx Key=Options_CustomIcons, Index=0}"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <Grid Margin="13,1,0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <CheckBox x:Name="chkUsePlusButtonImage"
+                Content="{qt:Resx Key=Options_CustomIcons, Index=1}"
+                IsChecked="{Binding Path=UsePlusButtonImage}"
+                Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.ico;*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUsePlusButtonImage}"
+                Margin="0,3"
+                SelectedPath="{Binding Path=PlusButtonImageFile}"/>
+            <CheckBox x:Name="chkUseCloseButtonImage"
+                Content="{qt:Resx Key=Options_CustomIcons, Index=2}" Grid.Row="1"
+                IsChecked="{Binding Path=UseCloseButtonImage}"
+                Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1" Grid.Row="1"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.ico;*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseCloseButtonImage}"
+                Margin="0,3"
+                SelectedPath="{Binding Path=CloseButtonImageFile}"/>
+            <Label Content="{qt:Resx Key=Options_CustomIcons, Index=9}" Grid.Row="2" Margin="24,3,16,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseCloseButtonImage, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <WrapPanel Grid.Column="1" Grid.Row="2" Margin="0,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseCloseButtonImage, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <qt:Spinner Max="50" Min="-50" Value="{Binding Path=CloseButtonImageOffsetX}"/>
+                <Label Content="X" Padding="5,1"/>
+                <qt:Spinner Max="50" Min="-50" Value="{Binding Path=CloseButtonImageOffsetY}"/>
+                <Label Content="Y" Padding="5,1"/>
+            </WrapPanel>
+            <CheckBox x:Name="chkUseLockIconImage"
+                Content="{qt:Resx Key=Options_CustomIcons, Index=3}" Grid.Row="3"
+                IsChecked="{Binding Path=UseLockIconImage}"
+                Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1" Grid.Row="3"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.ico;*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseLockIconImage}"
+                Margin="0,3"
+                SelectedPath="{Binding Path=LockIconImageFile}"/>
+            <Label Content="{qt:Resx Key=Options_CustomIcons, Index=9}" Grid.Row="4" Margin="24,3,16,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseLockIconImage, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <WrapPanel Grid.Column="1" Grid.Row="4" Margin="0,3" Visibility="{Binding Path=IsChecked, ElementName=chkUseLockIconImage, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <qt:Spinner Max="50" Min="-50" Value="{Binding Path=LockIconImageOffsetX}"/>
+                <Label Content="X" Padding="5,1"/>
+                <qt:Spinner Max="50" Min="-50" Value="{Binding Path=LockIconImageOffsetY}"/>
+                <Label Content="Y" Padding="5,1"/>
+            </WrapPanel>
+            <CheckBox x:Name="chkUseFolderMenuIcon"
+                Content="{qt:Resx Key=Options_CustomIcons, Index=4}" Grid.Row="5"
+                IsChecked="{Binding Path=UseFolderMenuIcon}"
+                Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1" Grid.Row="5"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.ico;*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseFolderMenuIcon}"
+                Margin="0,3"
+                SelectedPath="{Binding Path=FolderMenuIconFile}"/>
+            <CheckBox x:Name="chkUseBackIcon"
+                Content="{qt:Resx Key=Options_CustomIcons, Index=5}" Grid.Row="6"
+                IsChecked="{Binding Path=UseBackIcon}"
+                Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1" Grid.Row="6"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.ico;*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseBackIcon}"
+                Margin="0,3"
+                SelectedPath="{Binding Path=BackIconFile}"/>
+            <CheckBox x:Name="chkUseForwardIcon"
+                Content="{qt:Resx Key=Options_CustomIcons, Index=6}" Grid.Row="7"
+                IsChecked="{Binding Path=UseForwardIcon}"
+                Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1" Grid.Row="7"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.ico;*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseForwardIcon}"
+                Margin="0,3"
+                SelectedPath="{Binding Path=ForwardIconFile}"/>
+            <CheckBox x:Name="chkUseNewTabIcon"
+                Content="{qt:Resx Key=Options_CustomIcons, Index=7}" Grid.Row="8"
+                IsChecked="{Binding Path=UseNewTabIcon}"
+                Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1" Grid.Row="8"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.ico;*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseNewTabIcon}"
+                Margin="0,3"
+                SelectedPath="{Binding Path=NewTabIconFile}"/>
+            <CheckBox x:Name="chkUseNewWindowIcon"
+                Content="{qt:Resx Key=Options_CustomIcons, Index=8}" Grid.Row="9"
+                IsChecked="{Binding Path=UseNewWindowIcon}"
+                Margin="0,3,16,3"/>
+            <qt:FileFolderEntryBox
+                Grid.Column="1" Grid.Row="9"
+                FilterText="{qt:Resx Key=FileFilters, Index=0}"
+                FilterExtensions="*.ico;*.png;*.bmp;*.jpg;*.jpeg;*.gif"
+                IsEnabled="{Binding Path=IsChecked, ElementName=chkUseNewWindowIcon}"
+                Margin="0,3"
+                SelectedPath="{Binding Path=NewWindowIconFile}"/>
+        </Grid>
+        <Label
+            Content="{qt:Resx Key=Options_CustomIcons, Index=10}"
+            Foreground="{DynamicResource OptDim}"
+            Margin="13,4,0,0"/>
         <Label
             Content="{qt:Resx Key=Options_Page06_Appearance, Index=30}"
             Style="{StaticResource SectionHeaderStyle}"/>

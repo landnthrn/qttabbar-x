@@ -84,6 +84,7 @@ namespace QTTabBarLib {
         Full,
         Real,
         Tile,
+        Fill,   // as big as needed, without distorting it. what sticks out is cut off.
     }
 
     public enum TabDropDefaultEffect {
@@ -614,8 +615,6 @@ namespace QTTabBarLib {
 
         [Serializable]
         public class _Skin {
-            public bool UseTabSkin               { get; set; }
-            public string TabImageFile           { get; set; }
             public bool UsePlusButtonImage        { get; set; }
             public string PlusButtonImageFile     { get; set; }
             public bool UseCloseButtonImage       { get; set; }
@@ -626,7 +625,18 @@ namespace QTTabBarLib {
             public string LockIconImageFile       { get; set; }
             public int LockIconImageOffsetX       { get; set; }
             public int LockIconImageOffsetY       { get; set; }
-            public Padding TabSizeMargin         { get; set; }
+            public bool UseFolderMenuIcon            { get; set; }
+            public string FolderMenuIconFile      { get; set; }
+            public bool UseBackIcon                  { get; set; }
+            public string BackIconFile            { get; set; }
+            public bool UseForwardIcon               { get; set; }
+            public string ForwardIconFile         { get; set; }
+            public bool UseNewTabIcon                { get; set; }
+            public string NewTabIconFile          { get; set; }
+            public bool UseNewWindowIcon             { get; set; }
+            public string NewWindowIconFile       { get; set; }
+            public AreaBackground TabBackground  { get; set; }  // for tabs without a color of their own
+            public bool TabImageHasParts         { get; set; }  // for the active, inactive and hovered tab, below each other
             public Padding TabContentMargin      { get; set; }
             public int OverlapPixels             { get; set; }
             public bool HitTestTransparent       { get; set; }
@@ -651,15 +661,12 @@ namespace QTTabBarLib {
             public bool TabInactiveTitleShadow   { get; set; }
             public bool TabHotTitleShadow        { get; set; }
             public bool TabTextCentered          { get; set; }
-            public BarBackground TabBarBackground    { get; set; }
-            public BarBackground ButtonBarBackground { get; set; }
+            public AreaBackground TabBarBackground    { get; set; }
+            public AreaBackground ButtonBarBackground { get; set; }
             public bool OriginalTabLook          { get; set; }
             public bool ScaleTabsForHighDpi      { get; set; }
             public int TabColorStyle             { get; set; }  // see TabColors
             public bool RememberTabColors        { get; set; }  // for the folder. otherwise a color belongs to its tab.
-            public bool UseAllTabsColor          { get; set; }  // for tabs without a color of their own
-            public Color AllTabsColor            { get; set; }
-            public int AllTabsColorStyle         { get; set; }
             public int ActiveTabColorStrength    { get; set; }  // 0: like on the other tabs, 100: strongest
             public List<TabColor> TabColors      { get; set; }
             public int ColorMode                 { get; set; }  // 0: same as windows, 1: light, 2: dark
@@ -711,8 +718,6 @@ namespace QTTabBarLib {
                  ActiveTabInBold = false;*/
 
                 /* qwop's default value. */
-                UseTabSkin = false;  // ��ǩ����
-                TabImageFile = "";  // ��ǩ�����ļ�
                 UsePlusButtonImage = false;
                 PlusButtonImageFile = "";
                 UseCloseButtonImage = false;
@@ -723,7 +728,12 @@ namespace QTTabBarLib {
                 LockIconImageFile = "";
                 LockIconImageOffsetX = 0;
                 LockIconImageOffsetY = 0;
-                TabSizeMargin = Padding.Empty;  // ���ñ�Ե
+                TabBackground = new AreaBackground();
+                FolderMenuIconFile = "";
+                BackIconFile = "";
+                ForwardIconFile = "";
+                NewTabIconFile = "";
+                NewWindowIconFile = "";
                 TabContentMargin = Padding.Empty; // ���ݱ�Ե
                 OverlapPixels = 0;  // 
                 HitTestTransparent = false;
@@ -749,11 +759,12 @@ namespace QTTabBarLib {
                 TabHotTitleShadow = true;
                 TabTextCentered = true; // ��ǩ�ı��Ƿ����
                 ScaleTabsForHighDpi = true;
-                TabBarBackground = new BarBackground();
-                ButtonBarBackground = new BarBackground();
+                TabBarBackground = new AreaBackground();
+                ButtonBarBackground = new AreaBackground();
                 TabColors = QTTabBarLib.TabColors.MakeDefault();
                 RememberTabColors = true;
-                AllTabsColor = Color.FromArgb(175, 47, 112, 209);
+                TabColorStyle = QTTabBarLib.TabColors.StyleFadeUp;
+                ButtonLook = QTUtility.IsWin11 ? 0 : 1;
                 ActiveTabColorStrength = 75;
                 ToolBarTextFont = SystemFonts.MenuFont;
                 UseFluentExplorerGlass = false;
@@ -1259,7 +1270,7 @@ namespace QTTabBarLib {
                 return value == null ? missing : FromSaved(type, value);
             };
             if(read("UseRebarBGColor") != null) {
-                Func<BarBackground> make = () => BarBackground.FromOldSettings(
+                Func<AreaBackground> make = () => AreaBackground.FromOldSettings(
                         (bool)old("UseRebarBGColor", typeof(bool), true),
                         (Color)old("RebarColor", typeof(Color), Color.Empty),
                         (int)old("RebarColorStyle", typeof(int), 0),
@@ -1270,6 +1281,16 @@ namespace QTTabBarLib {
                         skin.UseFluentExplorerGlass);
                 if(read("TabBarBackground") == null) skin.TabBarBackground = make();
                 if(read("ButtonBarBackground") == null) skin.ButtonBarBackground = make();
+            }
+            if(read("TabBackground") == null && (read("UseTabSkin") != null || read("UseAllTabsColor") != null)) {
+                skin.TabBackground = AreaBackground.FromOldTabSettings(
+                        (bool)old("UseAllTabsColor", typeof(bool), false),
+                        (Color)old("AllTabsColor", typeof(Color), Color.Empty),
+                        (int)old("AllTabsColorStyle", typeof(int), TabColors.StyleFadeUp),
+                        (bool)old("UseTabSkin", typeof(bool), false),
+                        (string)old("TabImageFile", typeof(string), ""),
+                        (Padding)old("TabSizeMargin", typeof(Padding), Padding.Empty));
+                skin.TabImageHasParts = skin.TabBackground.UsePicture;
             }
             if(read("ToolBarTextColor") != null && read("ToolBarTextHotColor") == null) {
                 skin.ToolBarTextHotColor = skin.ToolBarTextColor;
@@ -1304,12 +1325,11 @@ namespace QTTabBarLib {
             skin.OverlapPixels = QTUtility.ValidateMinMax(skin.OverlapPixels, 0, 20);
             skin.TabTextFont = skin.TabTextFont ?? Control.DefaultFont;
             skin.ColorMode = QTUtility.ValidateMinMax(skin.ColorMode, 0, 2);
-            skin.TabColorStyle = QTUtility.ValidateMinMax(skin.TabColorStyle, TabColors.StyleFull, TabColors.StyleFadeRight);
-            skin.AllTabsColorStyle = QTUtility.ValidateMinMax(skin.AllTabsColorStyle, TabColors.StyleFull, TabColors.StyleFadeRight);
-            if(skin.AllTabsColorStyle == TabColors.StyleCircle) skin.AllTabsColorStyle = TabColors.StyleFull;
+            skin.TabColorStyle = QTUtility.ValidateMinMax(skin.TabColorStyle, TabColors.StyleFull, TabColors.StyleFadeLeft);
+            skin.TabBackground = (skin.TabBackground ?? new AreaBackground()).Checked();
             skin.ActiveTabColorStrength = QTUtility.ValidateMinMax(skin.ActiveTabColorStrength, 0, 100);
-            skin.TabBarBackground = (skin.TabBarBackground ?? new BarBackground()).Checked();
-            skin.ButtonBarBackground = (skin.ButtonBarBackground ?? new BarBackground()).Checked();
+            skin.TabBarBackground = (skin.TabBarBackground ?? new AreaBackground()).Checked();
+            skin.ButtonBarBackground = (skin.ButtonBarBackground ?? new AreaBackground()).Checked();
             skin.ToolBarTextFont = skin.ToolBarTextFont ?? SystemFonts.MenuFont;
             skin.TabColors = skin.TabColors ?? TabColors.MakeDefault();
             skin.TabColors.RemoveAll(color => color == null);
@@ -1327,10 +1347,11 @@ namespace QTTabBarLib {
                 return p;
             };
             skin.TabContentMargin = validatePadding(skin.TabContentMargin);
-            skin.TabSizeMargin = validatePadding(skin.TabSizeMargin);
-            using(IDLWrapper wrapper = new IDLWrapper(skin.TabImageFile)) {
-                if(!wrapper.Available) skin.TabImageFile = "";
-            }
+            skin.FolderMenuIconFile = skin.FolderMenuIconFile ?? "";
+            skin.BackIconFile = skin.BackIconFile ?? "";
+            skin.ForwardIconFile = skin.ForwardIconFile ?? "";
+            skin.NewTabIconFile = skin.NewTabIconFile ?? "";
+            skin.NewWindowIconFile = skin.NewWindowIconFile ?? "";
             if(string.IsNullOrEmpty(skin.PlusButtonImageFile) || !File.Exists(skin.PlusButtonImageFile)) {
                 skin.PlusButtonImageFile = "";
             }
