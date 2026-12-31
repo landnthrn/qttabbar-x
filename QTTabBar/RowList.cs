@@ -145,8 +145,9 @@ namespace QTTabBarLib {
             pressed = null;
             onRelease = null;
             if(rows.Count == 0) return;
-            drag = new Drag(this, rows);
-            if(!drag.Start()) drag = null;
+            Drag started = drag = new Drag(this, rows);
+            // an error in here would close the whole window.
+            if(!started.Try(started.Start)) drag = null;
         }
 
         private void List_MouseUp(object sender, MouseButtonEventArgs e) {
@@ -167,8 +168,9 @@ namespace QTTabBarLib {
         protected Rect View {
             get {
                 DependencyObject part = FindChild<ItemsPresenter>(List);
-                while(part != null && !(part is ScrollContentPresenter)) part = VisualTreeHelper.GetParent(part);
-                return part == null ? new Rect(List.RenderSize) : AreaOf((FrameworkElement)part);
+                // a list that doesn't scroll itself must not find what scrolls the page around it.
+                while(part != null && part != List && !(part is ScrollContentPresenter)) part = VisualTreeHelper.GetParent(part);
+                return part == null || part == List ? new Rect(List.RenderSize) : AreaOf((FrameworkElement)part);
             }
         }
 
@@ -210,8 +212,20 @@ namespace QTTabBarLib {
                 timer = new DispatcherTimer(TimeSpan.FromMilliseconds(60), DispatcherPriority.Input, Tick, source.List.Dispatcher);
             }
 
-            // false if the button was already released.
-            public bool Start() {
+            // the drag ends when something goes wrong.
+            public bool Try(Action step) {
+                try {
+                    step();
+                }
+                catch(Exception ex) {
+                    QTUtility2.MakeErrorLog(ex, "dragging rows");
+                    End(false);
+                }
+                return !ended;
+            }
+
+            // ends right away if the button was already released.
+            public void Start() {
                 // before the list sees them: a ListBox lets go of the mouse when the button is released,
                 // which would cancel the drag.
                 source.List.PreviewMouseMove += Move;
@@ -219,10 +233,9 @@ namespace QTTabBarLib {
                 source.List.LostMouseCapture += Lost;
                 if(window != null) window.PreviewKeyDown += KeyDown;
                 if(!Mouse.Capture(source.List, CaptureMode.Element)) End(false);
-                if(ended) return false;
+                if(ended) return;
                 timer.Start();
                 Track();
-                return true;
             }
 
             private bool Copy {
@@ -251,23 +264,24 @@ namespace QTTabBarLib {
 
             private void Tick(object sender, EventArgs e) {
                 if(ended) return;
-                foreach(RowList target in source.Targets) {
-                    Point point = Mouse.GetPosition(target.List);
-                    if(point.X >= 0 && point.X <= target.List.ActualWidth) target.ScrollNear(point);
-                }
-                Track();
-                if(landing != null) landing.Target.Hover(landing);
+                Try(() => {
+                    foreach(RowList target in source.Targets) {
+                        Point point = Mouse.GetPosition(target.List);
+                        if(point.X >= 0 && point.X <= target.List.ActualWidth) target.ScrollNear(point);
+                    }
+                    Track();
+                    if(landing != null) landing.Target.Hover(landing);
+                });
             }
 
             private void Move(object sender, MouseEventArgs e) {
                 e.Handled = true;
-                Track();
+                Try(Track);
             }
 
             private void Up(object sender, MouseButtonEventArgs e) {
-                Track();
                 e.Handled = true;
-                End(true);
+                if(Try(Track)) Try(() => End(true));
             }
 
             private void Lost(object sender, MouseEventArgs e) {
@@ -278,7 +292,7 @@ namespace QTTabBarLib {
                 // the window would close with escape.
                 e.Handled = true;
                 if(e.Key == Key.Escape) End(false);
-                else Track();
+                else Try(Track);
             }
 
             private void End(bool drop) {
