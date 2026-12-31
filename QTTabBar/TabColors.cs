@@ -105,21 +105,20 @@ namespace QTTabBarLib {
 
         public static void Fill(Graphics g, Rectangle rect, Color color, int style) {
             if(rect.Width <= 0 || rect.Height <= 0 || color.A == 0) return;
-            if(!IsFade(style)) {
-                using(SolidBrush brush = new SolidBrush(color)) {
-                    g.FillRectangle(brush, rect);
-                }
-                return;
+            using(Brush brush = MakeBrush(rect, color, style)) {
+                g.FillRectangle(brush, rect);
             }
+        }
+
+        public static Brush MakeBrush(Rectangle rect, Color color, int style) {
+            if(!IsFade(style)) return new SolidBrush(color);
             bool vertical = style == StyleFadeUp || style == StyleFadeDown;
             bool colorLast = style == StyleFadeUp || style == StyleFadeRight;
             // one pixel bigger on both sides, or the brush starts over in the first or last line.
             Rectangle area = vertical ? Rectangle.Inflate(rect, 0, 1) : Rectangle.Inflate(rect, 1, 0);
             Color clear = Color.FromArgb(0, color);
-            using(LinearGradientBrush brush = new LinearGradientBrush(area, colorLast ? clear : color, colorLast ? color : clear,
-                    vertical ? LinearGradientMode.Vertical : LinearGradientMode.Horizontal)) {
-                g.FillRectangle(brush, rect);
-            }
+            return new LinearGradientBrush(area, colorLast ? clear : color, colorLast ? color : clear,
+                    vertical ? LinearGradientMode.Vertical : LinearGradientMode.Horizontal);
         }
 
         // how much of the color is at a place, from 0 to 1.

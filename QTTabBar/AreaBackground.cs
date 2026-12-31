@@ -209,22 +209,8 @@ namespace QTTabBarLib {
 
             // scale is for the edges that keep their size.
             public void PaintPicture(Graphics g, Rectangle rect, AreaBackground background, float scale) {
-                if(rect.Width <= 0 || rect.Height <= 0 || !HasPicture(background)) return;
-                if(scale != fittedScale) ClearFitted();
-                fittedScale = scale;
-                Bitmap bitmap;
-                if(!fitted.TryGetValue(rect.Size, out bitmap)) {
-                    const int most = 2000000;
-                    if(fittedPixels > most) ClearFitted();
-                    bitmap = new Bitmap(rect.Width, rect.Height, PixelFormat.Format32bppPArgb);
-                    using(Graphics graphics = Graphics.FromImage(bitmap)) {
-                        graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                        graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                        DrawPicture(graphics, new Rectangle(Point.Empty, rect.Size), picture, background, scale);
-                    }
-                    fitted.Add(rect.Size, bitmap);
-                    fittedPixels += rect.Width * rect.Height;
-                }
+                Bitmap bitmap = Fitted(rect.Size, background, background.PictureFile, scale);
+                if(bitmap == null) return;
                 GraphicsState state = g.Save();
                 g.InterpolationMode = InterpolationMode.NearestNeighbor;
                 g.PixelOffsetMode = PixelOffsetMode.Half;
@@ -232,12 +218,33 @@ namespace QTTabBarLib {
                 g.Restore(state);
             }
 
+            // the picture for an area of this size, or null. it belongs to the painter.
+            public Bitmap Fitted(Size size, AreaBackground background, string file, float scale) {
+                if(size.Width <= 0 || size.Height <= 0 || !HasPicture(background, file)) return null;
+                if(scale != fittedScale) ClearFitted();
+                fittedScale = scale;
+                Bitmap bitmap;
+                if(!fitted.TryGetValue(size, out bitmap)) {
+                    const int most = 2000000;
+                    if(fittedPixels > most) ClearFitted();
+                    bitmap = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
+                    using(Graphics graphics = Graphics.FromImage(bitmap)) {
+                        graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        DrawPicture(graphics, new Rectangle(Point.Empty, size), picture, background, scale);
+                    }
+                    fitted.Add(size, bitmap);
+                    fittedPixels += size.Width * size.Height;
+                }
+                return bitmap;
+            }
+
             // false if it's off or the file can't be used.
-            public bool HasPicture(AreaBackground background) {
-                if(!background.UsePicture) return false;
-                if(pictureFile != background.PictureFile) {
+            public bool HasPicture(AreaBackground background, string file) {
+                if(!background.UsePicture || string.IsNullOrEmpty(file)) return false;
+                if(pictureFile != file) {
                     Refresh();
-                    pictureFile = background.PictureFile;
+                    pictureFile = file;
                     try {
                         if(File.Exists(pictureFile)) picture = QTabControl.LoadBitmapWithoutLock(pictureFile);
                     }

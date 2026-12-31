@@ -636,10 +636,12 @@ namespace QTTabBarLib {
             public bool UseNewWindowIcon             { get; set; }
             public string NewWindowIconFile       { get; set; }
             public AreaBackground TabBackground  { get; set; }  // for tabs without a color of their own
-            public bool TabImageHasParts         { get; set; }  // for the active, inactive and hovered tab, below each other
+            public string TabActiveImageFile     { get; set; }  // instead of the one in TabBackground
+            public string TabHotImageFile        { get; set; }
+            // from older versions: a picture that has the active, inactive and hovered tab below each other.
+            public string TabImagePartsFile      { get; set; }
             public Padding TabContentMargin      { get; set; }
             public int OverlapPixels             { get; set; }
-            public bool HitTestTransparent       { get; set; }
             public int TabHeight                 { get; set; }
             public int TabMinWidth               { get; set; }
             public int TabMaxWidth               { get; set; }
@@ -663,7 +665,14 @@ namespace QTTabBarLib {
             public bool TabTextCentered          { get; set; }
             public AreaBackground TabBarBackground    { get; set; }
             public AreaBackground ButtonBarBackground { get; set; }
-            public bool OriginalTabLook          { get; set; }
+            public int TabStyle                  { get; set; }  // see TabStyles
+            public bool BoxesHighlight           { get; set; }
+            public bool RoundedTopsLines         { get; set; }
+            public bool RoundedTopsFlared        { get; set; }
+            public bool PillsRound               { get; set; }
+            public bool PillsOutline             { get; set; }
+            public bool UnderlineOnTop           { get; set; }
+            public bool UnderlineShort           { get; set; }
             public bool ScaleTabsForHighDpi      { get; set; }
             public int TabColorStyle             { get; set; }  // see TabColors
             public bool RememberTabColors        { get; set; }  // for the folder. otherwise a color belongs to its tab.
@@ -729,6 +738,13 @@ namespace QTTabBarLib {
                 LockIconImageOffsetX = 0;
                 LockIconImageOffsetY = 0;
                 TabBackground = new AreaBackground();
+                TabActiveImageFile = "";
+                TabHotImageFile = "";
+                TabImagePartsFile = "";
+                BoxesHighlight = true;
+                RoundedTopsLines = true;
+                RoundedTopsFlared = true;
+                PillsRound = true;
                 FolderMenuIconFile = "";
                 BackIconFile = "";
                 ForwardIconFile = "";
@@ -736,7 +752,6 @@ namespace QTTabBarLib {
                 NewWindowIconFile = "";
                 TabContentMargin = Padding.Empty; // ���ݱ�Ե
                 OverlapPixels = 0;  // 
-                HitTestTransparent = false;
                 TabHeight = 30;  // �߶�
                 TabMinWidth = 100;  // ��С����
                 TabMaxWidth = 200;  // ������
@@ -1290,7 +1305,10 @@ namespace QTTabBarLib {
                         (bool)old("UseTabSkin", typeof(bool), false),
                         (string)old("TabImageFile", typeof(string), ""),
                         (Padding)old("TabSizeMargin", typeof(Padding), Padding.Empty));
-                skin.TabImageHasParts = skin.TabBackground.UsePicture;
+                skin.TabImagePartsFile = skin.TabBackground.PictureFile;
+            }
+            if(read("TabStyle") == null && read("OriginalTabLook") != null) {
+                skin.BoxesHighlight = !(bool)old("OriginalTabLook", typeof(bool), false);
             }
             if(read("ToolBarTextColor") != null && read("ToolBarTextHotColor") == null) {
                 skin.ToolBarTextHotColor = skin.ToolBarTextColor;
@@ -1325,6 +1343,10 @@ namespace QTTabBarLib {
             skin.OverlapPixels = QTUtility.ValidateMinMax(skin.OverlapPixels, 0, 20);
             skin.TabTextFont = skin.TabTextFont ?? Control.DefaultFont;
             skin.ColorMode = QTUtility.ValidateMinMax(skin.ColorMode, 0, 2);
+            skin.TabStyle = QTUtility.ValidateMinMax(skin.TabStyle, TabStyles.Boxes, TabStyles.Underline);
+            skin.TabActiveImageFile = skin.TabActiveImageFile ?? "";
+            skin.TabHotImageFile = skin.TabHotImageFile ?? "";
+            skin.TabImagePartsFile = skin.TabImagePartsFile ?? "";
             skin.TabColorStyle = QTUtility.ValidateMinMax(skin.TabColorStyle, TabColors.StyleFull, TabColors.StyleFadeLeft);
             skin.TabBackground = (skin.TabBackground ?? new AreaBackground()).Checked();
             skin.ActiveTabColorStrength = QTUtility.ValidateMinMax(skin.ActiveTabColorStrength, 0, 100);

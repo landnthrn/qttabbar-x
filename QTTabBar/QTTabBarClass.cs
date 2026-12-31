@@ -1692,6 +1692,8 @@ namespace QTTabBarLib {
                 try {
                     Bitmap[] bitmapArray = new Bitmap[3];
                     using(Bitmap bitmap = new Bitmap(Config.Skin.TabBackground.PictureFile)) {
+                        // anything bigger is a normal picture, which would only be cut into pieces.
+                        if(bitmap.Height > 240 || bitmap.Height % 3 != 0) return null;
                         int height = bitmap.Height / 3;
                         bitmapArray[0] = bitmap.Clone(new Rectangle(0, 0, bitmap.Width, height), PixelFormat.Format32bppArgb);
                         bitmapArray[1] = bitmap.Clone(new Rectangle(0, height, bitmap.Width, height), PixelFormat.Format32bppArgb);
