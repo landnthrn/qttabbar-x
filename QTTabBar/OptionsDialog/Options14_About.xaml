@@ -29,6 +29,11 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="OptionsDialogResources.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="TextBlock">
+                <Setter Property="LineHeight" Value="20"/>
+                <Setter Property="Margin" Value="0,5"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -44,74 +49,58 @@
                 Content="{qt:Resx Key=Options_Page14_About, Index=0}"
                 Style="{StaticResource PageHeaderStyle}"/>
         </DockPanel>
-        <StackPanel
-            Margin="0,20,0,0"
-            Orientation="Vertical">
-            <StackPanel.Resources>
-                <Style TargetType="{x:Type Label}" BasedOn="{StaticResource {x:Type Label}}">
-                    <Setter Property="HorizontalAlignment" Value="Center"/>
-                    <Setter Property="Padding" Value="0"/>
-                </Style>
-                <Style TargetType="{x:Type StackPanel}">
-                    <Setter Property="HorizontalAlignment" Value="Center"/>
-                </Style>
-            </StackPanel.Resources>
-            <Label x:Name="lblVersion" Margin="0,6"/>
-            <Label x:Name="buildBy" Margin="0,6" Content="{qt:Resx Key=Options_Page14_About, Index=7}" qt:Resx.Param="indiff"/>
-            <StackPanel Margin="10">
-                <Label Content="Language by:" FontWeight="Bold"/>
-                <Label Content="{qt:Resx Key=Author, Index=0}" />
-            </StackPanel>
-            <Label Margin="0,6">
-                <Hyperlink x:Name="hypSite">
-                    <Run x:Name="runSite"/>
-                </Hyperlink>
-            </Label>
-            <Label
-                Content="{qt:Resx Key=Options_Page14_About, Index=1}"
-                qt:Resx.Param="Quizo"
-                Margin="10"/>
-            <StackPanel Margin="10">
-                <Label Content="{qt:Resx Key=Options_Page14_About, Index=2}" FontWeight="Bold"/>
-                <Label Content="Paul Accisano,Mokuzu Kawano,Jerome Doby,indiff"/>
-            </StackPanel>
-            <!--
-            <StackPanel Margin="10">
-                <Label Content="{qt:Resx Key=Options_Page14_About, Index=3}" FontWeight="Bold"/>
-                <Label Content="Mokuzu Kawano"/>
-                <Label Content="Jerome Doby"/>
-            </StackPanel>   -->
-            <StackPanel Margin="10">
-                <Label Content="{qt:Resx Key=Options_Page14_About, Index=4}" FontWeight="Bold"/>
-                <Label Content="Kemie Guaida,Lili"/>
-            </StackPanel>
-         
-            <StackPanel Margin="10">
-                <Label Content="{qt:Resx Key=Options_Page14_About, Index=5}"/>
-                <Image x:Name="imgPaypal"
-                    MouseUp="imgPaypal_MouseUp"
-                    Cursor="Hand"
-                    HorizontalAlignment="Center"
-                    Margin="10"
-                    Stretch="None"
-                    Source="{Binding Source={x:Static qt:Resources_Image.paypalBtn}, Converter={StaticResource BitmapToImageSourceConverter}}"/>
-            </StackPanel>
-
-			<!-- add by qwop start -->
-            <StackPanel Margin="10">
-                <Label Content="{qt:Resx Key=Options_Page14_About, Index=6}" FontWeight="Bold"/>
-                <Label Content="indiff(indiff@126.com QQ:531299332 交流群:157604022)"/>
-            </StackPanel>
-
-            <Label Margin="0,6">
-                <Hyperlink x:Name="qwopSite"  >
-                    <Run x:Name="runQwopSite"/>
-                </Hyperlink>
-            </Label>
-			<!-- add by qwop end -->
-            
-
-
+        <TextBlock x:Name="txtVersion"
+            FontSize="20"
+            FontWeight="SemiBold"/>
+        <TextBlock><Bold>Build by:</Bold><LineBreak/><Hyperlink NavigateUri="https://github.com/landnthrn">landnthrn</Hyperlink>, <Italic>forked from <Hyperlink NavigateUri="https://github.com/indiff">indiff</Hyperlink></Italic></TextBlock>
+        <TextBlock><Bold>Original Code by:</Bold><LineBreak/><Hyperlink NavigateUri="https://qttabbar.wikidot.com/">Quizo</Hyperlink></TextBlock>
+        <TextBlock><Bold>Lead Developers:</Bold><LineBreak/><Hyperlink NavigateUri="https://sourceforge.net/u/masamunexgp/profile/">Paul Accisano</Hyperlink>, <Hyperlink NavigateUri="https://sourceforge.net/u/kawanon/profile/">Mokuzu Kawano</Hyperlink>, <Hyperlink NavigateUri="https://sourceforge.net/u/jeromedoby/profile/">Jerome Doby</Hyperlink>, <Hyperlink NavigateUri="https://github.com/indiff">indiff</Hyperlink>, <Hyperlink NavigateUri="https://github.com/landnthrn">landnthrn</Hyperlink></TextBlock>
+        <TextBlock><Bold>Icons &amp; Graphics:</Bold><LineBreak/>Kemie Guaida<LineBreak/>Lili</TextBlock>
+        <TextBlock Margin="0,5,0,0"><Bold>Translations:</Bold></TextBlock>
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Margin="0,0,40,5"><Hyperlink NavigateUri="https://github.com/indiff">indiff</Hyperlink> (Chinese)<LineBreak/><Hyperlink NavigateUri="https://github.com/Leveltrauma">leveltrauma</Hyperlink> (German)<LineBreak/>Damián Roig (Spanish)<LineBreak/><Hyperlink NavigateUri="https://github.com/SaiyajinK">SaiyajinK</Hyperlink> (French)</TextBlock>
+            <TextBlock Margin="0,0,0,5"><Hyperlink NavigateUri="https://github.com/JNylson">JNylson</Hyperlink> (Portuguese)<LineBreak/><Hyperlink NavigateUri="https://github.com/AHOHNMYC">AHOHNMYC</Hyperlink> (Russian)<LineBreak/><Hyperlink NavigateUri="https://github.com/HarkTu">HarkTu</Hyperlink> (Turkish)</TextBlock>
         </StackPanel>
+        <TextBlock><Bold>Language Editor by:</Bold><LineBreak/><Hyperlink NavigateUri="https://github.com/indiff">indiff</Hyperlink></TextBlock>
+        <Label
+            Content="Project Lineage"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <DockPanel>
+            <TextBlock Text="1." Width="22"/>
+            <TextBlock><Bold><Hyperlink NavigateUri="https://qttabbar.wikidot.com/">QTTabBar</Hyperlink></Bold> by <Hyperlink NavigateUri="https://qttabbar.wikidot.com/">Quizo</Hyperlink><LineBreak/>The original.</TextBlock>
+        </DockPanel>
+        <DockPanel>
+            <TextBlock Text="2." Width="22"/>
+            <TextBlock><Bold><Hyperlink NavigateUri="https://sourceforge.net/projects/qttabbar/">QTTabBar, open source</Hyperlink></Bold> by <Hyperlink NavigateUri="https://sourceforge.net/u/masamunexgp/profile/">Paul Accisano</Hyperlink><LineBreak/>Made it open source, with <Hyperlink NavigateUri="https://sourceforge.net/u/kawanon/profile/">Mokuzu Kawano</Hyperlink> and <Hyperlink NavigateUri="https://sourceforge.net/u/jeromedoby/profile/">Jerome Doby</Hyperlink>.</TextBlock>
+        </DockPanel>
+        <DockPanel>
+            <TextBlock Text="3." Width="22"/>
+            <TextBlock><Bold><Hyperlink NavigateUri="https://github.com/indiff/qttabbar">QTTabBar on GitHub</Hyperlink></Bold> by <Hyperlink NavigateUri="https://github.com/indiff">indiff</Hyperlink><LineBreak/>Has kept it going since 2019.</TextBlock>
+        </DockPanel>
+        <DockPanel>
+            <TextBlock Text="4." Width="22"/>
+            <TextBlock><Bold><Hyperlink NavigateUri="https://github.com/niklas2233/qttabbar">QTTabBar for .NET Framework 4.8</Hyperlink></Bold> by <Hyperlink NavigateUri="https://github.com/niklas2233">niklas2233</Hyperlink><LineBreak/>Moved it to .NET Framework 4.8.</TextBlock>
+        </DockPanel>
+        <DockPanel>
+            <TextBlock Text="5." Width="22"/>
+            <TextBlock><Bold><Hyperlink NavigateUri="https://github.com/akaydev-coder/qttabbar_native_enhanced">QTTabBar Native Enhanced</Hyperlink></Bold> by <Hyperlink NavigateUri="https://github.com/akaydev-coder">Akay Devel Coder</Hyperlink><LineBreak/>All changes up to 2026/08/23 are included in this fork.</TextBlock>
+        </DockPanel>
+        <DockPanel>
+            <TextBlock Text="6." Width="22"/>
+            <TextBlock><Bold><Hyperlink NavigateUri="https://github.com/landnthrn/qttabbar-x">QTTabBar-X</Hyperlink></Bold> by <Hyperlink NavigateUri="https://github.com/landnthrn">landnthrn</Hyperlink><LineBreak/>Modernized UX and UI, the new Tab Manager plugin, and many improvements, additions, and fixes.</TextBlock>
+        </DockPanel>
+        <Label
+            Content="Third-Party"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <TextBlock><Bold><Hyperlink NavigateUri="https://github.com/TsudaKageyu/minhook">MinHook</Hyperlink></Bold> by <Hyperlink NavigateUri="https://github.com/TsudaKageyu">Tsuda Kageyu</Hyperlink><LineBreak/>Lets QTTabBar hook into Explorer.</TextBlock>
+        <TextBlock><Bold><Hyperlink NavigateUri="https://github.com/Maplespe/explorerTool">ExplorerBgTool</Hyperlink></Bold> by <Hyperlink NavigateUri="https://github.com/Maplespe">Maplespe</Hyperlink><LineBreak/>Inspired the custom background image for Explorer windows.</TextBlock>
+        <Label
+            Content="Support"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <TextBlock>This build is forked from another developers build, whom has donating available:<LineBreak/><Bold><Hyperlink NavigateUri="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&amp;hosted_button_id=7YNCVL5P9ZDY8">Donate to indiff</Hyperlink></Bold></TextBlock>
+        <Label
+            Content="License"
+            Style="{StaticResource SectionHeaderStyle}"/>
+        <TextBlock>Free software under the <Hyperlink NavigateUri="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</Hyperlink>. Copyright (C) 2007-2021 Quizo, Paul Accisano, and later contributors.</TextBlock>
     </StackPanel>
 </qt:OptionsDialogTab>
