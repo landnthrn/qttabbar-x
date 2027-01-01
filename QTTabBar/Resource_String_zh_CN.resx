@@ -330,4 +330,10 @@
 当前设置会先保存到：
 {0};此文件中没有 QTTabBar 设置。;无法导入设置。</value>
   </data>
+  <data name="Options_WindowOthers" xml:space="preserve">
+    <value>其他;自动挂钩（可以关闭，无背景图片，需重启资源管理器）;在每个资源管理器窗口中启用 QTTabBar（实验性，对新窗口生效）;导航失败时显示消息框;捕获选中项（微信/QQ/钉钉）</value>
+  </data>
+  <data name="Options_FileTypes" xml:space="preserve">
+    <value>图片文件类型;视频文件类型</value>
+  </data>
 </root>

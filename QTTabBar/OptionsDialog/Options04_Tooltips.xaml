@@ -240,13 +240,13 @@
                 Margin="2,0"
                 FontWeight="Bold"/>
             <Label
-                Content="Image filetypes"
+                Content="{qt:Resx Key=Options_FileTypes, Index=0}"
                 Padding="0"
                 Margin="2,0"
                 FontWeight="Bold"
                 Grid.Column="2"/>
             <Label
-                Content="Video filetypes"
+                Content="{qt:Resx Key=Options_FileTypes, Index=1}"
                 Padding="0"
                 Margin="2,0"
                 FontWeight="Bold"

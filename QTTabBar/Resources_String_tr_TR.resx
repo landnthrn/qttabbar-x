@@ -340,4 +340,10 @@ Lütfen 432 x 40 px resim dosyası seçin.;Arama sonuçları;kısayol;Dosya seç
 Geçerli ayarlar önce şuraya kaydedilir:
 {0};Bu dosyada QTTabBar ayarı yok.;Ayarlar içe aktarılamadı.</value>
   </data>
+  <data name="Options_WindowOthers" xml:space="preserve">
+    <value>Diğer;Otomatik kanca (kapatılabilir, arka plan resmi yok, Gezgin yeniden başlatılmalı);QTTabBar her Gezgin penceresinde etkinleştirilsin (deneysel, yeni pencereler için);Gezinme başarısız olduğunda ileti göster;Seçimi yakala (WeChat/QQ/DingDing)</value>
+  </data>
+  <data name="Options_FileTypes" xml:space="preserve">
+    <value>Resim dosyası türleri;Video dosyası türleri</value>
+  </data>
 </root>

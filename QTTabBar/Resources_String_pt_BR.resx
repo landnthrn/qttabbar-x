@@ -340,4 +340,10 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
 As configurações atuais são salvas antes em:
 {0};Não há configurações do QTTabBar neste arquivo.;Não foi possível importar as configurações.</value>
   </data>
+  <data name="Options_WindowOthers" xml:space="preserve">
+    <value>Outros;Hook automático (pode ser desativado, sem imagem de fundo, requer reiniciar o Explorer);Ativar o QTTabBar em todas as janelas do Explorer (experimental, para novas janelas);Mostrar uma mensagem quando a navegação falhar;Capturar a seleção (WeChat/QQ/DingDing)</value>
+  </data>
+  <data name="Options_FileTypes" xml:space="preserve">
+    <value>Tipos de arquivo de imagem;Tipos de arquivo de vídeo</value>
+  </data>
 </root>

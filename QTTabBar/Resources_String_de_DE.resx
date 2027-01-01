@@ -337,4 +337,10 @@ Bitte geben Sie eine 432 x 40 px große Bilddatei an.;Suchergebnisse in;Verknüp
 Die aktuellen Einstellungen werden vorher gespeichert:
 {0};In dieser Datei sind keine QTTabBar-Einstellungen.;Die Einstellungen konnten nicht importiert werden.</value>
   </data>
+  <data name="Options_WindowOthers" xml:space="preserve">
+    <value>Sonstiges;Automatischer Hook (kann ausgeschaltet werden, kein Hintergrundbild, Neustart des Explorers nötig);QTTabBar in jedem Explorer-Fenster aktivieren (experimentell, für neue Fenster);Meldung anzeigen, wenn die Navigation fehlschlägt;Auswahl übernehmen (WeChat/QQ/DingDing)</value>
+  </data>
+  <data name="Options_FileTypes" xml:space="preserve">
+    <value>Bild-Dateitypen;Video-Dateitypen</value>
+  </data>
 </root>

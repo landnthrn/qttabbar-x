@@ -340,4 +340,10 @@ Veuillez préciser 432 x 40 px fichier d'image.;Résultats de la recherche dans;
 Les paramètres actuels sont d'abord enregistrés dans :
 {0};Il n'y a pas de paramètres QTTabBar dans ce fichier.;Les paramètres n'ont pas pu être importés.</value>
   </data>
+  <data name="Options_WindowOthers" xml:space="preserve">
+    <value>Autres;Hook automatique (désactivable, sans image d'arrière-plan, redémarrage de l'Explorateur requis);Activer QTTabBar dans chaque fenêtre de l'Explorateur (expérimental, pour les nouvelles fenêtres);Afficher un message quand la navigation échoue;Capturer la sélection (WeChat/QQ/DingDing)</value>
+  </data>
+  <data name="Options_FileTypes" xml:space="preserve">
+    <value>Types de fichiers d'image;Types de fichiers vidéo</value>
+  </data>
 </root>

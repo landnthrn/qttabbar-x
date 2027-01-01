@@ -329,4 +329,10 @@
 The current settings are saved first, to:
 {0};There are no QTTabBar settings in this file.;The settings couldn't be imported.</value>
   </data>
+  <data name="Options_WindowOthers" xml:space="preserve">
+    <value>Others;Auto Hook(You can close it, No bg image,Must restart Explorer);Enable QTTabBar on every Explorer window (experimental, for new windows);Show Fail Nav Message Box;Capture Selection(WeChat/QQ/DingDing)</value>
+  </data>
+  <data name="Options_FileTypes" xml:space="preserve">
+    <value>Image filetypes;Video filetypes</value>
+  </data>
 </root>
