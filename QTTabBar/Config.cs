@@ -1089,50 +1089,14 @@ namespace QTTabBarLib {
                 UseLangFile = false;
                 LangFile = "";
                 PluginLangFiles = new string[0];
-                // WorkingConfig.lang.BuiltInLangSelectedIndex;
-                // modify by qwop  at http://q.cnblogs.com/q/14857/  // en-US
-                var uiCulture = System.Globalization.CultureInfo.InstalledUICulture.Name;
-                var lUiCulture = uiCulture.ToLower();
-                if (uiCulture.Equals("zh-CN") || lUiCulture.Equals("zh") || lUiCulture.Equals("cn"))
-                {
-                    BuiltInLangSelectedIndex = 1;
-                    BuiltInLang = "��������";
-                }
-                else if (uiCulture.Equals("de_DE") || lUiCulture.Equals("de"))
-                {
-                    BuiltInLangSelectedIndex = 2;
-                    BuiltInLang = "German";
-                }
-                else if (uiCulture.Equals("pt_BR") || lUiCulture.Equals("br") ||  lUiCulture.Equals("pt"))
-                {
-                    BuiltInLangSelectedIndex = 3;
-                    BuiltInLang = "Brazil";
-                }
-                else if (uiCulture.Equals("es_ES") || lUiCulture.Equals("es") )
-                {
-                    BuiltInLangSelectedIndex = 4;
-                    BuiltInLang = "Spanish";
-                }
-                else if (uiCulture.Equals("fr_FR") || lUiCulture.Equals("fr"))
-                {
-                    BuiltInLangSelectedIndex = 5;
-                    BuiltInLang = "French";
-                }
-                else if (uiCulture.Equals("tr_TR") || lUiCulture.Equals("tr"))
-                {
-                    BuiltInLangSelectedIndex = 6;
-                    BuiltInLang = "Turkish";
-                }
-                else if (uiCulture.Equals("ru_RU") || lUiCulture.Equals("ru"))
-                {  // Сд�ж϶���˹
-                    BuiltInLangSelectedIndex = 7;
-                    BuiltInLang = "Russian";
-                }
-                else {
-                    BuiltInLangSelectedIndex = 0;
-                    BuiltInLang = "English";
-                }
-              //  BuiltInLangSelectedIndex = 0;// English version
+                BuiltInLangSelectedIndex = LanguageOf(System.Globalization.CultureInfo.InstalledUICulture.Name);
+                BuiltInLang = new[] { "English", "Chinese", "German", "Brazil", "Spanish", "French", "Turkish", "Russian" }[BuiltInLangSelectedIndex];
+            }
+
+            // the built-in language for one of windows, like "de-AT". 0 is english.
+            public static int LanguageOf(string culture) {
+                if(culture == "zh-CN") return 1;
+                return Math.Max(Array.IndexOf(new[] { "en", null, "de", "pt", "es", "fr", "tr", "ru" }, culture.Split('-')[0].ToLowerInvariant()), 0);
             }
         }
 
