@@ -75,8 +75,7 @@
             <MsiPackage Id="QTTabBarInstaller"
                         SourceFile="bin\Release\en-US\QTTabBar Setup.msi"
                         Vital="yes"
-                        DisplayInternalUI="no"
-                        MsiProperties="REBOOT=ReallySuppress" />
+                        DisplayInternalUI="no" />
         </Chain>
     </Bundle>
 </Wix>
