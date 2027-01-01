@@ -21,7 +21,6 @@ using System.Text;
 using QTPlugin;
 using QTPlugin.Interop;
 using System.Windows.Forms;
-using System.Globalization;
 using Microsoft.Win32;
 
 namespace QuizoPlugins {
@@ -179,68 +178,5 @@ namespace QuizoPlugins {
 
 	}
 
-	sealed class Localizer : LocalizedStringProvider
-	{
-        private bool fJa; 
-        private bool fZh;
-
-		public Localizer()
-		{
-			fJa = CultureInfo.CurrentCulture.Name == "ja-JP";
-            fZh = CultureInfo.CurrentCulture.Parent.Name == "zh-CHS";
-		}
-
-		public override string Name
-		{
-			get
-			{
-                if (fZh) return "鼠标悬浮激活";
-				return fJa ? "マウスホバーでタブを選択" : "Activate By MouseHover";
-			}
-		}
-
-		public override string Author
-		{
-			get
-			{
-                if (fZh) return "indiff";
-				return "indiff";
-			}
-		}
-
-		public override string Description
-		{
-			get
-			{
-                if (fZh) return "鼠标悬浮激活可以设置一个延时时间.";
-				return fJa ? "マウスカーソルをタブの上に置くだけで、そのタブを選択できるようになります。ウェイト時間設定可。" : "Activate a tab by mouse-hover. To set delay time, press Option. ";
-			}
-		}
-
-        /*
-		public override DateTime LastUpdate
-		{
-			get
-			{
-				return new DateTime( 2021, 04, 28 );
-			}
-		}
-
-		public override string SupportURL
-		{
-			get
-			{
-				return "https://github.com/indiff/QTTabbar";
-			}
-		}*/
-
-		public override void SetKey( int iKey )
-		{
-		}
-
-
-
         #endregion
-
-    }
 }

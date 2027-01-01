@@ -1189,7 +1189,7 @@ namespace QTTabBarLib {
 
         internal static string DefaultNewFileName()
         {
-            return isChinese() ? "�½��ı��ĵ�" : "newDocument";
+            return isChinese() ? "\u65b0\u5efa\u6587\u672c\u6587\u6863" : "newDocument";
         }
 
 

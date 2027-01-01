@@ -353,7 +353,7 @@ namespace QTTabBarLib {
             {
                 DateTime oldTime = dateTime;
                 dateTime = DateTime.Now;
-                useTime = "" + ((dateTime - oldTime).TotalMilliseconds) + "����";
+                useTime = "" + ((dateTime - oldTime).TotalMilliseconds) + " ms";
             }
             else
             {
@@ -386,7 +386,7 @@ namespace QTTabBarLib {
                     var oldTime = dictTime[cThreadId];
                     if (null != oldTime)
                     {
-                        useTime = "" + ((DateTime.Now - oldTime).TotalMilliseconds) + "����";
+                        useTime = "" + ((DateTime.Now - oldTime).TotalMilliseconds) + " ms";
                         dictTime[cThreadId] = DateTime.Now;
                     }
                 }
@@ -478,15 +478,15 @@ namespace QTTabBarLib {
                 string path = Path.Combine(appdataQT, "QTTabBarException.log");
                 var line = new StringBuilder();
                 line.AppendLine(DateTime.Now.ToString());
-                line.AppendLine(".NET �汾: " + Environment.Version);
-                line.AppendLine("����ϵͳ�汾: " + Environment.OSVersion.Version + 
+                line.AppendLine(".NET version: " + Environment.Version);
+                line.AppendLine("Windows version: " + Environment.OSVersion.Version + 
                                 " Major: " + Environment.OSVersion.Version.Major +
-                                " ����: " + getEnv()
+                                " Environment: " + getEnv()
                                 );
-                line.AppendLine("QT �汾: " + MakeVersionString());
+                line.AppendLine("QT version: " + MakeVersionString());
                 if (!String.IsNullOrEmpty(optional))
                 {
-                    line.AppendLine("������Ϣ: " + optional);
+                    line.AppendLine("Details: " + optional);
                 }
                 if (ex == null)
                 {
