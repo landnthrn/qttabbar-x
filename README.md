@@ -1,100 +1,106 @@
-# QTTabBar Native Enhanced
+- [QTTabBar Document](https://www.yuque.com/indiff/qttabbar/zqtdig)
+- [汉化GitHub modify by indiff](https://openuserjs.org/scripts/indiff/GitHub_%E6%B1%89%E5%8C%96%E6%8F%92%E4%BB%B6_(indiff)%E4%BF%AE%E6%94%B9)
+- [Generate chm db document(Support Group By Module) modify by indiff](https://github.com/indiff/DBCHM)
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.txt)
-[![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet-framework/net48)
-[![Release](https://img.shields.io/github/v/release/akaydev-coder/qttabbar_native_enhanced)](https://github.com/akaydev-coder/qttabbar_native_enhanced/releases/latest)
+[![Download sf qttabbar2](https://img.shields.io/sourceforge/dt/qttabbar2.svg)](https://sourceforge.net/projects/qttabbar2/files)
+[![GitHub all releases](https://img.shields.io/github/downloads/indiff/qttabbar/total)](https://github.com/indiff/qttabbar/releases)
+[![Github Stars](https://img.shields.io/github/stars/indiff/qttabbar?logo=github)](https://github.com/indiff/qttabbar)
+[![Gitee Stars](https://gitee.com/qwop/qttabbar/badge/star.svg)](https://gitee.com/qwop/qttabbar)
+[![.NET Framework 4.8](https://img.shields.io/badge/.NET-4.8-blue.svg)](https://dotnet.microsoft.com/download/dotnet-framework/net48)
 
-An enhanced native/managed QTTabBar fork for the classic Windows Explorer interface. This project consolidates work from several QTTabBar code lines and adds a stability-focused native integration for Windows 10.
+QTTabBar adds tabbed browsing and other enhancements to Windows Explorer. updated for .NET 4.8 and modern Windows.
 
-## Stable release
 
-Current version: **1.6.5.0 Stable**
+![qttabbar2](https://user-images.githubusercontent.com/501276/131287626-fe8f1fdd-a894-43f8-9620-b7145d70936d.gif)
 
-Download the installer from [GitHub Releases](https://github.com/akaydev-coder/qttabbar_native_enhanced/releases/latest).
+1. Qttabbar domestic optimized version is based on sf.net/projects/qttabbar/ (2012-06-17). The original author of this version has not released it. I don't know why. Adding some Chinese features is mainly for the convenience of domestic users; in addition, the capture window of quizo official website maintained by Japanese authors is not used to all the time, so this version retains the easy-to-use function of capture window.
+2. Qttabbar is a small tool that allows you to use tab multi label function in Windows Explorer. Since then, there are no windows folder and awesome folder preview functions, which greatly improves the efficiency of your work. It's like IE 7, and it's like Firefox and opera. Qttabbar also provides some plug-ins, such as file operation tool, tree directory, display status bar and so on.
+3. [Install qttabbar Windows11](https://github.com/indiff/qttabbar/wiki/Windows11%E5%AE%89%E8%A3%85qttabbar)
+4. [Dark Mode for Windows11](https://github.com/StickySli/qttabbar-dark-mode-skin)
+- [GitHub Mirror](https://indiff.github.io/qttabbar)
+- [Gitee Mirror](https://gitee.com/qwop/qttabbar)
+- [SourceForge Mirror](https://sourceforge.net/projects/qttabbar2/)
+## Changes
 
-## Highlights
+See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 
-- Native/managed hybrid Explorer integration on .NET Framework 4.8
-- Title bar extension: the title bar's background can reach down behind the tabs and bars
-- Custom tab skin and custom new-tab button images
-- Restored and stabilized **QT Command Bar (vertical)** / Versatile Bar
-- Fixed-width vertical bar with application shortcuts and separators
-- Per-tab taskbar thumbnails and full-size DWM live previews
-- Taskbar thumbnail activation and close-button support
-- Explorer background images configured through `C:\ProgramData\QTTabBar\config.ini`
-- Background renderer owned by the stable native bridge; the legacy hook DLL remains unloaded by default
-- Stable options dialog lifecycle and runtime settings refresh
-- Explorer registration, toolbar persistence, focus and Win+E capture fixes
+## Download
 
-## Supported environment
-
-- Windows 10 x64 with the classic Explorer command-bar interface
-- .NET Framework 4.8
-
-Windows 11 may require a classic Explorer restoration solution. Test changes in a VM before installing them on a primary workstation.
+* [qttabbar Latest version](https://github.com/indiff/qttabbar/releases)
+* [qttabbar Chinese mirror](https://gitee.com/qwop/qttabbar/releases)
+* [![Download qttabbar2](https://a.fsdn.com/con/app/sf-download-button)](https://sourceforge.net/projects/qttabbar2/files/latest/download)
 
 ## Installation
 
-1. Download `QTTabBar Setup - 1.6.5.0 Stable.exe` from the latest release.
-2. Run the installer as an administrator.
-3. Restart Windows when requested.
-4. In Explorer, enable **QTTabBar** under **View > Toolbars**.
-5. Optionally enable **QT Command Bar (vertical)** under **View > Explorer Bar**.
+1. Run `QTTabBar Setup.exe` — it will install .NET Framework 4.8 automatically if not present
+2. After installation, open a File Explorer window
+3. Activate QTTabBar — the steps differ by Windows version (see below)
+
+### Activating on Windows 10
+
+Explorer still has a classic toolbar, so enable the bands the normal way: right-click an empty part of the toolbar area (or use **View → Options**) and tick **QTTabBar** and **QT ButtonBar**. This gives the full experience, including QTTabBar's own tab bar.
+
+### Activating on Windows 11
+
+Windows 11 removed the classic Explorer toolbar, so there's no toolbar menu to enable QTTabBar through. Instead, turn on the auto-attach option:
+
+1. Right-click an empty area inside any folder and choose **QTTabBar Options**.
+2. On the **Window** tab, tick **“Enable QTTabBar on every Explorer window (experimental, must restart Explorer)”**.
+3. Click **OK**, then restart Explorer — either sign out and back in, or open Task Manager, find **Windows Explorer**, and click **Restart**.
+
+![QTTabBar Options — Enable QTTabBar on every Explorer window](docs/images/win11-enable-on-every-window.png)
+
+On Windows 11, QTTabBar works alongside Explorer's own native tabs rather than showing its own tab bar. Once enabled you get:
+
+- **Double-click** an empty area of a folder to go up one level
+- **Hover previews** of text files and photos/media files
 
 Error logs are written to `%APPDATA%\QTTabBar\QTTabBarException.log`.
 
-## Explorer background
+## Build
 
-The installer creates `C:\ProgramData\QTTabBar\config.ini` and a default `libai.png` image. The background renderer runs directly inside `QTTabBarNative.dll`; it does not load the legacy `QTHookLib` in background-only mode. Images are decoded through Windows Imaging Component into premultiplied `32bppPBGRA` surfaces before only the required `dui70.dll` import slots are patched.
+**Requirements:**
+- Visual Studio 2022
+- [WiX Toolset v3.14](https://github.com/wixtoolset/wix3/releases) (command-line tools)
+- [NotifyPropertyWeaver](https://github.com/SimonCropp/NotifyPropertyWeaver) (included in `Tools\`)
 
-```ini
-[hook]
-enabled=false
-
-[image]
-enabled=true
-random=false
-folder=Image
-custom=false
-posType=3
-imgAlpha=255
-imgPath=%ProgramData%\QTTabBar\libai.png
-```
-
-`posType` values: `0` top-left, `1` top-right, `2` bottom-left, `3` bottom-right, `4` centered, `5` stretch, `6` zoom-fill.
-
-Place additional PNG/BMP/JPG/JPEG files in the configured `folder`. With `custom=true`, a section named after an Explorer path can select one of those files:
-
-```ini
-[C:\Users\Public\Pictures]
-img=example.png
-```
-
-Hold Escape while Explorer starts to bypass background initialization for recovery.
-
-## Building
-
-Requirements:
-
-- Visual Studio 2022 Build Tools 17.14.37411.7
-- MSVC/ATL 14.44.35207
-- Windows SDK 10.0.19041.0
-- .NET Framework 4.8 SDK and targeting pack
-- WiX Toolset 3.14.1.8722
-
-The pinned versions and VC++ redistributable hashes live in `Build\Toolchain.psd1`. `Build\Test-BuildEnvironment.ps1` fails early when the machine differs from that baseline. The bundle stages the verified x86 and x64 redistributables from Visual Studio without committing Microsoft binaries to the repository.
+**Day-to-day code changes** (no installer needed):
 
 ```powershell
-.\Build\Test-BuildEnvironment.ps1
-.\build_release.ps1
+msbuild QTTabBar\QTTabBar.csproj /p:Configuration=Release /p:SolutionDir="$pwd\\"
 ```
 
-## Project lineage and credits
+**Cutting a versioned release installer:**
 
-QTTabBar Native Enhanced exists because of the work of QTTabBar's original creator and later open-source maintainers. See [CREDITS.md](CREDITS.md) for the current attribution list and upstream links.
+```powershell
+.\Installer\Build-Installer.ps1 -Version 1.5.6.4
+```
 
-Major integration, debugging and implementation assistance for this enhanced edition was provided by **OpenAI Codex**, directed and extensively tested by **Akay Devel Coder**.
+This is the *only* place the version number needs to be typed — the script stamps it into `AssemblyInfo.cs`, `Installer.wxs`, and `Bundle.wxs`, then builds the DLL, MSI, and bootstrapper. (`QTUtility.CurrentVersion`, shown in the About tab, reads the version from the built assembly at runtime instead of being hardcoded separately.)
 
-## License
+Output: `Installer\bin\Release\QTTabBar Setup <version>.exe` (bootstrapper with embedded MSI)
 
-This project is distributed under the [GNU General Public License v3.0](LICENSE.txt). Existing copyright and attribution notices in inherited source files remain in effect.
+# QQ Group
+* Group: [157604022](https://qm.qq.com/cgi-bin/qm/qr?k=fPZlN22xK_Y7NU60ZGMm8gIjH_u_8PVE&jump_from=webapi)
+* Group2: [963211351](https://jq.qq.com/?_wv=1027&k=VCPD2zLH)
+
+## Thanks
+
+* [Original author Quizo](https://twitter.com/QTTabBar)
+* [indiff](https://github.com/indiff/qttabbar) — upstream fork maintainer
+* [SF Version Author](https://sourceforge.net/u/masamunexgp/profile)
+* [Donation List](https://github.com/indiff/qttabbar/wiki/Thanks-%E9%B8%A3%E8%B0%A2%E6%8D%90%E5%8A%A9)
+* [Donation](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=7YNCVL5P9ZDY8)
+* Recruit volunteers for a long time and send an email to indiff@126.com Or add wechat adgmtt
+# Thanks for free JetBrains Open Source license
+
+<a href="https://www.jetbrains.com/?from=QtTabBar" target="_blank">
+<img src="https://user-images.githubusercontent.com/501276/128459507-b98484a4-f20d-4224-80e3-d16886ea9365.png" height="200"/></a>
+
+# Wechat Group
+<table>
+    <tr>
+        <td>Invitation to wechat group</td>
+        <td><img src="https://user-images.githubusercontent.com/501276/141719517-a6f28c27-3d8b-4b35-87f3-0c326789745e.jpg" width="120"/></td>
+    </tr>
+</table>
