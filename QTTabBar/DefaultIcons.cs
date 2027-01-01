@@ -20,18 +20,12 @@ namespace QTTabBarLib {
             g.Restore(state);
         }
 
-        // a folder with two folders in it.
-        public static void DrawFolderTree(Graphics g, Rectangle rect, bool pressed) {
+        // three lines, for the menu with the contents of a folder.
+        public static void DrawList(Graphics g, Rectangle rect, bool pressed) {
             Color color = pressed ? QTUtility.InNightMode ? Color.White : Color.Black : Gray;
             GraphicsState state = Begin(g, rect);
-            // whole numbers, so nothing gets blurry at the usual size.
-            using(SolidBrush brush = new SolidBrush(color)) {
-                g.FillRectangle(brush, 1, 1, 5, 4);
-                g.FillRectangle(brush, 3, 5, 1, 7);
-                g.FillRectangle(brush, 4, 6, 4, 1);
-                g.FillRectangle(brush, 4, 11, 4, 1);
-                g.FillRectangle(brush, 8, 5, 6, 4);
-                g.FillRectangle(brush, 8, 10, 6, 4);
+            using(Pen pen = MakePen(color, 1.5f)) {
+                for(float y = 3.5f; y < 12; y += 4) g.DrawLine(pen, 3, y, 12, y);
             }
             g.Restore(state);
         }

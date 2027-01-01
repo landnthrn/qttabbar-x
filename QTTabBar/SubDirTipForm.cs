@@ -1317,7 +1317,7 @@ namespace QTTabBarLib {
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                     if(custom != null) g.DrawImage(custom, icon);
-                    else DefaultIcons.DrawFolderTree(g, icon, pressed);
+                    else DefaultIcons.DrawList(g, icon, pressed);
                 }
                 return picture;
             }
