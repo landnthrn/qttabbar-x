@@ -1150,7 +1150,7 @@
             Content="{Binding Path=ButtonBarBackground}"
             ContentTemplate="{StaticResource BackgroundTemplate}"
             Focusable="False"/>
-        <StackPanel x:Name="pnlBackgroundPicture">
+        <StackPanel>
             <Label
                 Content="{qt:Resx Key=Options_BackgroundPicture, Index=0}"
                 Style="{StaticResource SectionHeaderStyle}"/>
@@ -1171,7 +1171,7 @@
                 </Grid.RowDefinitions>
                 <CheckBox x:Name="chkBackgroundPicture"
                     Content="{qt:Resx Key=Options_BackgroundPicture, Index=1}"
-                    IsChecked="{Binding Path=Enabled}"
+                    IsChecked="{Binding Path=UseBackgroundPicture}"
                     Margin="0,0,15,0"
                     VerticalAlignment="Center"/>
                 <qt:FileFolderEntryBox
@@ -1180,11 +1180,11 @@
                     Grid.Column="1"
                     IsEnabled="{Binding Path=IsChecked, ElementName=chkBackgroundPicture}"
                     Margin="0,2"
-                    SelectedPath="{Binding Path=PictureFile}"/>
+                    SelectedPath="{Binding Path=BackgroundPictureFile}"/>
                 <CheckBox x:Name="chkRandomPicture"
                     Content="{qt:Resx Key=Options_BackgroundPicture, Index=11}"
                     Grid.Row="1"
-                    IsChecked="{Binding Path=Random}"
+                    IsChecked="{Binding Path=CycleBackgroundPictures}"
                     IsEnabled="{Binding Path=IsChecked, ElementName=chkBackgroundPicture}"
                     Margin="0,0,15,0"
                     VerticalAlignment="Center"/>
@@ -1193,7 +1193,7 @@
                     Grid.Column="1"
                     Grid.Row="1"
                     Margin="0,2"
-                    SelectedPath="{Binding Path=Folder}">
+                    SelectedPath="{Binding Path=BackgroundPictureFolder}">
                     <qt:FileFolderEntryBox.IsEnabled>
                         <MultiBinding Converter="{StaticResource LogicalAndMultiConverter}" Mode="OneWay">
                             <Binding Path="IsChecked" ElementName="chkBackgroundPicture"/>
@@ -1211,7 +1211,7 @@
                     HorizontalAlignment="Left"
                     IsEnabled="{Binding Path=IsChecked, ElementName=chkBackgroundPicture}"
                     MinWidth="220"
-                    SelectedIndex="{Binding Path=Position}">
+                    SelectedIndex="{Binding Path=BackgroundPicturePosition}">
                     <ComboBoxItem Content="{qt:Resx Key=Options_BackgroundPicture, Index=3}"/>
                     <ComboBoxItem Content="{qt:Resx Key=Options_BackgroundPicture, Index=4}"/>
                     <ComboBoxItem Content="{qt:Resx Key=Options_BackgroundPicture, Index=5}"/>
@@ -1232,7 +1232,7 @@
                     Margin="0,6,0,0"
                     Max="100"
                     Min="1"
-                    Value="{Binding Path=Opacity}"/>
+                    Value="{Binding Path=BackgroundPictureOpacity}"/>
             </Grid>
         </StackPanel>
         <Label

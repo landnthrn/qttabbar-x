@@ -28,7 +28,7 @@
     <Compile Include="..\QTTabBar\PathShortener.cs" Link="PathShortener.cs" />
     <Compile Include="..\QTTabBar\RestoredTabs.cs" Link="RestoredTabs.cs" />
     <Compile Include="..\QTTabBar\MovedTabs.cs" Link="MovedTabs.cs" />
-    <Compile Include="..\QTTabBar\BackgroundPicture.cs" Link="BackgroundPicture.cs" />
+    <Compile Include="..\QTTabBar\OldBackgroundPicture.cs" Link="OldBackgroundPicture.cs" />
     <Compile Include="..\QTTabBar\BatchRename.cs" Link="BatchRename.cs" />
   </ItemGroup>
 </Project>

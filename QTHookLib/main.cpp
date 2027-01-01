@@ -265,17 +265,6 @@ void ClearBackgroundImages()
 
 #pragma endregion
 
-// 获取 DLL 文件的目录
-std::wstring GetCurDllDir()
-{
-	wchar_t sPath[MAX_PATH];
-	GetModuleFileNameW(g_hModule, sPath, MAX_PATH);
-	std::wstring path = sPath;
-	path = path.substr(0, path.rfind(L"\\"));
-	return path;
-}
-
-
 // 判断文件是否存在
 bool FileIsExist(std::wstring FilePath)
 {
@@ -288,18 +277,6 @@ bool FileIsExist(std::wstring FilePath)
 	}
 	return false;
 }
-// 获取 INI 的配置内容
-std::wstring GetIniString(std::wstring FilePath, std::wstring AppName, std::wstring KeyName)
-{
-	if (FileIsExist(FilePath)) {
-		std::vector<wchar_t> data(32768, L'\0');
-		DWORD length = GetPrivateProfileStringW(AppName.c_str(), KeyName.c_str(), NULL,
-				data.data(), static_cast<DWORD>(data.size()), FilePath.c_str());
-		return std::wstring(data.data(), length);
-	}
-	return std::wstring();
-}
-
 // 遍历文件
 void EnumFiles(std::wstring path, std::wstring append, std::vector<std::wstring>& fileList)
 {
@@ -338,71 +315,23 @@ void LoadSettings(bool loadimg)
         ClearBackgroundImages();
     }
 
-    //加载配置 Load config
-    std::wstring cfgPath = GetCurDllDir() + L"\\config.ini";
-
-	m_config.isRandom = false;
-
-    std::wstring enabled = GetIniString(cfgPath, L"image", L"enabled");
-    if (enabled == L"false" || enabled == L"0") {
+    const qttabbar::background::Settings settings = qttabbar::background::ReadSettings();
+    m_config.isRandom = false;
+    if (!settings.enabled) {
         return;
     }
 
-    m_config.isRandom = GetIniString(cfgPath, L"image", L"random") == L"true" ? true : false;
-	// m_config.isRandom = false;
-
-    //图片定位方式
-    /* 0 = Left top
-    *  1 = Right top
-    *  2 = Left bottom
-    *  3 = Right bottom
-    *  4 = Center
-    *  5 = Zoom
-    *  6 = Zoom Fill
-    */
-    std::wstring str = GetIniString(cfgPath, L"image", L"posType");
-    // std::wstring str = L"6";
-    if (str == L"") str = L"0";
-    m_config.imgPosMode = std::stoi(str);
-    if (m_config.imgPosMode < 0 || m_config.imgPosMode > 6)
-        m_config.imgPosMode = 6;
-
-    // m_config.imgPosMode = 6;
-
-    //图片透明度
-    str = GetIniString(cfgPath, L"image", L"imgAlpha");
-    // str = L"imgAlpha";
-	
-	// Box(str.c_str());
-    if (str == L"")
-        m_config.imgAlpha = 255;
-    else
-    {
-        int alpha = std::stoi(str);
-        if (alpha > 255) alpha = 255;
-        if (alpha < 0) alpha = 0;
-        m_config.imgAlpha = (BYTE)alpha;
-    }
-	// m_config.imgAlpha = 255;
+    m_config.isRandom = settings.cycle;
+    m_config.imgPosMode = settings.position;
+    m_config.imgAlpha = settings.alpha;
     //加载图像 Load Image
     if (loadimg) {
-        std::wstring imgDir = GetCurDllDir() + L"\\Image";
-        // std::wstring imgPath = L"C:\\ProgramData\\QTTabBar\\Image";
+        const std::wstring& imgDir = settings.folder;
 		// 图片列表
 		std::vector<std::wstring> fileList;
 
-		std::wstring imgPath = GetIniString(cfgPath, L"image", L"imgPath");
-        if (!imgPath.empty()) {
-            wchar_t expanded[MAX_PATH] = {};
-            DWORD expandedLength = ExpandEnvironmentStringsW(imgPath.c_str(), expanded, ARRAYSIZE(expanded));
-            if (expandedLength > 0 && expandedLength < ARRAYSIZE(expanded)) {
-                imgPath.assign(expanded);
-            }
-            if (PathIsRelativeW(imgPath.c_str())) {
-                imgPath = GetCurDllDir() + L"\\" + imgPath;
-            }
-        }
-		if (FileIsExist(imgPath)) { // 如果指定了文件存在 则加载指定的文件，关闭随机
+		const std::wstring& imgPath = settings.file;
+		if ((!settings.cycle || !FileIsExist(imgDir)) && FileIsExist(imgPath)) { // 如果指定了文件存在 则加载指定的文件，关闭随机
 			fileList.push_back(imgPath);
 			// 自定义图片则关闭随机
 			m_config.isRandom = false;
@@ -690,7 +619,7 @@ int InitializeBackground(CallbackStruct* cb) {
 
     // Build and validate the complete immutable image snapshot before any
     // process-wide drawing function is intercepted.
-    const HRESULT rendererResult = qttabbar::background::Initialize(g_hModule);
+    const HRESULT rendererResult = qttabbar::background::Initialize();
     if(rendererResult != S_OK) {
         InterlockedExchange(&g_backgroundInitializationState, 0);
         return rendererResult;

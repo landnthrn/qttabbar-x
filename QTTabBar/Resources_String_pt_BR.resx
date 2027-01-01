@@ -296,7 +296,7 @@ Por favor, especifique arquivo de imagem 432 x 40 px.;Resultados da Pesquisa em;
     <value>Tab Manager;Select/Deselect:;All;All locked;All unlocked;Clone tab(s);Copy path(s);New window;Separate window(s);Close tab(s);{0} of {1} selected;There are no locked tabs.;There are no unlocked tabs.;Paths copied: {0};Tabs added to "{0}": {1};Already in "{0}".;There are no groups yet.;Created the group "{0}".;These tabs have no path to copy.;Clone window</value>
   </data>
   <data name="Options_BackgroundPicture" xml:space="preserve">
-    <value>Imagem de fundo do Explorer;Mostrar uma imagem atrás dos itens;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Alternar as imagens de uma pasta;Windows asks for permission to save these. Turning it on or off takes effect after restarting Explorer.</value>
+    <value>Imagem de fundo do Explorer;Mostrar uma imagem atrás dos itens;Position:;Top left;Top right;Bottom left;Bottom right;Center;Stretched to the window;Fill the window;Opacity in percent:;Alternar as imagens de uma pasta;Ativar ou desativar só tem efeito após reiniciar o Explorer.</value>
   </data>
   <data name="RemoveGroup" xml:space="preserve">
     <value>Remove group;Are you sure?</value>

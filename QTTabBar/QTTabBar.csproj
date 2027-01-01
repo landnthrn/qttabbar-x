@@ -537,7 +537,7 @@
     <Compile Include="GroupLocks.cs" />
     <Compile Include="MenuColors.cs" />
     <Compile Include="DefaultButtonBar.cs" />
-    <Compile Include="BackgroundPicture.cs" />
+    <Compile Include="OldBackgroundPicture.cs" />
     <Compile Include="DocumentPreview.cs" />
     <Compile Include="EverythingSearch.cs" />
     <Compile Include="TabColors.cs" />

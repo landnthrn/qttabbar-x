@@ -711,6 +711,12 @@ namespace QTTabBarLib {
             public Color FluentGlassBorderColor  { get; set; }
             public Color FluentGlassBorderInactiveColor { get; set; }
             public bool FluentGlassSuppressQtChildErase { get; set; }
+            public bool UseBackgroundPicture     { get; set; }  // behind the files. the native library reads these from the registry.
+            public string BackgroundPictureFile  { get; set; }
+            public int BackgroundPicturePosition { get; set; }  // 0-3: top left, top right, bottom left, bottom right, 4: center, 5: stretch, 6: fill
+            public int BackgroundPictureOpacity  { get; set; }  // in percent
+            public bool CycleBackgroundPictures  { get; set; }
+            public string BackgroundPictureFolder { get; set; }
             public bool ActiveTabInBold          { get; set; }
             public bool DrawHorizontalExplorerBarBgColor { get; set; }
             public bool DrawVerticalExplorerBarBgColor { get; set; }
@@ -746,6 +752,11 @@ namespace QTTabBarLib {
                  RebarImageSeperateBars = false;
                  RebarSizeMargin = Padding.Empty;
                  ActiveTabInBold = false;*/
+
+                BackgroundPictureFile = "";
+                BackgroundPicturePosition = 3;
+                BackgroundPictureOpacity = 100;
+                BackgroundPictureFolder = "";
 
                 /* qwop's default value. */
                 UsePlusButtonImage = false;
@@ -1380,6 +1391,10 @@ namespace QTTabBarLib {
             skin.ButtonBarBackground = (skin.ButtonBarBackground ?? new AreaBackground()).Checked();
             skin.ButtonBackground = (skin.ButtonBackground ?? new AreaBackground()).Checked();
             skin.ButtonHotImageFile = skin.ButtonHotImageFile ?? "";
+            skin.BackgroundPictureFile = skin.BackgroundPictureFile ?? "";
+            skin.BackgroundPictureFolder = skin.BackgroundPictureFolder ?? "";
+            skin.BackgroundPicturePosition = QTUtility.ValidateMinMax(skin.BackgroundPicturePosition, 0, 6);
+            skin.BackgroundPictureOpacity = QTUtility.ValidateMinMax(skin.BackgroundPictureOpacity, 1, 100);
             skin.ToolBarTextFont = skin.ToolBarTextFont ?? SystemFonts.MenuFont;
             skin.TabColors = skin.TabColors ?? TabColors.MakeDefault();
             skin.TabColors.RemoveAll(color => color == null);
@@ -1453,7 +1468,18 @@ namespace QTTabBarLib {
                             
                            
                         }
-                        if(savedSkin != null) ReadOldSkin(savedSkin, key.GetValue);
+                        if(savedSkin != null) {
+                            ReadOldSkin(savedSkin, key.GetValue);
+                            if(key.GetValue("UseBackgroundPicture") == null && OldBackgroundPicture.Read(OldBackgroundPicture.ConfigFile, savedSkin)) {
+                                // the native library only knows the saved ones.
+                                key.SetValue("BackgroundPictureFile", savedSkin.BackgroundPictureFile);
+                                key.SetValue("BackgroundPicturePosition", savedSkin.BackgroundPicturePosition);
+                                key.SetValue("BackgroundPictureOpacity", savedSkin.BackgroundPictureOpacity);
+                                key.SetValue("CycleBackgroundPictures", savedSkin.CycleBackgroundPictures ? 1 : 0);
+                                key.SetValue("BackgroundPictureFolder", savedSkin.BackgroundPictureFolder);
+                                key.SetValue("UseBackgroundPicture", savedSkin.UseBackgroundPicture ? 1 : 0);
+                            }
+                        }
                         Config._Tips savedTips = category.categoryObject as Config._Tips;
                         if(savedTips != null && savedTips.ImageExt != null
                                 && key.GetValue("ImageExt") != null && key.GetValue("VideoExt") == null) {

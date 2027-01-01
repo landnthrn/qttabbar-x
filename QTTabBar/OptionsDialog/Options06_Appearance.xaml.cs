@@ -67,33 +67,17 @@ namespace QTTabBarLib {
             }
         }
 
-        private BackgroundPicture savedPicture;
-
         public override void InitializeConfig() {
             // the rest is done through bindings
             ShowTransparencyTip();
-            savedPicture = BackgroundPicture.Load(BackgroundPicture.ConfigFile);
-            pnlBackgroundPicture.DataContext = BackgroundPicture.Load(BackgroundPicture.ConfigFile);
         }
 
         public override void ResetConfig() {
             WorkingConfig.skin = new Config._Skin();
             DataContext = WorkingConfig.skin;
-            pnlBackgroundPicture.DataContext = new BackgroundPicture();
         }
 
-        public override void CommitConfig()
-        {
-            BackgroundPicture picture = (BackgroundPicture)pnlBackgroundPicture.DataContext;
-            if(savedPicture != null && !picture.Matches(savedPicture)) {
-                try {
-                    if(picture.Save(BackgroundPicture.ConfigFile)) savedPicture = BackgroundPicture.Load(BackgroundPicture.ConfigFile);
-                }
-                catch(System.Exception ex) {
-                    QTUtility2.MakeErrorLog(ex, "saving the background picture");
-                }
-            }
-
+        public override void CommitConfig() {
         }
 
         // the color is in the tag of the button, which is bound to the setting.

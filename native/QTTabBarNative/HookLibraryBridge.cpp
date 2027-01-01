@@ -47,14 +47,6 @@ bool DisposeWithSeh(DisposeFn dispose, DWORD& exceptionCode) noexcept {
 
 std::mutex g_mutex;
 
-HMODULE CurrentModule() noexcept {
-    HMODULE module = nullptr;
-    const DWORD flags = GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
-        GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT;
-    ::GetModuleHandleExW(flags,
-        reinterpret_cast<LPCWSTR>(&CurrentModule), &module);
-    return module;
-}
 }  // namespace
 
 HookLibraryBridge& HookLibraryBridge::Instance() {
@@ -84,12 +76,7 @@ HRESULT HookLibraryBridge::InitializeBackgroundRenderer(const HookCallbacks& cal
         return E_UNEXPECTED;
     }
 
-    HMODULE const currentModule = CurrentModule();
-    if (currentModule == nullptr) {
-        return HRESULT_FROM_WIN32(::GetLastError());
-    }
-
-    const HRESULT rendererResult = qttabbar::background::Initialize(currentModule);
+    const HRESULT rendererResult = qttabbar::background::Initialize();
     if (rendererResult != S_OK) {
         return rendererResult;
     }

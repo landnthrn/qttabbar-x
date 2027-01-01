@@ -30,6 +30,8 @@ namespace {
 
 constexpr wchar_t kRegisteredWindowProperty[] =
     L"QTTabBar.NativeEnhanced.BackgroundWindow";
+// where the options save how everything looks.
+constexpr wchar_t kSettingsKey[] = L"Software\\QTTabBar\\Config\\Skin";
 
 struct ImageAsset {
     ~ImageAsset() {
@@ -45,7 +47,6 @@ struct ImageAsset {
     }
 
     std::wstring path;
-    std::wstring fileName;
     HDC memoryDc = nullptr;
     HBITMAP bitmap = nullptr;
     HGDIOBJ previousBitmap = nullptr;
@@ -54,12 +55,7 @@ struct ImageAsset {
 };
 
 struct ConfigSnapshot {
-    std::wstring configPath;
-    std::wstring imageFolder;
-    int positionMode = 3;
-    BYTE alpha = 255;
-    bool cycle = false;
-    bool customByPath = false;
+    Settings settings;
     std::vector<std::wstring> images;
     // where the pictures of the folder start. the first one can be a single picture from somewhere else.
     std::size_t folderStart = 0;
@@ -68,18 +64,12 @@ struct ConfigSnapshot {
 struct WindowState {
     SIZE lastSize{};
     std::shared_ptr<ImageAsset> image;
-    std::wstring path;
 };
 
 std::wstring ToLower(std::wstring value) {
     std::transform(value.begin(), value.end(), value.begin(),
         [](wchar_t ch) { return static_cast<wchar_t>(std::towlower(ch)); });
     return value;
-}
-
-std::wstring FileNameOf(const std::wstring& path) {
-    const std::wstring::size_type slash = path.find_last_of(L"\\/");
-    return slash == std::wstring::npos ? path : path.substr(slash + 1);
 }
 
 bool FileExists(const std::wstring& path) {
@@ -90,69 +80,6 @@ bool FileExists(const std::wstring& path) {
 bool DirectoryExists(const std::wstring& path) {
     const DWORD attributes = ::GetFileAttributesW(path.c_str());
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-}
-
-std::wstring ModuleDirectory(HMODULE module) {
-    std::vector<wchar_t> buffer(MAX_PATH);
-    for(;;) {
-        const DWORD length = ::GetModuleFileNameW(module, buffer.data(), static_cast<DWORD>(buffer.size()));
-        if(length == 0) {
-            return {};
-        }
-        if(length < buffer.size() - 1) {
-            std::wstring path(buffer.data(), length);
-            const std::wstring::size_type slash = path.find_last_of(L"\\/");
-            return slash == std::wstring::npos ? std::wstring() : path.substr(0, slash);
-        }
-        buffer.resize(buffer.size() * 2);
-    }
-}
-
-std::wstring ReadIni(const std::wstring& file, const std::wstring& section,
-                     const wchar_t* key, const wchar_t* fallback = L"") {
-    std::vector<wchar_t> buffer(32768, L'\0');
-    const DWORD length = ::GetPrivateProfileStringW(section.c_str(), key, fallback,
-        buffer.data(), static_cast<DWORD>(buffer.size()), file.c_str());
-    return std::wstring(buffer.data(), length);
-}
-
-bool ReadBool(const std::wstring& file, const wchar_t* section, const wchar_t* key,
-              bool fallback) {
-    const std::wstring value = ToLower(ReadIni(file, section, key, fallback ? L"true" : L"false"));
-    return value == L"true" || value == L"1" || value == L"yes" || value == L"on";
-}
-
-int ReadInt(const std::wstring& file, const wchar_t* section, const wchar_t* key,
-            int fallback, int minimum, int maximum) {
-    const std::wstring value = ReadIni(file, section, key, L"");
-    if(value.empty()) {
-        return fallback;
-    }
-    wchar_t* end = nullptr;
-    const long parsed = std::wcstol(value.c_str(), &end, 10);
-    if(end == value.c_str() || *end != L'\0') {
-        return fallback;
-    }
-    const long clamped = parsed < minimum ? minimum : (parsed > maximum ? maximum : parsed);
-    return static_cast<int>(clamped);
-}
-
-std::wstring ExpandPath(const std::wstring& value, const std::wstring& baseDirectory) {
-    if(value.empty()) {
-        return {};
-    }
-    const DWORD required = ::ExpandEnvironmentStringsW(value.c_str(), nullptr, 0);
-    std::wstring expanded = value;
-    if(required > 0) {
-        std::vector<wchar_t> buffer(required, L'\0');
-        if(::ExpandEnvironmentStringsW(value.c_str(), buffer.data(), required) != 0) {
-            expanded.assign(buffer.data());
-        }
-    }
-    if(::PathIsRelativeW(expanded.c_str())) {
-        return baseDirectory + L"\\" + expanded;
-    }
-    return expanded;
 }
 
 bool IsSupportedImage(const std::wstring& name) {
@@ -238,7 +165,6 @@ std::shared_ptr<ImageAsset> LoadImage(const std::wstring& path) {
 
     auto image = std::make_shared<ImageAsset>();
     image->path = path;
-    image->fileName = FileNameOf(path);
     image->size.cx = static_cast<LONG>(width);
     image->size.cy = static_cast<LONG>(height);
     image->memoryDc = ::CreateCompatibleDC(nullptr);
@@ -272,24 +198,12 @@ std::shared_ptr<ImageAsset> LoadImage(const std::wstring& path) {
     return image;
 }
 
-bool SameFileTime(const FILETIME& left, const FILETIME& right) {
-    return left.dwLowDateTime == right.dwLowDateTime && left.dwHighDateTime == right.dwHighDateTime;
-}
-
-FILETIME LastWriteTime(const std::wstring& path) {
-    WIN32_FILE_ATTRIBUTE_DATA data{};
-    if(::GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &data)) {
-        return data.ftLastWriteTime;
-    }
-    return {};
-}
-
 class Renderer {
 public:
     Renderer() noexcept {
     }
 
-    HRESULT Initialize(HMODULE module) {
+    HRESULT Initialize() {
         std::lock_guard<std::mutex> loadGuard(loadMutex_);
         if(active_.load(std::memory_order_acquire)) {
             return S_OK;
@@ -297,16 +211,12 @@ public:
         if((::GetAsyncKeyState(VK_ESCAPE) & 0x8000) != 0) {
             return HRESULT_FROM_WIN32(ERROR_CANCELLED);
         }
-        moduleDirectory_ = ModuleDirectory(module);
-        if(moduleDirectory_.empty()) {
-            return E_FAIL;
-        }
-        configPath_ = moduleDirectory_ + L"\\config.ini";
-        if(!FileExists(configPath_) || !ReadBool(configPath_, L"image", L"enabled", true)) {
+        const Settings settings = ReadSettings();
+        if(!settings.enabled) {
             return S_FALSE;
         }
 
-        std::shared_ptr<const ConfigSnapshot> snapshot = BuildSnapshot();
+        std::shared_ptr<const ConfigSnapshot> snapshot = BuildSnapshot(settings);
         if(!snapshot || snapshot->images.empty()) {
             return HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
         }
@@ -317,7 +227,6 @@ public:
             topWindows_.clear();
             nextImage_ = 0;
             dcWindows_.clear();
-            configWriteTime_ = LastWriteTime(configPath_);
         }
         active_.store(true, std::memory_order_release);
         return S_OK;
@@ -347,7 +256,7 @@ public:
         return active_.load(std::memory_order_acquire);
     }
 
-    HRESULT RegisterWindow(HWND window, const wchar_t* path) {
+    HRESULT RegisterWindow(HWND window) {
         if(!IsActive() || !::IsWindow(window)) {
             return E_FAIL;
         }
@@ -358,9 +267,8 @@ public:
         }
         ReloadIfChanged();
 
-        const std::wstring currentPath = path == nullptr ? std::wstring() : path;
         // also takes what is let go below, because deleting a picture calls a hooked function that needs the lock.
-        std::shared_ptr<ImageAsset> image = ImageFor(window, currentPath);
+        std::shared_ptr<ImageAsset> image = ImageFor(window);
         std::vector<std::shared_ptr<ImageAsset>> unused;
         std::lock_guard<std::mutex> stateGuard(stateMutex_);
         if(!config_ || !image) {
@@ -380,14 +288,13 @@ public:
             }
         }
         WindowState& state = windows_[window];
-        state.path = currentPath;
         state.image.swap(image);
         state.lastSize = {};
         ::InvalidateRect(window, nullptr, TRUE);
         return S_OK;
     }
 
-    HRESULT UpdateWindow(HWND window, const wchar_t* path) {
+    HRESULT UpdateWindow(HWND window) {
         if(!IsActive() || !::IsWindow(window)) {
             return E_FAIL;
         }
@@ -395,14 +302,12 @@ public:
             return E_INVALIDARG;
         }
         ReloadIfChanged();
-        const std::wstring currentPath = path == nullptr ? std::wstring() : path;
-        std::shared_ptr<ImageAsset> image = ImageFor(window, currentPath);
+        std::shared_ptr<ImageAsset> image = ImageFor(window);
         std::lock_guard<std::mutex> stateGuard(stateMutex_);
         auto found = windows_.find(window);
         if(found == windows_.end() || !config_ || !image) {
             return E_FAIL;
         }
-        found->second.path = currentPath;
         found->second.image.swap(image);
         ::InvalidateRect(window, nullptr, TRUE);
         return S_OK;
@@ -477,14 +382,14 @@ public:
         if(windowSize.cx <= 0 || windowSize.cy <= 0) {
             return;
         }
-        if(config->positionMode != 0 &&
+        if(config->settings.position != 0 &&
            (previousSize.cx != windowSize.cx || previousSize.cy != windowSize.cy)) {
             ::InvalidateRect(window, nullptr, TRUE);
         }
 
         POINT position{};
         SIZE destination = image->size;
-        CalculatePlacement(config->positionMode, windowSize, image->size, position, destination);
+        CalculatePlacement(config->settings.position, windowSize, image->size, position, destination);
         if(destination.cx <= 0 || destination.cy <= 0) {
             return;
         }
@@ -499,7 +404,7 @@ public:
             ::RestoreDC(targetDc, saved);
             return;
         }
-        const BLENDFUNCTION blend{AC_SRC_OVER, 0, config->alpha, AC_SRC_ALPHA};
+        const BLENDFUNCTION blend{AC_SRC_OVER, 0, config->settings.alpha, AC_SRC_ALPHA};
         {
             std::lock_guard<std::mutex> drawGuard(image->drawMutex);
             ::AlphaBlend(targetDc, position.x, position.y, destination.cx, destination.cy,
@@ -536,80 +441,66 @@ private:
         return nullptr;
     }
 
-    std::shared_ptr<const ConfigSnapshot> BuildSnapshot() const {
+    static std::shared_ptr<const ConfigSnapshot> BuildSnapshot(const Settings& settings) {
         auto snapshot = std::make_shared<ConfigSnapshot>();
-        snapshot->configPath = configPath_;
-        snapshot->positionMode = ReadInt(configPath_, L"image", L"posType", 3, 0, 6);
-        snapshot->alpha = static_cast<BYTE>(ReadInt(configPath_, L"image", L"imgAlpha", 255, 0, 255));
-        snapshot->cycle = ReadBool(configPath_, L"image", L"random", false);
-        snapshot->customByPath = ReadBool(configPath_, L"image", L"custom", false);
-
-        const std::wstring configuredFolder = ExpandPath(
-            ReadIni(configPath_, L"image", L"folder", L""), moduleDirectory_);
-        snapshot->imageFolder = configuredFolder.empty() ? moduleDirectory_ + L"\\Image" : configuredFolder;
-
-        std::vector<std::wstring> paths;
-        const std::wstring defaultImage = ExpandPath(
-            ReadIni(configPath_, L"image", L"imgPath", L""), moduleDirectory_);
-        if(FileExists(defaultImage) && IsSupportedImage(defaultImage)) {
-            paths.push_back(defaultImage);
+        snapshot->settings = settings;
+        if(FileExists(settings.file) && IsSupportedImage(settings.file)) {
+            snapshot->images.push_back(settings.file);
         }
-        snapshot->folderStart = paths.size();
-        EnumerateImages(snapshot->imageFolder, paths);
-        snapshot->images = std::move(paths);
+        snapshot->folderStart = snapshot->images.size();
+        if(settings.cycle) {
+            EnumerateImages(settings.folder, snapshot->images);
+        }
         return snapshot;
     }
 
     void ReloadIfChanged() {
-        const FILETIME currentWriteTime = LastWriteTime(configPath_);
-        {
-            std::lock_guard<std::mutex> guard(stateMutex_);
-            if(SameFileTime(currentWriteTime, configWriteTime_)) {
-                return;
-            }
+        const Settings settings = ReadSettings();
+        // turning it on or off needs a restart of explorer.
+        if(!settings.enabled) {
+            return;
         }
         std::lock_guard<std::mutex> loadGuard(loadMutex_);
         {
             std::lock_guard<std::mutex> guard(stateMutex_);
-            if(SameFileTime(currentWriteTime, configWriteTime_)) {
+            if(!config_ || config_->settings == settings) {
                 return;
             }
         }
-        std::shared_ptr<const ConfigSnapshot> replacement = BuildSnapshot();
-        if(!replacement || replacement->images.empty()) {
+        std::shared_ptr<const ConfigSnapshot> replacement = BuildSnapshot(settings);
+        if(replacement->images.empty()) {
             return;
         }
-        std::vector<std::pair<HWND, std::wstring>> changed;
+        std::vector<HWND> changed;
         {
             std::lock_guard<std::mutex> guard(stateMutex_);
             config_ = std::move(replacement);
-            configWriteTime_ = currentWriteTime;
             topWindows_.clear();
             nextImage_ = 0;
             for(auto& entry : windows_) {
-                changed.emplace_back(entry.first, entry.second.path);
+                changed.push_back(entry.first);
             }
         }
-        for(const auto& entry : changed) {
-            if(!::IsWindow(entry.first)) {
+        for(const HWND entry : changed) {
+            if(!::IsWindow(entry)) {
                 continue;
             }
-            std::shared_ptr<ImageAsset> image = ImageFor(entry.first, entry.second);
+            std::shared_ptr<ImageAsset> image = ImageFor(entry);
             {
                 std::lock_guard<std::mutex> guard(stateMutex_);
-                auto found = windows_.find(entry.first);
+                auto found = windows_.find(entry);
                 if(found == windows_.end() || !image) {
                     continue;
                 }
                 found->second.image.swap(image);
             }
-            ::InvalidateRect(entry.first, nullptr, TRUE);
+            ::InvalidateRect(entry, nullptr, TRUE);
         }
     }
 
     // loads a picture only when a window shows it. windows with the same one share it.
     // must be called without stateMutex_, because loading calls functions that are hooked and need it.
-    std::shared_ptr<ImageAsset> ImageFor(HWND window, const std::wstring& path) {
+    std::shared_ptr<ImageAsset> ImageFor(HWND window) {
         std::shared_ptr<const ConfigSnapshot> config;
         std::size_t index = 0;
         {
@@ -618,7 +509,7 @@ private:
                 return {};
             }
             config = config_;
-            index = SelectImageIndex(*config, window, path);
+            index = SelectImageIndex(*config, window);
         }
         // files that can't be read are left out.
         for(std::size_t tried = 0; tried < config->images.size(); ++tried) {
@@ -655,19 +546,8 @@ private:
         return found->second % count;
     }
 
-    std::size_t SelectImageIndex(const ConfigSnapshot& config, HWND window, const std::wstring& path) {
-        if(config.customByPath && !path.empty()) {
-            const std::wstring requested = ToLower(FileNameOf(
-                ReadIni(config.configPath, path, L"img", L"")));
-            if(!requested.empty()) {
-                for(std::size_t i = 0; i < config.images.size(); ++i) {
-                    if(ToLower(FileNameOf(config.images[i])) == requested) {
-                        return i;
-                    }
-                }
-            }
-        }
-        if(config.cycle && config.images.size() > config.folderStart) {
+    std::size_t SelectImageIndex(const ConfigSnapshot& config, HWND window) {
+        if(config.settings.cycle && config.images.size() > config.folderStart) {
             return config.folderStart + NextImageFor(window, config.images.size() - config.folderStart);
         }
         return 0;
@@ -720,9 +600,6 @@ private:
     std::unordered_map<HWND, WindowState> windows_;
     std::unordered_map<HDC, HWND> dcWindows_;
     std::shared_ptr<const ConfigSnapshot> config_;
-    std::wstring moduleDirectory_;
-    std::wstring configPath_;
-    FILETIME configWriteTime_{};
     std::unordered_map<std::wstring, std::weak_ptr<ImageAsset>> loaded_;
     // which picture every explorer window has got, and the one for the next window.
     std::unordered_map<HWND, std::size_t> topWindows_;
@@ -736,11 +613,40 @@ Renderer& GetRenderer() {
     return *renderer;
 }
 
+std::wstring ReadString(const wchar_t* name) {
+    std::vector<wchar_t> buffer(32768, L'\0');
+    DWORD size = static_cast<DWORD>(buffer.size() * sizeof(wchar_t));
+    if(::RegGetValueW(HKEY_CURRENT_USER, kSettingsKey, name, RRF_RT_REG_SZ, nullptr, buffer.data(), &size) != ERROR_SUCCESS) {
+        return {};
+    }
+    return buffer.data();
+}
+
+int ReadNumber(const wchar_t* name, int fallback, int minimum, int maximum) {
+    DWORD value = 0;
+    DWORD size = sizeof(value);
+    if(::RegGetValueW(HKEY_CURRENT_USER, kSettingsKey, name, RRF_RT_REG_DWORD, nullptr, &value, &size) != ERROR_SUCCESS) {
+        return fallback;
+    }
+    return (std::min)((std::max)(static_cast<int>(value), minimum), maximum);
+}
+
 }  // namespace
 
-HRESULT Initialize(HMODULE module) {
+Settings ReadSettings() {
+    Settings settings;
+    settings.enabled = ReadNumber(L"UseBackgroundPicture", 0, 0, 1) != 0;
+    settings.file = ReadString(L"BackgroundPictureFile");
+    settings.position = ReadNumber(L"BackgroundPicturePosition", 3, 0, 6);
+    settings.alpha = static_cast<BYTE>(::MulDiv(ReadNumber(L"BackgroundPictureOpacity", 100, 0, 100), 255, 100));
+    settings.cycle = ReadNumber(L"CycleBackgroundPictures", 0, 0, 1) != 0;
+    settings.folder = ReadString(L"BackgroundPictureFolder");
+    return settings;
+}
+
+HRESULT Initialize() {
     try {
-        return GetRenderer().Initialize(module);
+        return GetRenderer().Initialize();
     }
     catch(const std::bad_alloc&) {
         return E_OUTOFMEMORY;
@@ -758,9 +664,9 @@ bool IsActive() noexcept {
     return GetRenderer().IsActive();
 }
 
-HRESULT RegisterWindow(HWND window, const wchar_t* path) {
+HRESULT RegisterWindow(HWND window, const wchar_t*) {
     try {
-        return GetRenderer().RegisterWindow(window, path);
+        return GetRenderer().RegisterWindow(window);
     }
     catch(const std::bad_alloc&) {
         return E_OUTOFMEMORY;
@@ -770,9 +676,9 @@ HRESULT RegisterWindow(HWND window, const wchar_t* path) {
     }
 }
 
-HRESULT UpdateWindow(HWND window, const wchar_t* path) {
+HRESULT UpdateWindow(HWND window, const wchar_t*) {
     try {
-        return GetRenderer().UpdateWindow(window, path);
+        return GetRenderer().UpdateWindow(window);
     }
     catch(const std::bad_alloc&) {
         return E_OUTOFMEMORY;

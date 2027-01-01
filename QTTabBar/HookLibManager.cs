@@ -20,7 +20,6 @@ using System.IO;
 using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using QTTabBarLib.Interop;
@@ -74,10 +73,6 @@ namespace QTTabBarLib {
         [DllImport("QTTabBarNative.dll", CallingConvention = CallingConvention.StdCall,
             CharSet = CharSet.Unicode)]
         private static extern int QTTabBarNative_UpdateBackgroundWindow(IntPtr window, string path);
-
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-        private static extern uint GetPrivateProfileString(string section, string key,
-                string defaultValue, StringBuilder value, uint size, string filePath);
 
         private static void EnsureCallbacks()
         {
@@ -182,10 +177,8 @@ namespace QTTabBarLib {
             string installPath = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
                     "QTTabBar");
-            bool legacyHookEnabled = IsLegacyHookExplicitlyEnabled(installPath);
-            bool backgroundEnabled = IsExplorerBackgroundEnabled(installPath);
-            bool autoHookEnabled = Config.Window.AutoHookWindow || IsConfigRegistryBool("Window", "AutoHookWindow");
-            bool fullHookRequested = legacyHookEnabled || autoHookEnabled;
+            bool backgroundEnabled = IsExplorerBackgroundEnabled();
+            bool fullHookRequested = Config.Window.AutoHookWindow || IsConfigRegistryBool("Window", "AutoHookWindow");
             bool backgroundOnly = backgroundEnabled && !fullHookRequested;
             if(!fullHookRequested && !backgroundEnabled)
             {
@@ -328,53 +321,11 @@ namespace QTTabBarLib {
             fBackgroundRendererLoaded = false;
         }
 
-        private static bool IsLegacyHookExplicitlyEnabled(string installPath)
+        private static bool IsExplorerBackgroundEnabled()
         {
-            string configPath = Path.Combine(installPath, "config.ini");
-            if(!File.Exists(configPath)) return false;
-
-            StringBuilder value = new StringBuilder(32);
-            GetPrivateProfileString("hook", "enabled", "false", value,
-                    (uint)value.Capacity, configPath);
-            string enabled = value.ToString().Trim();
-            return enabled.Equals("true", StringComparison.OrdinalIgnoreCase) || enabled == "1";
-        }
-
-        private static bool IsExplorerBackgroundEnabled(string installPath)
-        {
-            string configPath = Path.Combine(installPath, "config.ini");
-            if(!File.Exists(configPath)) return false;
-
-            StringBuilder value = new StringBuilder(1024);
-            GetPrivateProfileString("image", "enabled", "true", value,
-                    (uint)value.Capacity, configPath);
-            string enabled = value.ToString().Trim();
-            if(enabled.Equals("false", StringComparison.OrdinalIgnoreCase) || enabled == "0") {
-                return false;
-            }
-
-            value.Clear();
-            GetPrivateProfileString("image", "imgPath", string.Empty, value,
-                    (uint)value.Capacity, configPath);
-            string imagePath = Environment.ExpandEnvironmentVariables(value.ToString().Trim().Trim('"'));
-            if(!string.IsNullOrEmpty(imagePath)) {
-                if(!Path.IsPathRooted(imagePath)) imagePath = Path.Combine(installPath, imagePath);
-                if(File.Exists(imagePath)) return true;
-            }
-
-            value.Clear();
-            GetPrivateProfileString("image", "folder", "Image", value,
-                    (uint)value.Capacity, configPath);
-            string imageDirectory = Environment.ExpandEnvironmentVariables(
-                    value.ToString().Trim().Trim('"'));
-            if(String.IsNullOrEmpty(imageDirectory)) imageDirectory = "Image";
-            if(!Path.IsPathRooted(imageDirectory)) imageDirectory = Path.Combine(installPath, imageDirectory);
-            if(!Directory.Exists(imageDirectory)) return false;
-            return Directory.EnumerateFiles(imageDirectory).Any(path =>
-                    path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
-                    path.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase) ||
-                    path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                    path.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase));
+            Config._Skin skin = Config.Skin;
+            return skin.UseBackgroundPicture && (File.Exists(skin.BackgroundPictureFile) ||
+                    skin.CycleBackgroundPictures && OldBackgroundPicture.PicturesIn(skin.BackgroundPictureFolder).Length > 0);
         }
 
         private static bool IsConfigRegistryBool(string category, string name)
